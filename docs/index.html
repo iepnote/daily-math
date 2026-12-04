@@ -913,9 +913,10 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
    (상자 높이 140 = 동그라미 두 줄(보통 56px) + 여백 — 큰 글씨 64px 세 줄은 원래부터 넘침) */
 #qface .gsplit.free{ gap:4px; }
 #qface .gsplit.free::before{ flex:0 0 0; }   /* 위 여백(.early::before) 없앰 — 단추 줄이 생겨 문제 칸이 줄어도 상자가 위로 튀지 않게 위에 붙여 둠 */
-/* 동그라미 = 손 크기의 0.8(사용자 "동그라미가 큰데") · 한 줄 5개 고정: 좌우 여백을 5개 폭(+틈 4·여유 8px)에 맞춰 계산(작은 글씨에서 6개 들어가던 것) */
+/* 동그라미 = 손 크기의 0.8 + 틈 12px(사용자 "겹쳐 보여서" — 틈 5px은 작은 화면에서 그림자에 묻혀 붙어 보임)
+   · 한 줄 5개 고정: 좌우 여백을 5개 폭(+틈 4개·여유 8px)에 맞춰 계산 */
 .gsplit.free{ --fd:calc(var(--u-hand) * .8); }
-.gsplit.free .gcell{ height:140px; padding:10px calc((336px - 5 * var(--fd) - 28px) / 2); }
+.gsplit.free .gcell{ height:140px; gap:12px; padding:8px calc((336px - 5 * var(--fd) - 56px) / 2); }
 .gsplit.free .gcell .cdot{ width:var(--fd); height:var(--fd); }
 .fcards{ display:flex; justify-content:center; gap:10px; margin-top:4px; } .fcards:empty{ display:none; }
 .gsplit.free:has(.fcard) .fsent{ margin-top:0; }
