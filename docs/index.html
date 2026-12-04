@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 174 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 175 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -824,7 +824,7 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 .wtext-big{ font-size:2rem; line-height:1.6; }
 .wnum{ color:#000; font-weight:800; }   /* 번호 검정(사용자 요청 2026-09-04, 이전엔 파랑 accent) */
 .wpic{ display:flex; align-items:center; gap:1.1rem; justify-content:center; }
-.wplus{ font-size:2rem; font-weight:800; color:var(--accent-strong); }
+.wplus{ font-size:2rem; font-weight:800; color:var(--accent-strong); } .wplus.wait{ visibility:hidden; }   /* ver 175: 2차 힌트 전엔 자리만 */
 .estack{ display:flex; flex-direction:column; gap:.15rem; }
 .erow{ display:flex; gap:.28rem; }
 .wem{ font-size:2.1rem; line-height:1; transition:.2s; display:inline-block; }
@@ -839,6 +839,7 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 /* 담기 힌트 점선 자리 스냅 — 동그라미가 자리 "안"에 들어감 */
 .pslot .pdot{ width:50px; height:50px; }
 .pslot:has(.pdot){ font-size:0; border-style:solid; border-color:var(--accent-strong); opacity:1; background:#fff; }
+#putplate .pdot.over{ outline:5px dashed var(--warm); outline-offset:4px; }   /* ver 175: 너무 많이 담았을 때 꺼낼 동그라미만 표시 */
 
 /* ===== 버튼 폰트 통일(파일 끝 — 각 버튼 규칙의 font-family:inherit를 덮음) =====
    축소 이모지(BtnEmoji) 포함 스택: 이모지 유무와 무관하게 버튼 속 한글이 세로 가운데 정렬됨 */
@@ -1614,10 +1615,10 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 .buddy-card .bubble{ background:#F6F5F2; border-radius:16px; padding:10px 14px; font-size:16px; font-weight:700; line-height:1.4; min-height:2.6em; display:block; align-content:center; width:100%; box-sizing:border-box; }   /* v165: flex였을 때 <b>마다 낱말이 끊겨 '2 씩 2 묶음'처럼 보이던 것 → 글 흐름 그대로 */
 .helpbtn{ display:flex; align-items:center; gap:8px; border:0; border-radius:999px; background:#EAF3FC; color:var(--accent-strong); font-family:inherit; font-size:16px; font-weight:700; padding:10px 18px; cursor:pointer; }
 .helpbtn:active{ transform:scale(.96); }
-.study.calm .buddy-face,.study.calm .bubble{ display:none; } .study.calm .pouch.pop{ animation:none; } .study.calm .stone.now{ box-shadow:none; }   /* 저자극: 캐릭터·말풍선·반짝임 없이 길만 */
+.study.calm .buddy-face{ display:none; } .study.calm .pouch.pop{ animation:none; } .study.calm .stone.now{ box-shadow:none; }   /* 저자극: 캐릭터·반짝임 없이 — ver 175: 말풍선 글(힌트·발문)은 남김. 숨기면 글로만 된 안내가 화면에서 사라졌음 */
 .choice-row .btn-choice{ box-shadow:0 8px 0 var(--line), 0 10px 18px rgba(0,0,0,.08); border:0; }   /* 징검다리 돌판 */
 .choice-row .btn-choice:active{ transform:translateY(4px); box-shadow:0 4px 0 var(--line); }
-.study:not(.calm) .study-row #hint .tip{ display:none; }   /* v157: 힌트 글은 친구 말풍선이 보여 줌 */
+.study .study-row #hint .tip{ display:none; }   /* v157: 힌트 글은 친구 말풍선이 보여 줌(ver 175: 저자극 모드도 같음) */
 .study-row .hint{ margin-top:.8rem; }   /* v157 전수조사: 세로셈 곱셈 힌트 묶음이 답 칸에 8px 닿던 것 */
 .study-card:has(#hint:not(.hidden)) .qface:has(.facev){ font-size:4rem; }   /* v157 전수조사: 세로셈에 힌트(묶음 그림 두 줄)가 뜨면 식을 조금 줄여 겹치지 않게 */
 .study.sz-lg .study-card:has(#hint:not(.hidden)) .qface:has(.facev){ font-size:4.6rem; }
@@ -1851,7 +1852,8 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 174';   // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
+const APP_VERSION = 'ver 175';   // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
+// v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
   url: 'https://flabuodwvywblybbfqwc.supabase.co',
   anonKey: 'sb_publishable_tNAVsdnTtUePE1zaKCeX-A_vWkWM8OM',  // 공개용(publishable) 키 — 앱에 내장하도록 설계된 키
@@ -2595,6 +2597,11 @@ const TRX = {
   '윗줄 다섯 칸을 먼저 채워 봐요.': { en: 'Fill the top row of five first.', zh: '先把上面一行五格填满。', vi: 'Hãy tô đầy hàng trên năm ô trước.', ja: 'うえの だん 5この ますを さきに うめよう。', ru: 'Сначала заполни верхний ряд из пяти.' },
   '파란 막대는 십, 빨간 동그라미는 일이에요. 막대부터 세어 봐요.': { en: 'Blue rods are tens, red circles are ones. Count the rods first.', zh: '蓝色小棒是十，红色圆圈是一。先数小棒。', vi: 'Thanh xanh là chục, hình tròn đỏ là đơn vị. Đếm thanh trước.', ja: 'あおい ぼうは 10、あかい まるは 1だよ。ぼうから かぞえよう。', ru: 'Синие палочки — десятки, красные кружки — единицы. Сначала посчитай палочки.' },
   '윗줄은 다섯 개예요.': { en: 'The top row is five.', zh: '上面一行是五个。', vi: 'Hàng trên là năm cái.', ja: 'うえの だんは 5こだよ。', ru: 'В верхнем ряду пять.' },
+  /* ver 175 문장제 1차 힌트: 이야기 속 사건만 짚음 */
+  '더 가져온 것까지 모두 세어 봐요.': { en: 'Count all of them, including the ones brought in.', zh: '把拿来的也算上，全部数一数。', vi: 'Đếm tất cả, cả những cái mang thêm đến.', ja: 'もってきた ぶんも いれて、ぜんぶ かぞえよう。', ru: 'Посчитай все, вместе с теми, что принесли.' },
+  '바구니와 상자에 있는 것을 모두 세어 봐요.': { en: 'Count everything in the basket and the box.', zh: '把篮子里和箱子里的全部数一数。', vi: 'Đếm tất cả trong giỏ và trong hộp.', ja: 'かごと はこの なかを ぜんぶ かぞえよう。', ru: 'Посчитай всё, что в корзине и в коробке.' },
+  '없어진 것을 빼고 남은 것을 세어 봐요.': { en: 'Leave out the ones that are gone and count what is left.', zh: '去掉不见的，数一数剩下的。', vi: 'Bỏ những cái đã mất, đếm số còn lại.', ja: 'なくなった ぶんを のぞいて、のこりを かぞえよう。', ru: 'Убери пропавшие и посчитай, сколько осталось.' },
+  '친구에게 준 것을 빼고 남은 것을 세어 봐요.': { en: 'Leave out the ones given to a friend and count what is left.', zh: '去掉给朋友的，数一数剩下的。', vi: 'Bỏ những cái đã cho bạn, đếm số còn lại.', ja: 'ともだちに あげた ぶんを のぞいて、のこりを かぞえよう。', ru: 'Убери те, что отдали другу, и посчитай, сколько осталось.' },
   '윗줄이 딱 다섯 개예요. 정답은 5예요.': { en: 'The top row is exactly five. The answer is 5.', zh: '上面一行正好五个。答案是 5。', vi: 'Hàng trên đúng năm cái. Đáp án là 5.', ja: 'うえの だんが ちょうど 5こ。こたえは 5。', ru: 'В верхнем ряду ровно пять. Ответ: 5.' },
   /* ---- 연산 전략 힌트(v69: 10 만들기·10에서 빼기) ---- */
   '십 막대 한 개는, 동그라미 열 개!': { en: 'One tens rod is ten circles!', zh: '一根十的小棒是十个圆圈！', vi: 'Một thanh chục là mười hình tròn!', ja: '10の ぼう 1ぽんは、まる 10こ！', ru: 'Одна палочка-десяток — это десять кружков!' },
@@ -2972,6 +2979,11 @@ function trKo(t, kind) {
     return T({ en: `This one also has ${n}. Same number!`, zh: `这边也是 ${n} 个，一样多！`, vi: `Bên này cũng có ${n} cái. Bằng nhau!`, ja: `こっちも おなじ ${n}こだよ。`, ru: `Здесь тоже ${n}. Поровну!` }); }
   if (m = t.match(/^아직 모자라요\. (\d+)개를 담아요\.$/))
     return T({ en: `Not enough yet. Put ${m[1]} in.`, zh: `还不够，要放 ${m[1]} 个。`, vi: `Chưa đủ. Hãy đặt ${m[1]} cái.`, ja: `まだ たりないよ。${m[1]}こ いれよう。`, ru: `Ещё мало. Положи ${m[1]}.` });
+  /* ver 175 담기 힌트: 담은 동그라미를 두고 모자란·남는 수만 말함 */
+  if (m = t.match(/^(\d+)개 담았어요\. (\d+)개 더 담아요\.$/))
+    return T({ en: `You put in ${m[1]}. Put in ${m[2]} more.`, zh: `放了 ${m[1]} 个。再放 ${m[2]} 个。`, vi: `Đã đặt ${m[1]} cái. Đặt thêm ${m[2]} cái nữa.`, ja: `${m[1]}こ いれたね。あと ${m[2]}こ いれよう。`, ru: `Ты положил ${m[1]}. Положи ещё ${m[2]}.` });
+  if (m = t.match(/^(\d+)개를 꺼내요\.$/))
+    return T({ en: `Take ${m[1]} out.`, zh: `拿出 ${m[1]} 个。`, vi: `Lấy ra ${m[1]} cái.`, ja: `${m[1]}こ だそう。`, ru: `Убери ${m[1]}.` });
   if (m = t.match(/^너무 많아요\. (\d+)개만 담아요\.$/))
     return T({ en: `Too many. Put only ${m[1]}.`, zh: `太多了，只放 ${m[1]} 个。`, vi: `Nhiều quá. Chỉ đặt ${m[1]} cái thôi.`, ja: `おおすぎるよ。${m[1]}こだけ いれよう。`, ru: `Слишком много. Положи только ${m[1]}.` });
   if (m = t.match(/^(\d+)에서 (\d+)[을를] 빼면 (.+?) 개가 남아요\. 정답은/)) { const r = m[1] - m[2];
@@ -3433,7 +3445,7 @@ function studyNav() {
   return `<span class="nav-student">${rt ? '' : '🧑‍🎓 '}${who}</span>
     <button class="home" onclick="goHome()">🏠 홈</button>
     <button class="prev" onclick="prevProblem()">◀ 이전</button>
-    <button class="next" onclick="nextProblem()">다음 ▶</button>
+    <button class="next" onclick="nextProblem()">건너뛰기 ▶</button>
     <button class="lvl" onclick="openLevelPicker()">📚 단계</button>
     <button class="mode" onclick="toggleMode()">🔀 ${prefs.mode === 'h' ? '세로셈으로' : '가로셈으로'}</button>
     <button class="set" onclick="openSettings()" title="설정" aria-label="설정">⚙️</button>
@@ -3757,9 +3769,14 @@ function logItem() {
   session.log[session.idx] = { q: qStr(p), ans: p.type === 'mulpick' ? p.a * p.b : p.ans, wrongs: wrongCount, hint: hintStage, ms: Date.now() - itemStart, given: wrongVals.slice(0, 5) };
   if (wrongTags.length) session.log[session.idx].tags = wrongTags.slice(0, 6);
 }
+/* 문제 하나 끝(정답) — 기록·다음 칸·모험 길·별 주머니·연속 정답 보너스를 한곳에서(v155).
+   ver 175: 정답 경로마다 따로 하던 것을 모음 — afterCorrectSpeak·자유 가르기 등은 보너스·징검다리 갱신이 빠져 있었음 */
+function markSolved() {
+  logItem(); session.idx++; saveResume();
+  if (sessionStreak() > 0 && sessionStreak() % 3 === 0) { session.bonus = (session.bonus || 0) + 1; refreshAdventure(true); buddySay('3번 연속! 별 하나 더!'); } else { refreshAdventure(false); buddySay(session.log[session.idx - 1] && session.log[session.idx - 1].wrongs === 0 ? '잘했어요!' : '같이 해냈어요!'); }
+}
 function afterCorrect(ms) {
-  advancing = true; logItem(); session.idx++; saveResume();
-  if (sessionStreak() > 0 && sessionStreak() % 3 === 0) { session.bonus = (session.bonus || 0) + 1; refreshAdventure(true); buddySay('3번 연속! 별 하나 더!'); } else { refreshAdventure(false); buddySay(session.log[session.idx - 1] && session.log[session.idx - 1].wrongs === 0 ? '잘했어요!' : '같이 해냈어요!'); }   // v155 모험 길·별 주머니·연속 정답 갱신
+  advancing = true; markSolved();
   setTimeout(nextStep, ms || Math.max(1100, lastSpeakMs + 300));
 }
 /* ③(v100) 재도전 관문 — 유도 힌트를 받았거나(2차, retryArm)
@@ -3782,7 +3799,7 @@ function advanceProblem() {
    다음 문제 speakProblem()의 cancel()이 멘트를 끊고 먼저 재생됨(pvbuild·tenfill·judge에서 발생).
    음성 이벤트 유실 대비 보루 병행(finishColumnAdd와 같은 문법). */
 function afterCorrectSpeak(msg, gapMs) {
-  advancing = true; logItem(); session.idx++; saveResume();
+  advancing = true; markSolved();
   let moved = false; const go = () => { if (moved) return; moved = true; setTimeout(nextStep, gapMs || 800); };
   speak(msg, go);
   setTimeout(go, lastSpeakMs + 1200);
@@ -4496,7 +4513,7 @@ function finishColumnAdd() {
   }
   cadd = null; locked = true;
   chime(true);
-  logItem(); session.idx++; saveResume();
+  markSolved();
   /* 칭찬 멘트가 끝난 뒤 800ms 여유를 두고 다음 문제로(잘림 방지). 음성 이벤트 유실 대비 6초 보루. */
   let moved = false; const go = () => { if (moved) return; moved = true; setTimeout(nextStep, 800); };
   speak('스스로 다 풀었어요! ' + praise(), go);      // 외국어 설정이면 speak가 외국어까지 말한 뒤 go
@@ -6115,12 +6132,19 @@ function toggleMode() {
 async function checkPromotion() {
   if (current.guest) return 0;                          // 손님: 진도 판정 없음
   if (levelById(current.level).group) return 0;         // ver 129: 시계 묶음은 칸 승급(strat.clock)만, 묶음 간 이동은 교사가 — 설계 §12
-  const nx = nextLevel(current.level);
+  /* ver 175: 교사가 노출 단계(lvSet)를 골라 두었으면 그 안에서 다음 단계로 — 없으면 진급 안 함 */
+  const shown = (current.lvSet || []).map(migrateLv);
+  let nx = nextLevel(current.level);
+  if (shown.length) while (nx && !shown.includes(nx)) nx = nextLevel(nx);
   if (!nx) return 0;
   const ss = (await Store.listSessions(current.classCode, { studentId: current.id }))
     .filter(s => s.levelId === current.level && (s.total || 0) >= 3 && !/^⚡/.test(s.levelName || ''))   // ⚡도전(형성평가)은 진급 판정 제외
     .sort((a, b) => (b.finishedAt || '').localeCompare(a.finishedAt || ''));
-  const ok = s => s && (s.firstTry / s.total) >= .8;
+  /* ver 175: 「도와줘」 2차까지 받고 오답 없이 푼 문제는 진급의 첫 시도 정답에서 뺌(시계 칸 승급과 같은 규칙, 점수 화면은 그대로).
+     받아올림 큐브(181~184)는 결정대로 빼지 않음. 문항 기록이 없는 옛 세션은 저장된 firstTry 그대로 */
+  const indep = s => ![181, 182, 183, 184].includes(s.levelId) && Array.isArray(s.items) && s.items.length
+    ? s.items.filter(it => it && it.wrongs === 0 && !(it.hint >= 2)).length : s.firstTry;
+  const ok = s => s && (indep(s) / s.total) >= .8;
   if (ok(ss[0]) && ok(ss[1])) { current.level = nx; await Store.updateStudent(current); return 2; }
   return ok(ss[0]) ? 1 : 0;
 }
@@ -7390,7 +7414,7 @@ function earlyFace(p) {
   }
   if (p.type === 'word') {
     const pic = p.op === '+'
-      ? `<div class="wpic">${emojiRows(p.emoji, p.a)}<span class="wplus">＋</span>${emojiRows(p.emoji, p.b)}</div>`
+      ? `<div class="wpic">${emojiRows(p.emoji, p.a)}<span class="wplus wait" id="wplus">＋</span>${emojiRows(p.emoji, p.b)}</div>`   // ver 175: ＋는 2차 힌트(식)에서 — 그림의 기호만 보고 연산을 고르지 않게
       : `<div class="wpic">${emojiRows(p.emoji, p.a)}</div>`;
     /* SEM ⑧ 문장제 대형(v93): 큰 글자 + 문장 속 수(N개) 강조 — 핵심 정보 시각 지원 */
     const big = p.text.replace(/(\d+)개/g, '<b class="wnum">$1개</b>');
@@ -7458,7 +7482,7 @@ function initPut() {
         d.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 220 });
         const c = plate.querySelectorAll('.pdot').length;
         speakFast(koCnt(c) + ' 개');                    // 담을 때마다 즉시 개수 세어 줌(한 개, 두 개…)
-      } else if (!toPlate && inPlate) tray.appendChild(d);
+      } else if (!toPlate && inPlate) { d.classList.remove('over'); tray.appendChild(d); }
     };
     d.onpointercancel = () => { drag = null; d.classList.remove('lift'); d.style.transform = ''; };
   });
@@ -7557,12 +7581,18 @@ function hintCount(p, h, stage) {
 }
 function hintPut(p, h, stage) {
   const plate = $('putplate'), tray = $('puttray');
-  /* 1차: 담았던 동그라미를 모두 원위치로 되돌리고, 숫자 쓰인 점선 자리 n개를 제시(다시 자리에 맞춰 담기) */
-  if (plate && tray) [...plate.querySelectorAll('.pdot')].forEach(d => tray.appendChild(d));
+  /* 1차: 숫자 쓰인 점선 자리 n개를 제시. ver 175: 학생이 담은 동그라미는 되돌리지 않고 앞 자리부터 채워 둠 —
+     모자라면 빈자리만 남고, 많으면 남는 동그라미(.pdot.over)만 표시해 꺼내게 함(옛날엔 전부 쟁반으로 되돌려 처음부터 다시 담게 했음) */
+  const dots = plate ? [...plate.querySelectorAll('.pdot')] : [], c = dots.length;
   if (plate && !plate.querySelector('.pslot'))
     for (let i = 0; i < p.n; i++) { const g = document.createElement('div'); g.className = 'pslot'; g.textContent = i + 1; plate.appendChild(g); }
-  h.innerHTML = `<div class="tip">접시의 옅은 자리에 하나씩 담아 봐요</div>`;
-  if (stage === 1) { speak(`접시에 자리가 ${koCnt(p.n)} 개 생겼어요. 자리에 맞춰 담아 봐요.`); return; }
+  if (plate) {
+    const slots = [...plate.querySelectorAll('.pslot')];
+    dots.forEach((d, i) => { d.classList.toggle('over', i >= p.n); if (i < p.n && !slots[i].contains(d)) slots[i].appendChild(d); else if (i >= p.n) plate.appendChild(d); });
+  }
+  const say = c > p.n ? `${c - p.n}개를 꺼내요.` : c ? `${c}개 담았어요. ${p.n - c}개 더 담아요.` : '';
+  h.innerHTML = `<div class="tip">${say || '접시의 옅은 자리에 하나씩 담아 봐요'}</div>`;
+  if (stage === 1) { speak(say || `접시에 자리가 ${koCnt(p.n)} 개 생겼어요. 자리에 맞춰 담아 봐요.`); return; }
   const slots = plate ? [...plate.querySelectorAll('.pslot')] : [];
   const items = slots.map((g, i) => ({ text: KO_NUM[i + 1] || String(i + 1), action: () => g.classList.add('on') }));
   items.push({ text: `${koCnt(p.n)} 개를 담으면 돼요.` });
@@ -7882,10 +7912,16 @@ function hintSeq(p, h, stage) {
 }
 function hintWord(p, h, stage) {
   const plus = p.op === '+';
+  /* ver 175: 1차 = 이야기 속 사건만 짚음(식은 아직) → 2차 = 식(＋ 보임) + 세어 주기. 옛 1차는 바로 식을 읽어 연산 선택 기회가 없었음 */
+  if (stage === 1) {
+    const cue = plus ? (p.text.includes('더 가져왔') ? '더 가져온 것까지 모두 세어 봐요.' : '바구니와 상자에 있는 것을 모두 세어 봐요.')
+      : (p.text.includes('없어졌') ? '없어진 것을 빼고 남은 것을 세어 봐요.' : '친구에게 준 것을 빼고 남은 것을 세어 봐요.');
+    h.innerHTML = `<div class="tip">${cue}</div>`; speak(cue); return;
+  }
   h.innerHTML = `<div class="tip">식으로 나타내면 <b>${p.a} ${plus ? '＋' : '−'} ${p.b}</b>${josaYeyo(p.b)}</div>`;
-  if (stage === 1) { speak(`식으로 나타내면, ${p.a} ${plus ? '더하기' : '빼기'} ${p.b}${josaYeyo(p.b)}.`); return; }
+  const wp = $('wplus'); if (wp) wp.classList.remove('wait');
   const ems = [...document.querySelectorAll('#qface .wem')];
-  const items = [];
+  const items = [{ text: `식으로 나타내면, ${p.a} ${plus ? '더하기' : '빼기'} ${p.b}${josaYeyo(p.b)}.` }];
   if (plus) ems.forEach((d, i) => items.push({ text: String(i + 1), action: () => d.classList.add('on') }));
   else for (let k = 0; k < p.b; k++) { const idx = p.a - 1 - k; items.push({ text: String(p.a - 1 - k), action: () => ems[idx] && ems[idx].classList.add('slash') }); }
   items.push({ text: `정답은 ${p.ans}${josaYeyo(p.ans)}.` });
@@ -7925,6 +7961,13 @@ function initFreeSplit() {
     };
     d.onpointercancel = () => { drag = null; d.classList.remove('lift'); d.style.transform = ''; };
   });
+  /* ver 175: 상자를 누르면 위의 동그라미 하나가 그 상자로(오른쪽 상자에도 탭으로 담기 — 동그라미 탭은 그대로 왼쪽) */
+  [A, B].forEach(box => box.onclick = e => {
+    if (locked || e.target.closest('.fdot')) return;
+    const d = src.querySelector('.fdot'); if (!d) return;
+    box.appendChild(d); d.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 200 });
+    tick(); freeUpdate();
+  });
   freeUpdate();
 }
 function freeUpdate() {
@@ -7934,12 +7977,15 @@ function freeUpdate() {
   [...document.querySelectorAll('#qface .fdot')].forEach(d => d.classList.toggle('gv', A.contains(d)));
   const a = A.querySelectorAll('.fdot').length, b = B.querySelectorAll('.fdot').length;
   $('fa').textContent = a; $('fb').textContent = b;
-  $('fsent').innerHTML = `${p.n}${josaEun(p.n)} <b class="ga">${a}</b>${josaGwa(a)} <b class="gb">${b}</b>${josaRo(b)} 가를 수 있어요.`;
-  if (locked || $('gC').querySelectorAll('.fdot').length) return;     // 위가 비어야 완료
+  const rest = $('gC').querySelectorAll('.fdot').length;
+  /* ver 175: 다 나누기 전에는 남은 수만 — 옛날엔 하나 옮기자마자 "5는 1과 0으로 가를 수 있어요"처럼 틀린 문장이 보였음 */
+  $('fsent').innerHTML = rest ? `<b>${rest}</b>개 남았어요.`
+    : `${p.n}${josaEun(p.n)} <b class="ga">${a}</b>${josaGwa(a)} <b class="gb">${b}</b>${josaRo(b)} 가를 수 있어요.`;
+  if (locked || rest) return;     // 위가 비어야 완료
   /* 한쪽 0도 가르기로 인정(v85, 사용자 결정) — "5는 0과 5로 가를 수 있어요" (0 개념 포함) */
   locked = true;
   chime(true); celebrate($('gA'));
-  logItem(); session.idx++; saveResume();
+  markSolved();
   let done = false;
   const go = () => { if (done) return; done = true; if (session.idx >= session.items.length) finishSession(); else renderProblem(); };
   speak(`${p.n}${josaEun(p.n)} ${a}${josaGwa(a)} ${b}${josaRo(b)} 가를 수 있어요. ` + praise(), () => setTimeout(go, 700));
@@ -8015,7 +8061,7 @@ function omUpdate() {
   }
   locked = true;
   chime(true); celebrate($('omrow'));
-  logItem(); session.idx++; saveResume();
+  markSolved();
   let done = false;
   const go = () => { if (done) return; done = true; if (session.idx >= session.items.length) finishSession(); else renderProblem(); };
   speak('접시마다 하나씩, 골고루 나눴어요. ' + praise(), () => setTimeout(go, 700));
@@ -8929,7 +8975,7 @@ function carryU(s) {
 function carryNextU(u, got, total) { return total >= 3 && got / total >= .8 && u > 0 ? u - 1 : null; }
 async function carryAdapt(levelId, got, total) {
   if (!current || current.guest || ![181, 182, 183].includes(levelId)) return 0;
-  const nu = carryNextU(carryU(current), got, total); if (!nu) return 0;
+  const nu = carryNextU(carryU(current), got, total); if (nu == null) return 0;   // ver 175: 0(랜덤)도 저장 — 옛 `!nu`는 1에서 멈췄음
   (current.strat || (current.strat = {})).carryU = nu; await Store.updateStudent(current); return nu;
 }
 /* 생성기 — a = 10t + u(t 1~8). u ≥ 1이면 b = 10 − u(일의 자리 답 0), u = 0(랜덤)이면 u 1~9·b는 10−u~9(받아올림 보장). 01_levels 181~184가 noRep으로 감싸 호출.
