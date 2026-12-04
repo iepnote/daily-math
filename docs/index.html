@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 175 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 176 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -823,13 +823,17 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 /* SEM 문장제 대형(v93): 큰 글자 + 수 강조 */
 .wtext-big{ font-size:2rem; line-height:1.6; }
 .wnum{ color:#000; font-weight:800; }   /* 번호 검정(사용자 요청 2026-09-04, 이전엔 파랑 accent) */
-.wpic{ display:flex; align-items:center; gap:1.1rem; justify-content:center; }
-.wplus{ font-size:2rem; font-weight:800; color:var(--accent-strong); } .wplus.wait{ visibility:hidden; }   /* ver 175: 2차 힌트 전엔 자리만 */
-.estack{ display:flex; flex-direction:column; gap:.15rem; }
-.erow{ display:flex; gap:.28rem; }
-.wem{ font-size:2.1rem; line-height:1; transition:.2s; display:inline-block; }
+.wtext .wnum{ font-size:1.1em; padding:0; }   /* ver 176: 학습지 번호 .wnum(12pt)과 이름이 겹쳐 문장 속 수가 오히려 작게 보이던 것 */
+.wpic{ display:flex; align-items:flex-start; gap:2rem; justify-content:center; }
+/* ver 176 문장제 접시 두 개(내 접시·친구 접시) — 같은 자리·같은 모양, 물건은 눌러서 옮김 */
+.wplate{ display:flex; flex-direction:column; align-items:center; gap:.3rem; }
+.wpl-name{ font-size:1.3rem; font-weight:800; color:var(--ink-soft); }
+.wpl-in{ display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:.28rem; width:16.5rem; min-height:6.6rem;
+  padding:.5rem; background:#fff; border:4px solid #d9d2c3; border-radius:50% / 40%; }
+.wplate.hot .wpl-in{ border-color:var(--amber); box-shadow:0 0 0 5px rgba(255,196,0,.35); }   /* 힌트: 묻는 곳은 내 접시 */
+.wplate.hot .wpl-name{ color:var(--ink); }
+.wem{ font-size:2.1rem; line-height:1; transition:.2s; display:inline-block; cursor:pointer; touch-action:none; }
 .wem.on{ transform:scale(1.2); }
-.wem.slash{ filter:grayscale(1); opacity:.35; }
 /* 채점 놀이 */
 .judge .faceh{ font-size:6rem; }   /* v165: 2배(사용자 지시) */
 .jshown{ color:var(--accent-strong); }
@@ -1853,7 +1857,8 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 175';   // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
+const APP_VERSION = 'ver 176';   // v176: 80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)
+// v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
   url: 'https://flabuodwvywblybbfqwc.supabase.co',
@@ -1958,19 +1963,20 @@ function seqGen(steps) {
   const blank = R(1, 3);                       // 첫 칸은 항상 보여줌
   return { type: 'seq', arr, blank, ans: arr[blank], step };
 }
+let _g145 = false;   // 145 「합이 10이 되는 덧셈」 번갈아 내기(ver 176)
 const WORD_ITEMS = [['사과', '🍎'], ['딸기', '🍓'], ['바나나', '🍌'], ['쿠키', '🍪'], ['모자', '🧢'], ['오이', '🥒']];   // 받침 없는 낱말만(조사 고정)
 function wordGen() {
   const plus = Math.random() < .5;
   const [item, emoji] = WORD_ITEMS[R(0, WORD_ITEMS.length - 1)];
+  /* ver 176: 두 연산 모두 「내 접시·친구 접시」에서 시작하고 같은 질문(이제 내 접시에는?)으로 끝남 — 사건 문장만 다름.
+     옛 네 틀(더 가져옴·바구니와 상자·없어짐·친구에게 줌)은 그림 모양과 질문 끝말로 연산이 드러났음(디자인 검토 PDF 5~6쪽) */
   let a, b, text;
   if (plus) {
     a = R(2, 8); b = R(1, 9 - a);
-    text = R(0, 1) ? `${item}가 ${a}개 있어요. ${b}개를 더 가져왔어요. 모두 몇 개일까요?`
-      : `바구니에 ${item}가 ${a}개, 상자에 ${b}개 있어요. 모두 몇 개일까요?`;
+    text = `내 접시에 ${item}가 ${a}개 있어요. 친구가 ${b}개를 더 주었어요. 이제 내 접시에는 몇 개 있을까요?`;
   } else {
     a = R(3, 9); b = R(1, a - 1);
-    text = R(0, 1) ? `${item}가 ${a}개 있었는데, ${b}개가 없어졌어요. 몇 개가 남았을까요?`
-      : `${item} ${a}개 중에서 ${b}개를 친구에게 주었어요. 몇 개가 남았을까요?`;
+    text = `내 접시에 ${item}가 ${a}개 있어요. ${b}개를 친구에게 주었어요. 이제 내 접시에는 몇 개 있을까요?`;
   }
   return { type: 'word', a, b, op: plus ? '+' : '-', ans: plus ? a + b : a - b, text, item, emoji };
 }
@@ -2080,7 +2086,7 @@ const LEVELS = [
  { id: 166, g: "1학년 · 덧셈 전략", name: "번쩍 보고 알기 (같은 수)", gen: () => { const n = R(1, 6); return { type: 'flash', dbl: 1, n, ans: n + n }; } },   // 거울 배열 직산: 세지 않고 '같은 모양 둘'을 봄
  { id: 143, g: "1학년 · 덧셈 전략", name: "같은 수 더하기", gen: () => { const a = R(1, 9); return { type: 'binary', a, b: a, op: '+', ans: a + a }; } },
  { id: 144, g: "1학년 · 덧셈 전략", name: "같은 수 더하고 하나 더", gen: () => { const a = R(1, 8), f = R(0, 1); return { type: 'binary', a: f ? a : a + 1, b: f ? a + 1 : a, op: '+', ans: a * 2 + 1 }; } },
- { id: 145, g: "1학년 · 덧셈 전략", name: "합이 10이 되는 덧셈", gen: () => { const a = R(1, 9); return { type: 'binary', a, b: 10 - a, op: '+', ans: 10 }; } },
+ { id: 145, g: "1학년 · 덧셈 전략", name: "합이 10이 되는 덧셈", gen: () => { const a = R(1, 9); return (_g145 = !_g145) ? { type: 'binary', a, b: 10 - a, op: '+', ans: 10 } : { type: 'missing', form: 'addToTen', k: a, result: 10, ans: 10 - a }; } },   // ver 176: 한 문제씩 번갈아 「a + □ = 10」(짝꿍 찾기) — 답이 모두 10이라 10만 눌러도 통과하던 것. 10만 누르면 최대 60%
  /* ---- 2학년 (일일수학 진도 참고) ---- */
  { id: 150, g: "2학년 · 세 자리 수", name: "(세 자리)+(세 자리) 받아올림 없음", gen: add3NoCarry },
  { id: 151, g: "2학년 · 세 자리 수", name: "(세 자리)+(세 자리) 받아올림 1번", gen: add3OneCarry },
@@ -2599,11 +2605,9 @@ const TRX = {
   '파란 막대는 십, 빨간 동그라미는 일이에요. 막대부터 세어 봐요.': { en: 'Blue rods are tens, red circles are ones. Count the rods first.', zh: '蓝色小棒是十，红色圆圈是一。先数小棒。', vi: 'Thanh xanh là chục, hình tròn đỏ là đơn vị. Đếm thanh trước.', ja: 'あおい ぼうは 10、あかい まるは 1だよ。ぼうから かぞえよう。', ru: 'Синие палочки — десятки, красные кружки — единицы. Сначала посчитай палочки.' },
   '윗줄은 다섯 개예요.': { en: 'The top row is five.', zh: '上面一行是五个。', vi: 'Hàng trên là năm cái.', ja: 'うえの だんは 5こだよ。', ru: 'В верхнем ряду пять.' },
   '다 담았으면 아래 단추를 눌러요.': { en: 'If you put them all in, press the button below.', zh: '都放好了，就按下面的按钮。', vi: 'Nếu đã đặt đủ, hãy nhấn nút bên dưới.', ja: 'ぜんぶ いれたら したの ボタンを おしてね。', ru: 'Если всё положил, нажми кнопку внизу.' },
-  /* ver 175 문장제 1차 힌트: 이야기 속 사건만 짚음 */
-  '더 가져온 것까지 모두 세어 봐요.': { en: 'Count all of them, including the ones brought in.', zh: '把拿来的也算上，全部数一数。', vi: 'Đếm tất cả, cả những cái mang thêm đến.', ja: 'もってきた ぶんも いれて、ぜんぶ かぞえよう。', ru: 'Посчитай все, вместе с теми, что принесли.' },
-  '바구니와 상자에 있는 것을 모두 세어 봐요.': { en: 'Count everything in the basket and the box.', zh: '把篮子里和箱子里的全部数一数。', vi: 'Đếm tất cả trong giỏ và trong hộp.', ja: 'かごと はこの なかを ぜんぶ かぞえよう。', ru: 'Посчитай всё, что в корзине и в коробке.' },
-  '없어진 것을 빼고 남은 것을 세어 봐요.': { en: 'Leave out the ones that are gone and count what is left.', zh: '去掉不见的，数一数剩下的。', vi: 'Bỏ những cái đã mất, đếm số còn lại.', ja: 'なくなった ぶんを のぞいて、のこりを かぞえよう。', ru: 'Убери пропавшие и посчитай, сколько осталось.' },
-  '친구에게 준 것을 빼고 남은 것을 세어 봐요.': { en: 'Leave out the ones given to a friend and count what is left.', zh: '去掉给朋友的，数一数剩下的。', vi: 'Bỏ những cái đã cho bạn, đếm số còn lại.', ja: 'ともだちに あげた ぶんを のぞいて、のこりを かぞえよう。', ru: 'Убери те, что отдали другу, и посчитай, сколько осталось.' },
+  /* ver 176 문장제 1차 힌트(접시): 사건을 옮겨 보고 내 접시를 셈 */
+  '친구가 준 것을 내 접시로 옮기고, 내 접시를 세어 봐요.': { en: 'Move what your friend gave onto your plate, then count your plate.', zh: '把朋友给的放到我的盘子里，再数一数我的盘子。', vi: 'Chuyển những cái bạn cho sang đĩa của mình, rồi đếm đĩa của mình.', ja: 'ともだちが くれた ぶんを じぶんの おさらに うつして、じぶんの おさらを かぞえよう。', ru: 'Перенеси то, что дал друг, на свою тарелку и посчитай свою тарелку.' },
+  '친구에게 준 것을 친구 접시로 옮기고, 내 접시를 세어 봐요.': { en: "Move what you gave onto your friend's plate, then count your plate.", zh: '把给朋友的放到朋友的盘子里，再数一数我的盘子。', vi: 'Chuyển những cái đã cho bạn sang đĩa của bạn, rồi đếm đĩa của mình.', ja: 'ともだちに あげた ぶんを ともだちの おさらに うつして、じぶんの おさらを かぞえよう。', ru: 'Перенеси то, что отдал другу, на его тарелку и посчитай свою тарелку.' },
   '윗줄이 딱 다섯 개예요. 정답은 5예요.': { en: 'The top row is exactly five. The answer is 5.', zh: '上面一行正好五个。答案是 5。', vi: 'Hàng trên đúng năm cái. Đáp án là 5.', ja: 'うえの だんが ちょうど 5こ。こたえは 5。', ru: 'В верхнем ряду ровно пять. Ответ: 5.' },
   /* ---- 연산 전략 힌트(v69: 10 만들기·10에서 빼기) ---- */
   '십 막대 한 개는, 동그라미 열 개!': { en: 'One tens rod is ten circles!', zh: '一根十的小棒是十个圆圈！', vi: 'Một thanh chục là mười hình tròn!', ja: '10の ぼう 1ぽんは、まる 10こ！', ru: 'Одна палочка-десяток — это десять кружков!' },
@@ -2981,6 +2985,9 @@ function trKo(t, kind) {
     return T({ en: `This one also has ${n}. Same number!`, zh: `这边也是 ${n} 个，一样多！`, vi: `Bên này cũng có ${n} cái. Bằng nhau!`, ja: `こっちも おなじ ${n}こだよ。`, ru: `Здесь тоже ${n}. Поровну!` }); }
   if (m = t.match(/^아직 모자라요\. (\d+)개를 담아요\.$/))
     return T({ en: `Not enough yet. Put ${m[1]} in.`, zh: `还不够，要放 ${m[1]} 个。`, vi: `Chưa đủ. Hãy đặt ${m[1]} cái.`, ja: `まだ たりないよ。${m[1]}こ いれよう。`, ru: `Ещё мало. Положи ${m[1]}.` });
+  /* ver 176 격자 색칠: 칸 수는 맞고 줄 배열이 아닐 때 */
+  if (m = t.match(/^(\d+)칸을 칠했어요\. 한 줄에 (\d+)칸씩, (.+?) 줄로 모아 볼까요\?$/)) { const r = cntToNum(m[3]) || m[3];
+    return T({ en: `You colored ${m[1]} squares. Can you put them into ${r} rows of ${m[2]}?`, zh: `涂了 ${m[1]} 格。把它们排成每行 ${m[2]} 格、共 ${r} 行吧？`, vi: `Con đã tô ${m[1]} ô. Xếp lại thành ${r} hàng, mỗi hàng ${m[2]} ô nhé?`, ja: `${m[1]}ます ぬったね。1れつに ${m[2]}ますずつ、${r}れつに まとめてみよう。`, ru: `Ты закрасил ${m[1]} клеток. Собери их в ${r} ряда по ${m[2]}?` }); }
   /* ver 175 담기 힌트: 담은 동그라미를 두고 모자란·남는 수만 말함 */
   if (m = t.match(/^(\d+)개 담았어요\. (\d+)개 더 담아요\.$/))
     return T({ en: `You put in ${m[1]}. Put in ${m[2]} more.`, zh: `放了 ${m[1]} 个。再放 ${m[2]} 个。`, vi: `Đã đặt ${m[1]} cái. Đặt thêm ${m[2]} cái nữa.`, ja: `${m[1]}こ いれたね。あと ${m[2]}こ いれよう。`, ru: `Ты положил ${m[1]}. Положи ещё ${m[2]}.` });
@@ -3596,6 +3603,7 @@ function paintFace(flip) {
   /* 탭 세기는 상자별 독립 카운터 — 모으기만 위 두 상자를 이어 셈(2+3=5), 아래·가르기는 상자마다 1부터 */
   if (p.type === 'gather' || p.type === 'split') initGS();   // v148: 동그라미 옮기기(끌기·탭) + 도착 상자에서 탭 세기
   if (p.type === 'freesplit') initFreeSplit();
+  if (p.type === 'word') initWord();              // ver 176 문장제: 물건 누르면 다른 접시로
   if (p.type === 'onemap') initOneMap();          // 하나씩 나눠 주기: 드래그/탭
   if (p.type === 'mulput') initMulPut();          // v142 접시에 담기: 끌기/탭 → 다 담으면 모두 몇 개
   if (p.type === 'gridfill') initGridFill();      // v161 격자 색칠
@@ -7264,14 +7272,15 @@ const diceStack = n => `<div class="dice">${Array.from({ length: 9 }, (_, i) =>
 const tfStack = n => `<div class="dice d5">${Array.from({ length: 10 }, (_, i) =>
   `<i class="dc tfc">${i < n ? '<span class="cdot red"></span>' : ''}</i>`).join('')}</div>`;
 
-/* 이모지 묶음(문장제) — 5개씩 줄바꿈, 낱개는 .wem으로 감싸 힌트에서 하나씩 짚음 */
-function emojiRows(e, n) {
-  let s = '';
-  for (let i = 0; i < n; i += 5) {
-    let r = ''; for (let j = i; j < Math.min(i + 5, n); j++) r += `<span class="wem">${e}</span>`;
-    s += `<div class="erow">${r}</div>`;
-  }
-  return `<div class="estack">${s}</div>`;
+/* 문장제 접시(ver 176) — 낱개는 .wem(힌트에서 하나씩 짚음), 접시 안은 flex-wrap으로 5개씩 줄바꿈 */
+const wordPlate = (id, name, e, n) => `<div class="wplate" id="${id}"><div class="wpl-name">${name}</div><div class="wpl-in">${`<span class="wem">${e}</span>`.repeat(n)}</div></div>`;
+/* 물건을 누르면 다른 접시로 옮겨짐(다시 누르면 돌아옴) — 옮겨 보기는 선택, 답은 그대로 숫자 카드 */
+function initWord() {
+  const mine = document.querySelector('#wMine .wpl-in'), fr = document.querySelector('#wFriend .wpl-in'); if (!mine || !fr) return;
+  document.querySelectorAll('#qface .wem').forEach(d => d.onpointerdown = () => {
+    if (locked) return;
+    (d.parentNode === mine ? fr : mine).appendChild(d); tick();
+  });
 }
 
 function earlyFace(p) {
@@ -7415,9 +7424,8 @@ function earlyFace(p) {
     return `<div class="early seqrow">${boxes.join('<span class="seqarrow">→</span>')}</div>`;
   }
   if (p.type === 'word') {
-    const pic = p.op === '+'
-      ? `<div class="wpic">${emojiRows(p.emoji, p.a)}<span class="wplus wait" id="wplus">＋</span>${emojiRows(p.emoji, p.b)}</div>`   // ver 175: ＋는 2차 힌트(식)에서 — 그림의 기호만 보고 연산을 고르지 않게
-      : `<div class="wpic">${emojiRows(p.emoji, p.a)}</div>`;
+    /* ver 176: 두 연산 같은 배치 — 내 접시(처음 수) · 친구 접시(덧셈은 줄 것, 뺄셈은 빈 접시). ＋ 기호 없음(식은 2차 힌트 글에서) */
+    const pic = `<div class="wpic">${wordPlate('wMine', '내 접시', p.emoji, p.a)}${wordPlate('wFriend', '친구 접시', p.emoji, p.op === '+' ? p.b : 0)}</div>`;
     /* SEM ⑧ 문장제 대형(v93): 큰 글자 + 문장 속 수(N개) 강조 — 핵심 정보 시각 지원 */
     const big = p.text.replace(/(\d+)개/g, '<b class="wnum">$1개</b>');
     return `<div class="early wordq"><div class="wtext wtext-big">${big}</div>${pic}
@@ -7915,18 +7923,20 @@ function hintSeq(p, h, stage) {
 }
 function hintWord(p, h, stage) {
   const plus = p.op === '+';
-  /* ver 175: 1차 = 이야기 속 사건만 짚음(식은 아직) → 2차 = 식(＋ 보임) + 세어 주기. 옛 1차는 바로 식을 읽어 연산 선택 기회가 없었음 */
+  /* ver 176 (검토 PDF 6쪽 순서): 1차 = 묻는 곳(내 접시 강조) + 사건을 옮겨 보기 → 2차 = 식 글 + 끝 상태로 옮겨 놓고 내 접시 세기.
+     물건 순서는 처음 그린 그대로(내 접시 a개 → 친구 접시) — 학생이 옮겨 둔 자리와 상관없이 앞 ans개가 내 접시, 타깃은 여기서 확정 */
+  const mineEl = $('wMine');
   if (stage === 1) {
-    const cue = plus ? (p.text.includes('더 가져왔') ? '더 가져온 것까지 모두 세어 봐요.' : '바구니와 상자에 있는 것을 모두 세어 봐요.')
-      : (p.text.includes('없어졌') ? '없어진 것을 빼고 남은 것을 세어 봐요.' : '친구에게 준 것을 빼고 남은 것을 세어 봐요.');
+    const cue = plus ? '친구가 준 것을 내 접시로 옮기고, 내 접시를 세어 봐요.' : '친구에게 준 것을 친구 접시로 옮기고, 내 접시를 세어 봐요.';
+    if (mineEl) mineEl.classList.add('hot');
     h.innerHTML = `<div class="tip">${cue}</div>`; speak(cue); return;
   }
   h.innerHTML = `<div class="tip">식으로 나타내면 <b>${p.a} ${plus ? '＋' : '−'} ${p.b}</b>${josaYeyo(p.b)}</div>`;
-  const wp = $('wplus'); if (wp) wp.classList.remove('wait');
   const ems = [...document.querySelectorAll('#qface .wem')];
-  const items = [{ text: `식으로 나타내면, ${p.a} ${plus ? '더하기' : '빼기'} ${p.b}${josaYeyo(p.b)}.` }];
-  if (plus) ems.forEach((d, i) => items.push({ text: String(i + 1), action: () => d.classList.add('on') }));
-  else for (let k = 0; k < p.b; k++) { const idx = p.a - 1 - k; items.push({ text: String(p.a - 1 - k), action: () => ems[idx] && ems[idx].classList.add('slash') }); }
+  const mine = document.querySelector('#wMine .wpl-in'), fr = document.querySelector('#wFriend .wpl-in');
+  const settle = () => { if (mineEl) mineEl.classList.add('hot'); ems.forEach((d, i) => mine && fr && (i < p.ans ? mine : fr).appendChild(d)); };
+  const items = [{ text: `식으로 나타내면, ${p.a} ${plus ? '더하기' : '빼기'} ${p.b}${josaYeyo(p.b)}.`, action: settle }];
+  ems.slice(0, p.ans).forEach((d, i) => items.push({ text: String(i + 1), action: () => d.classList.add('on') }));
   items.push({ text: `정답은 ${p.ans}${josaYeyo(p.ans)}.` });
   speakSequence(items);
 }
@@ -8165,7 +8175,7 @@ function nleSubmit() {
   }
 }
 
-/* ---- 십틀 채우기(58)·10 만들기(60): i번째 칸을 누르면 1~i 연속 채움(빈틈 없는 채움), 마지막 칸 다시 누르면 하나 지움.
+/* ---- 십틀 채우기(58)·10 만들기(60): i번째 칸을 누르면 1~i 연속 채움(빈틈 없는 채움), 마지막 칸 다시 누르면 하나 지움(ver 176부터 10 만들기는 한 칸씩).
    10 만들기(pre)는 앞 pre칸이 고정 — 학생은 빈칸만 채우고, 세기는 pre부터 이어 셈(v94) ---- */
 function initTenFill() {
   const p = session.items[session.idx], base = p.pre || 0;
@@ -8175,7 +8185,9 @@ function initTenFill() {
   free.forEach((c, i) => c.onpointerdown = () => {
     if (locked) return;
     const filled = free.filter(x => x.classList.contains('fill')).length;
-    const k = (i + 1 === filled) ? i : i + 1;
+    /* ver 176: 10 만들기(pre)는 한 번에 한 칸 — 빈칸을 누르면 하나 더, 채운 칸을 누르면 하나 뺌.
+       옛날엔 마지막 칸 한 번으로 남은 칸이 다 차서, 몇 개를 더해야 하는지 몰라도 통과했음. 십틀 채우기(pre 없음)는 그대로 */
+    const k = base ? (c.classList.contains('fill') ? filled - 1 : filled + 1) : (i + 1 === filled) ? i : i + 1;
     free.forEach((x, j) => x.classList.toggle('fill', j < k));
     if (k) speakFast(koCnt(base + k) + ' 개'); else tick();   // pre가 있으면 이어 세기(예: 7부터 여덟, 아홉…)
   });
@@ -8245,6 +8257,13 @@ function gfCount() { const g = $('gqGrid'); if (!g) return 0; const n = g.queryS
 function gfSubmit() {
   if (locked) return;
   const p = session.items[session.idx], n = gfCount();
+  /* ver 176: 칸 수만 맞고 「한 줄에 a칸씩 b줄」이 아니면(예: 3×2를 여섯 줄에 한 칸씩) 오답으로 세지 않고 줄로 모으게 함 — 힌트 1단계로 기록 */
+  if (n === p.ans && document.querySelectorAll('#gqGrid .gq-rh.on').length !== p.b) {
+    hintStage = Math.max(hintStage || 0, 1); tick();
+    [...document.querySelectorAll('#gqGrid .gq-rh')].forEach((e, r) => e.classList.toggle('need', r < p.b));
+    const msg = `${n}칸을 칠했어요. 한 줄에 ${p.a}칸씩, ${koCnt(p.b)} 줄로 모아 볼까요?`;
+    buddySay(msg); speak(msg); return;
+  }
   if (n === p.ans) { locked = true; chime(true); const s = $('qslot'); if (s) { fillSlot(s, p.ans); celebrate(s); } afterCorrectSpeak(eqSay(p)); return; }
   chime(false); wrongCount++; wrongVals.push(n); wiggle($('gqGrid'));
   const msg = n < p.ans ? `${n ? `${koCntAny(n)} 칸 칠했어요. ` : ''}아직 모자라요. 한 줄에 ${koCnt(p.a)} 칸씩, ${koCnt(p.b)} 줄 칠해요.` : `너무 많아요. 한 줄에 ${koCnt(p.a)} 칸씩, ${koCnt(p.b)} 줄만 칠해요.`;
