@@ -839,6 +839,7 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 /* 담기 힌트 점선 자리 스냅 — 동그라미가 자리 "안"에 들어감 */
 .pslot .pdot{ width:50px; height:50px; }
 .pslot:has(.pdot){ font-size:0; border-style:solid; border-color:var(--accent-strong); opacity:1; background:#fff; }
+#choices .btn.glow{ outline:4px solid var(--amber); outline-offset:4px; }   /* ver 175: 다 담고 도와줘를 누르면 확인 단추를 짚음 */
 #putplate .pdot.over{ outline:5px dashed var(--warm); outline-offset:4px; }   /* ver 175: 너무 많이 담았을 때 꺼낼 동그라미만 표시 */
 
 /* ===== 버튼 폰트 통일(파일 끝 — 각 버튼 규칙의 font-family:inherit를 덮음) =====
@@ -2597,6 +2598,7 @@ const TRX = {
   '윗줄 다섯 칸을 먼저 채워 봐요.': { en: 'Fill the top row of five first.', zh: '先把上面一行五格填满。', vi: 'Hãy tô đầy hàng trên năm ô trước.', ja: 'うえの だん 5この ますを さきに うめよう。', ru: 'Сначала заполни верхний ряд из пяти.' },
   '파란 막대는 십, 빨간 동그라미는 일이에요. 막대부터 세어 봐요.': { en: 'Blue rods are tens, red circles are ones. Count the rods first.', zh: '蓝色小棒是十，红色圆圈是一。先数小棒。', vi: 'Thanh xanh là chục, hình tròn đỏ là đơn vị. Đếm thanh trước.', ja: 'あおい ぼうは 10、あかい まるは 1だよ。ぼうから かぞえよう。', ru: 'Синие палочки — десятки, красные кружки — единицы. Сначала посчитай палочки.' },
   '윗줄은 다섯 개예요.': { en: 'The top row is five.', zh: '上面一行是五个。', vi: 'Hàng trên là năm cái.', ja: 'うえの だんは 5こだよ。', ru: 'В верхнем ряду пять.' },
+  '다 담았으면 아래 단추를 눌러요.': { en: 'If you put them all in, press the button below.', zh: '都放好了，就按下面的按钮。', vi: 'Nếu đã đặt đủ, hãy nhấn nút bên dưới.', ja: 'ぜんぶ いれたら したの ボタンを おしてね。', ru: 'Если всё положил, нажми кнопку внизу.' },
   /* ver 175 문장제 1차 힌트: 이야기 속 사건만 짚음 */
   '더 가져온 것까지 모두 세어 봐요.': { en: 'Count all of them, including the ones brought in.', zh: '把拿来的也算上，全部数一数。', vi: 'Đếm tất cả, cả những cái mang thêm đến.', ja: 'もってきた ぶんも いれて、ぜんぶ かぞえよう。', ru: 'Посчитай все, вместе с теми, что принесли.' },
   '바구니와 상자에 있는 것을 모두 세어 봐요.': { en: 'Count everything in the basket and the box.', zh: '把篮子里和箱子里的全部数一数。', vi: 'Đếm tất cả trong giỏ và trong hộp.', ja: 'かごと はこの なかを ぜんぶ かぞえよう。', ru: 'Посчитай всё, что в корзине и в коробке.' },
@@ -7590,7 +7592,8 @@ function hintPut(p, h, stage) {
     const slots = [...plate.querySelectorAll('.pslot')];
     dots.forEach((d, i) => { d.classList.toggle('over', i >= p.n); if (i < p.n && !slots[i].contains(d)) slots[i].appendChild(d); else if (i >= p.n) plate.appendChild(d); });
   }
-  const say = c > p.n ? `${c - p.n}개를 꺼내요.` : c ? `${c}개 담았어요. ${p.n - c}개 더 담아요.` : '';
+  const say = c > p.n ? `${c - p.n}개를 꺼내요.` : c === p.n ? '다 담았으면 아래 단추를 눌러요.' : c ? `${c}개 담았어요. ${p.n - c}개 더 담아요.` : '';
+  if (c === p.n) { const b = document.querySelector('#choices .btn'); if (b) b.classList.add('glow'); }   // 이미 다 담고 도와줘 — 확인 단추만 짚음
   h.innerHTML = `<div class="tip">${say || '접시의 옅은 자리에 하나씩 담아 봐요'}</div>`;
   if (stage === 1) { speak(say || `접시에 자리가 ${koCnt(p.n)} 개 생겼어요. 자리에 맞춰 담아 봐요.`); return; }
   const slots = plate ? [...plate.querySelectorAll('.pslot')] : [];
