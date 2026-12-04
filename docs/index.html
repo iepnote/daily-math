@@ -1887,7 +1887,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 176';   // v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)
+const APP_VERSION = 'ver 176';   // v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
@@ -8092,7 +8092,7 @@ function freeNext() {
   freeSt = null;
   wrongCount = st.rec.wc; hintStage = st.rec.hs; itemStart = Date.now() - st.rec.ms;   // 다시 나눈 시간·도와줘는 기록에 안 섞음
   advancing = true; markSolved();
-  const it = session.log[session.idx - 1]; if (it) it.ways = st.cards.length;   // 나눈 방법 가짓수 → 교사 화면 문항 상세(1 = 다르게 나누지 않음)
+  const it = session.log[session.idx - 1]; if (it) { it.ways = st.cards.length; saveResume(); }   // 나눈 방법 가짓수 → 교사 화면 문항 상세(1 = 다르게 나누지 않음) · markSolved의 이어하기 저장 뒤라 다시 저장
   setTimeout(nextStep, 900);
 }
 function hintFree(p, h, stage) {
