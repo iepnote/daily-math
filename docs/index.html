@@ -908,6 +908,20 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 .fcnt.gc{ color:var(--accent-strong); }                /* v149 모으기 아래 상자 = 파랑 */
 .gsplit.move .fwrap .gcell{ margin-bottom:0; }
 .fsent{ margin-top:2.5rem; font-size:1.9rem; font-weight:700; color:var(--ink); }   /* 문장 30% 확대 + 위로 한 줄 여백 */
+/* ver 176 다르게 나누기 — 단추는 비어 있는 위 상자 자리에 겹쳐(아래가 밀리지 않게), 나눈 방법 카드는 두 상자 아래 한 줄 */
+.gsplit.free .grow1{ position:relative; }
+.fsask{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; gap:28px; }
+.fsask .btn{ font-size:1.4rem; font-weight:800; padding:.9rem 1.8rem; white-space:nowrap; flex:0 0 auto; }
+.gsplit.free.asking .fsask{ display:flex; }
+.gsplit.free.asking #gC, .gsplit.free.asking .glink{ visibility:hidden; }
+.fcards{ display:flex; justify-content:center; gap:10px; margin-top:12px; } .fcards:empty{ display:none; }
+.gsplit.free:has(.fcard) .fsent{ margin-top:.5rem; }
+.fcard{ display:flex; align-items:center; gap:6px; padding:5px 8px; background:#fff; border:2px solid #d9d2c3; border-radius:10px; }
+.fcg{ display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:2px; width:62px; min-height:24px; }
+.fcard i.cdot{ width:10px; height:10px; border-width:1px; }
+.fcbar{ width:2px; align-self:stretch; background:#bdb6a6; }
+.fcard.same{ border-color:#7E57C2; box-shadow:0 0 0 4px rgba(126,87,194,.3); animation:pulseSoft 1.1s ease-in-out 2; }   /* 보라 = 힌트 표식 색 */
+.study.calm .fcard.same{ animation:none; }
 
 /* ===== 수감각(50~54) — 수 이전 감각 활동 ===== */
 /* 큰 것 고르기: 버튼 상자는 같고 그림 크기만 다르게(크기 변별) */
@@ -1869,7 +1883,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 176';   // v176: 80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)
+const APP_VERSION = 'ver 176';   // v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
@@ -2617,6 +2631,9 @@ const TRX = {
   '파란 막대는 십, 빨간 동그라미는 일이에요. 막대부터 세어 봐요.': { en: 'Blue rods are tens, red circles are ones. Count the rods first.', zh: '蓝色小棒是十，红色圆圈是一。先数小棒。', vi: 'Thanh xanh là chục, hình tròn đỏ là đơn vị. Đếm thanh trước.', ja: 'あおい ぼうは 10、あかい まるは 1だよ。ぼうから かぞえよう。', ru: 'Синие палочки — десятки, красные кружки — единицы. Сначала посчитай палочки.' },
   '윗줄은 다섯 개예요.': { en: 'The top row is five.', zh: '上面一行是五个。', vi: 'Hàng trên là năm cái.', ja: 'うえの だんは 5こだよ。', ru: 'В верхнем ряду пять.' },
   '다 담았으면 아래 단추를 눌러요.': { en: 'If you put them all in, press the button below.', zh: '都放好了，就按下面的按钮。', vi: 'Nếu đã đặt đủ, hãy nhấn nút bên dưới.', ja: 'ぜんぶ いれたら したの ボタンを おしてね。', ru: 'Если всё положил, нажми кнопку внизу.' },
+  /* ver 176 자유 가르기 다르게 나누기 */
+  '다르게 나눠 봐요.': { en: 'Try splitting it a different way.', zh: '换一种方法分一分。', vi: 'Thử chia theo cách khác nhé.', ja: 'ちがう わけかたを してみよう。', ru: 'Попробуй разделить по-другому.' },
+  '아까와 똑같이 나눴어요. 다르게 나눠 볼까요?': { en: 'That is the same as before. Can you split it a different way?', zh: '和刚才一样哦。换一种方法分好吗？', vi: 'Giống lúc nãy rồi. Thử chia cách khác nhé?', ja: 'さっきと おなじだよ。ちがう わけかたに してみる？', ru: 'Так же, как раньше. Разделишь по-другому?' },
   /* ver 176 문장제 1차 힌트(접시): 사건을 옮겨 보고 내 접시를 셈 */
   '친구가 준 것을 내 접시로 옮기고, 내 접시를 세어 봐요.': { en: 'Move what your friend gave onto your plate, then count your plate.', zh: '把朋友给的放到我的盘子里，再数一数我的盘子。', vi: 'Chuyển những cái bạn cho sang đĩa của mình, rồi đếm đĩa của mình.', ja: 'ともだちが くれた ぶんを じぶんの おさらに うつして、じぶんの おさらを かぞえよう。', ru: 'Перенеси то, что дал друг, на свою тарелку и посчитай свою тарелку.' },
   '친구에게 준 것을 친구 접시로 옮기고, 내 접시를 세어 봐요.': { en: "Move what you gave onto your friend's plate, then count your plate.", zh: '把给朋友的放到朋友的盘子里，再数一数我的盘子。', vi: 'Chuyển những cái đã cho bạn sang đĩa của bạn, rồi đếm đĩa của mình.', ja: 'ともだちに あげた ぶんを ともだちの おさらに うつして、じぶんの おさらを かぞえよう。', ru: 'Перенеси то, что отдал другу, на его тарелку и посчитай свою тарелку.' },
@@ -6132,6 +6149,7 @@ function prevProblem() { if (rt) return; if (session.idx > 0) { session.idx--; r
 let advancing = false;   // v164: 정답 처리 뒤 다음 문제로 넘어가는 중(그 사이 「다음」은 무시)
 function nextProblem() {
   if (rt) { rt = null; advanceProblem(); return; }        // 재도전 건너뛰기 → 남은 재도전 또는 세션 마무리
+  if (freeSt && freeSt.rec && freeSt.p === session.items[session.idx]) { freeNext(); return; }   // ver 176 자유 가르기: 다 나눈 뒤(단추 대기·다르게 나누기 중)엔 무응답이 아니라 「다음」
   if (advancing) return;
   logSkip(); session.idx++; saveResume(); if (session.idx >= session.items.length) finishSession(); else renderProblem();   // v164: 「다음」은 정답이 아니라 무응답(사용자 지시)
 }
@@ -6143,7 +6161,7 @@ function logSkip() {
 function toggleMode() {
   prefs.mode = prefs.mode === 'h' ? 'v' : 'h'; savePrefs();
   setNav(studyNav());
-  if (!rt && session && session.items[session.idx] && ['carry', 'clock'].includes(session.items[session.idx].type)) return;   // 받아올림 큐브(v124)·시계놀이(v127): 가로·세로 구분 없음 — 얼굴을 다시 그리면 조작 상태가 사라짐
+  if (!rt && session && session.items[session.idx] && ['carry', 'clock', 'freesplit'].includes(session.items[session.idx].type)) return;   // 받아올림 큐브(v124)·시계놀이(v127)·자유 가르기(ver 176 — 단추 대기 중 다시 그리면 잠긴 채 남음): 가로·세로 구분 없음 — 얼굴을 다시 그리면 조작 상태가 사라짐
   if (rt) { const keep = rt.intro; rt.intro = false; renderRetry(); rt.intro = keep; rtPaint(); return; }   // 재도전: 같은 문제를 새 모드로
   if (guide) renderGuideStep(true); else { paintFace(true); if (cadd) redrawColumn(); }
 }
@@ -7318,11 +7336,12 @@ function earlyFace(p) {
       <div class="grow2"><div class="fwrap"><div class="gcell drop" id="gA">${Array.from({ length: p.k }, (_, i) => `<div class="gslot">${i + 1}</div>`).join('')}</div><div class="fcnt ga" id="fa">0</div></div><div class="fwrap"><div class="gcell gans drop" id="gB"><span class="qblank plain" id="qslot">?</span></div><div class="fcnt gb" id="fb">0</div></div></div></div>`;
   if (p.type === 'freesplit')   /* 자유 가르기: 위 상자의 동그라미를 아래 두 상자로 스스로 나눔 */
     return `<div class="early gsplit ${p.n <= 5 ? 'ctr' : ''} free">
-      <div class="grow1"><div class="gcell" id="gC">${'<div class="cdot red fdot"></div>'.repeat(p.n)}</div></div>
+      <div class="grow1"><div class="gcell" id="gC">${'<div class="cdot red fdot"></div>'.repeat(p.n)}</div><div class="fsask" id="fsask"></div></div>
       <div class="glink gs"><i></i><i></i></div>
       <div class="grow2">
         <div class="fwrap"><div class="gcell drop" id="gA"></div><div class="fcnt ga" id="fa">0</div></div>
         <div class="fwrap"><div class="gcell drop" id="gB"></div><div class="fcnt gb" id="fb">0</div></div></div>
+      <div class="fcards" id="fcards"></div>
       <div class="fsent" id="fsent"></div></div>`;
   if (p.type === 'compare' || p.type === 'more')   /* 많은 쪽 고르기(수감각)는 크기 비교와 같은 화면 — 힌트만 다름.
        크기 비교(42)만 가운데 '같아요' 버튼(15% 동수 출제, data-v=2) */
@@ -7960,9 +7979,15 @@ function hintWord(p, h, stage) {
 }
 
 /* ---- 자유 가르기: 위 상자의 동그라미를 아래 두 상자로 스스로 나눠 담기 ----
-   담기(initPut)와 같은 드래그 문법 + 탭 대체. 위가 비면 완료 → "4는 1과 3으로 가를 수 있어요" */
+   담기(initPut)와 같은 드래그 문법 + 탭 대체. 위가 비면 완료 → "4는 1과 3으로 가를 수 있어요"
+   ver 176 다르게 나누기(검토서 4쪽): 다 나누면 기록값만 잡아 두고(rec) 위 상자 자리에 「다르게 나누기 ↺ / 다음 ▶」.
+   session.idx는 「다음」(freeNext)에서 넘김 — 그 사이 도와줘·다시 듣기·모드 전환이 계속 이 문제를 가리키게.
+   나눈 방법은 카드로 남김(2와 3, 3과 2는 다른 방법 — 상자가 다름). 카드가 한 줄(FREE_MAX)이 차거나 모든 방법(n+1)이면 「다음」만 */
+const FREE_MAX = 5;
+let freeSt = null;   // { p, cards: [[a, b]…], rec: { wc, hs, ms } | null } — 위 건너뛰기(nextProblem)도 rec가 있으면 freeNext로
 function initFreeSplit() {
   const src = $('gC'), A = $('gA'), B = $('gB'); if (!src || !A || !B) return;
+  freeSt = { p: session.items[session.idx], cards: [], rec: null };
   const hit = (e, el) => { const r = el.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; };
   [...document.querySelectorAll('#qface .fdot')].forEach(d => {
     let drag = null;
@@ -8002,8 +8027,8 @@ function initFreeSplit() {
   freeUpdate();
 }
 function freeUpdate() {
-  const p = session.items[session.idx];
-  const A = $('gA'), B = $('gB');
+  const st = freeSt; if (!st) return;
+  const p = st.p, A = $('gA'), B = $('gB');
   /* 담긴 곳에 따라 색: 왼쪽=연두, 오른쪽·위=빨강 (숫자 색과 짝지어 한눈에) */
   [...document.querySelectorAll('#qface .fdot')].forEach(d => d.classList.toggle('gv', A.contains(d)));
   const a = A.querySelectorAll('.fdot').length, b = B.querySelectorAll('.fdot').length;
@@ -8014,13 +8039,48 @@ function freeUpdate() {
     : `${p.n}${josaEun(p.n)} <b class="ga">${a}</b>${josaGwa(a)} <b class="gb">${b}</b>${josaRo(b)} 가를 수 있어요.`;
   if (locked || rest) return;     // 위가 비어야 완료
   /* 한쪽 0도 가르기로 인정(v85, 사용자 결정) — "5는 0과 5로 가를 수 있어요" (0 개념 포함) */
+  const same = st.cards.findIndex(c => c[0] === a && c[1] === b);
+  if (same >= 0) {   // 이미 만든 방법 — 소리만으론 음량 0 기기에서 멈춘 것처럼 보이므로 말풍선·카드 강조도
+    const msg = '아까와 똑같이 나눴어요. 다르게 나눠 볼까요?';
+    buddySay(msg); speak(msg);
+    const c = $('fcards') && $('fcards').children[same];
+    if (c) { c.classList.remove('same'); void c.offsetWidth; c.classList.add('same'); }
+    return;
+  }
   locked = true;
   chime(true); celebrate($('gA'));
-  markSolved();
-  let done = false;
-  const go = () => { if (done) return; done = true; if (session.idx >= session.items.length) finishSession(); else renderProblem(); };
-  speak(`${p.n}${josaEun(p.n)} ${a}${josaGwa(a)} ${b}${josaRo(b)} 가를 수 있어요. ` + praise(), () => setTimeout(go, 700));
-  setTimeout(go, lastSpeakMs + 1200);   // 보루(발화 끝 이벤트가 안 올 때만)
+  if (!st.rec) st.rec = { wc: wrongCount, hs: hintStage, ms: Date.now() - itemStart };   // 기록은 처음 나눈 때 값
+  st.cards.push([a, b]); freeCards();
+  const more = st.cards.length < Math.min(FREE_MAX, p.n + 1);
+  /* 단추는 문장을 다 읽은 뒤(바로 띄우면 「다음」이 문장을 끊음). 보루 타이머는 같은 문제·같은 라운드일 때만 */
+  let shown = false; const round = st.cards.length;
+  const ask = () => { if (shown || freeSt !== st || st.cards.length !== round) return; shown = true; freeAsk(more); };
+  buddySay('잘했어요!');   // 앞의 「아까와 똑같이…」 말풍선이 남지 않게(markSolved와 같은 말 — 정·오답 글은 화면에 안 씀)
+  speak(`${p.n}${josaEun(p.n)} ${a}${josaGwa(a)} ${b}${josaRo(b)} 가를 수 있어요. ` + praise(), ask);
+  setTimeout(ask, lastSpeakMs + 1200);
+}
+function freeCards() {
+  const dots = (n, cls) => `<span class="fcg">${`<i class="cdot red${cls}"></i>`.repeat(n)}</span>`;
+  $('fcards').innerHTML = freeSt.cards.map(([a, b]) => `<div class="fcard">${dots(a, ' gv')}<span class="fcbar"></span>${dots(b, '')}</div>`).join('');
+}
+function freeAsk(more) {
+  const q = document.querySelector('#qface .gsplit.free'); if (!q) return;
+  $('fsask').innerHTML = (more ? '<button class="btn btn--purple" onclick="freeAgain()">다르게 나누기 ↺</button>' : '')
+    + '<button class="btn btn--orange" onclick="freeNext()">다음 ▶</button>';
+  q.classList.add('asking');
+}
+function freeAgain() {
+  const q = document.querySelector('#qface .gsplit.free'); if (!freeSt || !q) return;
+  q.classList.remove('asking'); $('fsask').innerHTML = '';
+  const C = $('gC'); document.querySelectorAll('#qface .fdot').forEach(d => C.appendChild(d));
+  locked = false; freeUpdate();
+  const msg = '다르게 나눠 봐요.'; buddySay(msg); speak(msg);
+}
+function freeNext() {
+  const st = freeSt; if (!st || !st.rec || advancing) return;
+  freeSt = null;
+  wrongCount = st.rec.wc; hintStage = st.rec.hs; itemStart = Date.now() - st.rec.ms;   // 다시 나눈 시간·도와줘는 기록에 안 섞음
+  advancing = true; markSolved(); setTimeout(nextStep, 900);
 }
 function hintFree(p, h, stage) {
   h.innerHTML = `<div class="tip">동그라미를 <b>아래 두 상자에 나누어</b> 담아요. 어떻게 나눠도 좋아요.</div>`;
