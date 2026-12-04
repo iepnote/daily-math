@@ -888,7 +888,7 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 /* 자유 가르기 */
 .gsplit.free .fdot{ cursor:grab; touch-action:none; user-select:none; transition:none; }
 /* v148 모으기·가르기 옮기기 */
-.gsplit.move .gcell{ gap:5px; flex-wrap:wrap; align-content:flex-start; }
+.gsplit.move .gcell{ flex-wrap:wrap; align-content:flex-start; }   /* 틈·동그라미 크기는 아래 「모으기·가르기 공통」 */
 .gsplit.move.ctr .gcell{ align-content:center; justify-content:center; }
 .gsplit.move .gdot{ cursor:grab; touch-action:none; user-select:none; transition:none; }
 .gsplit.move .gdot.lift{ position:relative; z-index:9; box-shadow:0 10px 18px rgba(0,0,0,.35); cursor:grabbing; }
@@ -897,7 +897,7 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 .gslot{ width:58px; height:58px; border-radius:50%; border:3px dashed var(--line-strong); background:#FAFBFC; display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-weight:800; font-size:1.3rem; }
 .gslot:has(.cdot){ border:0; background:none; font-size:0; }
 .gsplit.free .fdot.lift{ position:relative; z-index:9; box-shadow:0 10px 18px rgba(0,0,0,.35); cursor:grabbing; }
-.gsplit.free .gcell{ gap:5px; flex-wrap:wrap; align-content:flex-start; }
+.gsplit.free .gcell{ flex-wrap:wrap; align-content:flex-start; }
 .gsplit.free .gcell.drop{ border-style:dashed; }
 .gsplit.ctr.free .gcell{ align-content:center; }        /* 5 이하 자유 가르기도 상자 가운데 */
 .fwrap{ display:flex; flex-direction:column; align-items:center; gap:.35rem; }
@@ -909,15 +909,15 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 .gsplit.move .fwrap .gcell{ margin-bottom:0; }
 .fsent{ margin-top:2.5rem; font-size:1.9rem; font-weight:700; color:var(--ink); }   /* 문장 30% 확대 + 위로 한 줄 여백 */
 /* ver 176 다르게 나누기 — 단추는 아래 보기 칸(#choices, 사용자 지시), 나눈 방법 카드는 두 상자 아래 한 줄.
-   단추 줄이 생기면 문제 칸이 줄어듦 → 가장 큰 경우(9개·카드 5장)도 들어가게 자유 가르기 얼굴만 틈·상자 여백을 줄임
-   (상자 높이 140 = 동그라미 두 줄(보통 56px) + 여백 — 큰 글씨 64px 세 줄은 원래부터 넘침) */
+   단추 줄이 생기면 문제 칸이 줄어듦 → 가장 큰 경우(9개·카드 5장)도 들어가게 자유 가르기 얼굴만 틈·상자 높이(140)를 줄임 */
 #qface .gsplit.free{ gap:4px; }
 #qface .gsplit.free::before{ flex:0 0 0; }   /* 위 여백(.early::before) 없앰 — 단추 줄이 생겨 문제 칸이 줄어도 상자가 위로 튀지 않게 위에 붙여 둠 */
-/* 동그라미 = 손 크기의 0.8 + 틈 12px(사용자 "겹쳐 보여서" — 틈 5px은 작은 화면에서 그림자에 묻혀 붙어 보임)
-   · 한 줄 5개 고정: 좌우 여백을 5개 폭(+틈 4개·여유 8px)에 맞춰 계산 */
-.gsplit.free{ --fd:calc(var(--u-hand) * .8); }
-.gsplit.free .gcell{ height:140px; gap:12px; padding:8px calc((336px - 5 * var(--fd) - 56px) / 2); }
-.gsplit.free .gcell .cdot{ width:var(--fd); height:var(--fd); }
+.gsplit.free .gcell{ height:140px; }
+/* 모으기·가르기 공통(117~119): 동그라미·빈자리 = 손 크기의 0.8 + 틈 12px(사용자 "겹쳐 보여서" — 틈 5px은 작은 화면에서 그림자에 묻혀 붙어 보임)
+   · 한 줄 5개 고정: 좌우 여백을 5개 폭(+틈 4개·여유 8px)에 맞춰 계산 — 큰 글씨에서도 두 줄로 상자 안 */
+.gsplit{ --fd:calc(var(--u-hand) * .8); }
+.gsplit .gcell{ gap:12px; padding:8px calc((336px - 5 * var(--fd) - 56px) / 2); }
+.gsplit .gcell .cdot, .gsplit .gslot{ width:var(--fd); height:var(--fd); }
 .fcards{ display:flex; justify-content:center; gap:10px; margin-top:4px; } .fcards:empty{ display:none; }
 .gsplit.free:has(.fcard) .fsent{ margin-top:0; }
 .fcard{ display:flex; align-items:center; gap:6px; padding:2px 8px; background:#fff; border:2px solid #d9d2c3; border-radius:10px; }
@@ -2214,7 +2214,7 @@ const lsDel = k => { try { localStorage.removeItem(LS + k); } catch (e) { } };
 /* v109 설정 개편(두루책방 런처 구성): vol=소리 크기 0~100(0=음소거, 별도 음소거 항목 없음) · rate=slow|normal|fast ·
    langAt=외국어로 읽을 곳(q 문제·praise 칭찬·hint 힌트) · tapGuard=충동 탭 막기(듣고 시작+오답 잠금, v100 동작을 설정으로) */
 const LANG_AT_DEFAULT = { q: true, praise: true, hint: true };
-const PREFS_DEFAULT = { mode: 'h', size: 'md', vol: 70, rate: 'normal', calm: false, lang: 'ko', langAt: LANG_AT_DEFAULT, flashSec: 2, mask: false, warmup: false, tapGuard: true, clockInp: 'dial', clockStop: 'normal' };   // v127 clockInp: 시계 단계 입력(dial ▲▼ / pad 키패드) · v129 clockStop: 시계 「멈춰!」 긴바늘 빠르기(slow/normal/fast)
+const PREFS_DEFAULT = { mode: 'h', size: 'md', vol: 70, rate: 'normal', calm: false, lang: 'ko', langAt: LANG_AT_DEFAULT, flashSec: 2, mask: false, warmup: false, tapGuard: true, clockInp: 'dial', clockStop: 'normal', sfx: true, comboTime: true };   // v127 clockInp: 시계 단계 입력(dial ▲▼ / pad 키패드) · v129 clockStop: 시계 「멈춰!」 긴바늘 빠르기(slow/normal/fast) · ver 176 sfx: 효과음(chime·tick) — 끄면 말소리만 · comboTime: 시계 「콤보 돌리기」 시간 막대(끄면 시간 없이)
 const migPrefs = p => {   // 구 soundLevel(off/low/mid/high) → vol, langAt 항상 새 객체(기본 객체 공유 금지)
   if (p.soundLevel) p.vol = ({ off: 0, low: 40, mid: 70, high: 100 })[p.soundLevel] ?? 70;   // 기본값 병합 뒤라 vol은 항상 있음 — 구 키가 남아 있으면 그쪽이 정본
   delete p.soundLevel;
@@ -2398,8 +2398,9 @@ const Store = {
    ========================================================= */
 const vol = () => Math.max(0, Math.min(1, (Number.isFinite(+prefs.vol) ? +prefs.vol : 70) / 100));   // v109: 0~100 슬라이더(0=음소거)
 let actx = null;
+const sfxOn = () => vol() > 0 && prefs.sfx !== false;   // ver 176: 효과음만 따로 끄기(설정) — 말소리는 그대로
 function chime(ok) {
-  if (vol() <= 0) return; const pk = 0.2 * vol();
+  if (!sfxOn()) return; const pk = 0.2 * vol();
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     (ok ? [523, 659, 784] : [392, 330]).forEach((f, i) => {
@@ -2471,7 +2472,7 @@ function speak(text, onEnd) {
 }
 /* 짧은 반응어(하나, 둘…)용 — 즉시 '톡' 효과음 + 로컬 음성(온라인 신경망 음성은 1~3초 지연이라 부적합) */
 function tick() {
-  if (vol() <= 0) return;
+  if (!sfxOn()) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = 880;
@@ -6157,9 +6158,11 @@ function nextProblem() {
   if (advancing) return;
   logSkip(); session.idx++; saveResume(); if (session.idx >= session.items.length) finishSession(); else renderProblem();   // v164: 「다음」은 정답이 아니라 무응답(사용자 지시)
 }
-/* v164 무응답 기록 — wrongs -1·skipped: 첫 시도 정답(wrongs 0)으로 세지 않고, 대시보드에서 오류로도 세지 않는다. 다시 돌아와 답하면 덮어씀 */
+/* v164 무응답 기록 — wrongs -1·skipped: 첫 시도 정답(wrongs 0)으로 세지 않고, 대시보드에서 오류로도 세지 않는다. 다시 돌아와 답하면 덮어씀.
+   ver 176: 이미 답한 문제로 ◀ 돌아와 건너뛰면 그 답 기록을 그대로 둠(무응답으로 덮던 것) */
 function logSkip() {
-  const p = session.items[session.idx];
+  const p = session.items[session.idx], had = session.log[session.idx];
+  if (had && !had.skipped) return;
   session.log[session.idx] = { q: qStr(p), ans: p.ans, wrongs: -1, skipped: true, hint: hintStage, ms: Date.now() - itemStart, given: wrongVals.slice(0, 5) };
 }
 function toggleMode() {
@@ -6304,6 +6307,7 @@ function settingsHtml() {
     <div class="srow"><b>🗣️ 목소리</b>${(() => { const ko = koVoices(), cur = pickKoVoice(); return ko.length ? `<select onchange="setPref('voice',this.value)"><option value="">자동 (${cur ? esc(cur.name) : '없음'})</option>${ko.map(v => `<option value="${esc(v.voiceURI)}"${prefs.voice === v.voiceURI ? ' selected' : ''}>${esc(v.name)}${/natural|neural|online|google|wavenet|premium|enhanced/i.test(v.name) ? ' ★' : ''}</option>`).join('')}</select><span class="shelp">이 기기의 한국어 목소리예요. 고르면 미리 들려줘요. ★는 자연스러운 목소리</span>` : '<span class="shelp">이 기기에 한국어 목소리가 없어요</span>'; })()}</div>
     <div class="srow"><b>🌐 외국어로 읽을 곳</b><div class="sopts lcb">${on(la.q !== false, '문제', "setPref('langAt','q')")}${on(la.praise !== false, '칭찬', "setPref('langAt','praise')")}${on(la.hint !== false, '힌트', "setPref('langAt','hint')")}</div></div>
     <div class="srow"><b>🔉 소리 크기 <span class="svol">${volLabel()}</span></b><input type="range" min="0" max="100" step="10" value="${+prefs.vol || 0}" oninput="setPref('vol',this.value)" onchange="setPref('volDone',this.value)"></div>
+    <div class="srow">${chk('sfx', prefs.sfx !== false, '🔔 효과음')}<span class="shelp">정답 딩동·누를 때 톡 소리 — 끄면 말소리만 나와요</span></div>
     <div class="srow"><b>🐢 읽는 속도</b><div class="sopts">${on(rate === 'slow', '느림', "setPref('rate','slow')")}${on(rate === 'normal', '보통', "setPref('rate','normal')")}${on(rate === 'fast', '빠름', "setPref('rate','fast')")}</div></div>
     <div class="srow"><b>🔠 글씨 크기</b><div class="sopts">${on(prefs.size === 'sm', '작게', "setPref('size','sm')")}${on(prefs.size === 'md', '보통', "setPref('size','md')")}${on(prefs.size === 'lg', '크게', "setPref('size','lg')")}</div></div>
     <div class="srow"><b>⚡ 번쩍 보기</b><div class="sopts">${['0.5', '1', '2', '3'].map(s => on(String(prefs.flashSec || 2) === s, s + '초', `setPref('flash','${s}')`)).join('')}</div></div>
@@ -6312,6 +6316,7 @@ function settingsHtml() {
     <div class="srow">${chk('warmup', prefs.warmup, '⏱️ 타임어택 워밍업')}<span class="shelp">학습 전에 아는 단계 문제 5개를 시간 재며 빠르게 (기록 안 남음)</span></div>
     <div class="srow"><b>🕒 시계 입력</b><div class="sopts">${on(prefs.clockInp !== 'pad', '▲▼ 돌리기', "setPref('clockInp','dial')")}${on(prefs.clockInp === 'pad', '키패드', "setPref('clockInp','pad')")}</div><span class="shelp">시계 단계에서 시각을 넣는 방법 (읽기·몇 분 세기·몇 분 전·걸린 시간)</span></div>
     <div class="srow"><b>⏱ 멈춰! 속도</b><div class="sopts">${on(prefs.clockStop === 'slow', '느리게', "setPref('clockStop','slow')")}${on((prefs.clockStop || 'normal') === 'normal', '보통', "setPref('clockStop','normal')")}${on(prefs.clockStop === 'fast', '빠르게', "setPref('clockStop','fast')")}</div><span class="shelp">시계 「멈춰!」 긴바늘 빠르기</span></div>
+    <div class="srow">${chk('comboTime', prefs.comboTime !== false, '🔥 콤보 시간 제한')}<span class="shelp">시계 「콤보 돌리기」의 시간 막대 — 끄면 시간에 쫓기지 않고 맞혀요</span></div>
     <div class="srow">${chk('guard', prefs.tapGuard !== false, '🖐️ 충동 탭 막기')}<span class="shelp">문제를 다 듣고 보기가 열려요 · 틀리면 말이 끝날 때까지 잠겨요</span></div>`;
 }
 function setPref(group, v) {
@@ -6327,6 +6332,8 @@ function setPref(group, v) {
   if (group === 'size') prefs.size = v;
   else if (group === 'rate') prefs.rate = v;
   else if (group === 'calm') prefs.calm = v === 'on';
+  else if (group === 'comboTime') { prefs.comboTime = v === 'on'; if (ck && ck.api) ck.api.S.comboTime = prefs.comboTime; }   // ver 176: 끄면 도는 막대도 바로 멈춤, 켜면 다음 문제부터
+  else if (group === 'sfx') { prefs.sfx = v === 'on'; if (prefs.sfx) chime(true); }   // ver 176: 켜면 미리 듣기
   else if (group === 'lang') prefs.lang = v;
   else if (group === 'voice') prefs.voice = v || '';   // v154 목소리(voiceURI, 기기별 저장)
   else if (group === 'langAt') { const la = prefs.langAt = Object.assign({}, LANG_AT_DEFAULT, prefs.langAt || {}); la[v] = la[v] === false; }
@@ -6915,7 +6922,7 @@ async function renderStudentDetail(id) {
   const mkSess = x => {
     const items = (x.items || []).map(it =>
       `<tr class="itemrow"><td>${esc(it.q)} = ${it.ans}</td>
-        <td>${it.skipped || it.wrongs < 0 ? `<span class="tag dim">무응답${it.given && it.given.length ? ` (오답 ${it.given.length}회 뒤)` : ''}</span>` : it.wrongs === 0 ? (isSlowItem(it) ? '<span class="tag mid">🐢 맞았지만 느림</span>' : '<span class="tag on">한 번에 정답</span>') : `<span class="tag low">오답 ${it.wrongs}회</span>`}${Array.isArray(it.tags) && it.tags.length ? ` <span class="dim">${[...new Set(it.tags)].map(t => CARRY_TAG_KO[t] || CLOCK_TAG_KO[t] || t).join(' · ')}</span>` : ''}</td>
+        <td>${it.skipped || it.wrongs < 0 ? `<span class="tag dim">무응답${it.given && it.given.length ? ` (오답 ${it.given.length}회 뒤)` : ''}</span>` : it.wrongs === 0 ? (isSlowItem(it) ? '<span class="tag mid">🐢 맞았지만 느림</span>' : '<span class="tag on">한 번에 정답</span>') : `<span class="tag low">오답 ${it.wrongs}회</span>`}${Array.isArray(it.tags) && it.tags.length ? ` <span class="dim">${[...new Set(it.tags)].map(t => CARRY_TAG_KO[t] || CLOCK_TAG_KO[t] || t).join(' · ')}</span>` : ''}${it.ways ? ` <span class="dim">나눈 방법 ${it.ways}가지</span>` : ''}</td>
         <td>${it.hint ? (it.hint >= 2 ? '정답까지 유도' : '단서 힌트') : '—'}${retryTag(it)}</td>
         <td>${it.ms ? Math.round(it.ms / 1000) + '초' : '—'}</td></tr>`).join('');
     const nSlow = (x.items || []).filter(isSlowItem).length;
@@ -8084,7 +8091,9 @@ function freeNext() {
   const st = freeSt; if (!st || !st.rec || advancing) return;
   freeSt = null;
   wrongCount = st.rec.wc; hintStage = st.rec.hs; itemStart = Date.now() - st.rec.ms;   // 다시 나눈 시간·도와줘는 기록에 안 섞음
-  advancing = true; markSolved(); setTimeout(nextStep, 900);
+  advancing = true; markSolved();
+  const it = session.log[session.idx - 1]; if (it) it.ways = st.cards.length;   // 나눈 방법 가짓수 → 교사 화면 문항 상세(1 = 다르게 나누지 않음)
+  setTimeout(nextStep, 900);
 }
 function hintFree(p, h, stage) {
   h.innerHTML = `<div class="tip">동그라미를 <b>아래 두 상자에 나누어</b> 담아요. 어떻게 나눠도 좋아요.</div>`;
@@ -9646,7 +9655,7 @@ function initClock() {
   const H = {
     alive: () => ck === me && document.body.contains(me.root),   // 이 마운트가 지금 화면의 문제인가 — 다시 그리거나 학습 화면을 떠나면 옛 엔진의 타이머·콜백은 죽음
     n, i, rung, more: session.items.slice(session.idx + 1).some(o => !o.retry), prev: pv && pv.type === 'clock' ? pv : null,
-    build: sess.build[mode === 'minb' ? 'min' : 'hour'], rungs, saveRungs: clockSaveRungs, setBuildLvl: l => { rungs[bk] = l; clockSaveRungs(); }, rs: sess.rs, stopSpd: prefs.clockStop || 'normal',   // setBuildLvl = 숫자 넣기 사다리 단계 저장(_bh/_bm — clockRungOf·대시보드는 묶음 키만 읽음)
+    build: sess.build[mode === 'minb' ? 'min' : 'hour'], rungs, saveRungs: clockSaveRungs, setBuildLvl: l => { rungs[bk] = l; clockSaveRungs(); }, rs: sess.rs, stopSpd: prefs.clockStop || 'normal', comboTime: prefs.comboTime !== false,   // setBuildLvl = 숫자 넣기 사다리 단계 저장(_bh/_bm — clockRungOf·대시보드는 묶음 키만 읽음)
     done: () => { if (!H.alive()) return; wrongCount = p.first ? 0 : Math.max(1, p.hint || 1); hintStage = p.hint || 0; wrongTags = (p.tags || []).slice(); retryArm = false; afterCorrect(400); },
     skip: () => { if (!H.alive()) return; session.idx++; saveResume(); advanceProblem(); },
     jump: b => {   // ver 136: 「◀ 이전 활동·다음 활동 ▶」 — 지금 자리의 문제를 새 칸(b = 숫자 넣기 사다리 {mode, lvl})으로 다시 만들어 그림. 기록 없음, 문제 수 그대로
@@ -10775,11 +10784,13 @@ function clockMount(p, H) {
 
   /* ---------- v60 콤보 돌리기 — 바늘 돌리기 + 제한시간 막대(20초, 콤보마다 −2초, 최소 8초)·콤보 숫자. 힌트 없음, 시간 끝나면 콤보 0에서 같은 문제 다시 ---------- */
   const C = { n: 0, t0: 0, ms: 0, timer: null };
-  function comboShow() { comboStop(); $('cards').innerHTML = `<div id="ck-combo"><b>🔥 ${C.n}</b><div class="tbar"><i style="width:100%"></i></div></div>`; }   // 막대만 그림(시간은 아직 안 감)
+  /* ver 176 ⚙ 「콤보 시간 제한」(S.comboTime, 검토서 "시간 도전을 고르기"): 끄면 막대·시간 끝(comboOut) 없이 콤보 숫자만 — 도는 중에 끄면 막대를 바로 거둠 */
+  function comboShow() { comboStop(); $('cards').innerHTML = `<div id="ck-combo"><b>🔥 ${C.n}</b>${S.comboTime ? '<div class="tbar"><i style="width:100%"></i></div>' : ''}</div>`; }   // 막대만 그림(시간은 아직 안 감)
   function comboArm() {   // 문제 낭독이 끝나면 시간 시작. 문제·세션이 바뀌면 스스로 멈춤(낡은 타이머 방지)
-    comboStop(); const r = S.run, p0 = S.p; C.ms = comboMs(C.n); C.t0 = performance.now();
+    comboStop(); if (!S.comboTime) return; const r = S.run, p0 = S.p; C.ms = comboMs(C.n); C.t0 = performance.now();
     C.timer = setInterval(() => {
       if (S.run !== r || S.p !== p0 || !H.alive()) { comboStop(); return; }
+      if (!S.comboTime) { comboStop(); const tb = document.querySelector('#ck-combo .tbar'); if (tb) tb.remove(); return; }
       const left = 1 - (performance.now() - C.t0) / C.ms, bar = document.querySelector('#ck-combo .tbar i');
       if (bar) bar.style.width = Math.max(0, left * 100) + '%'; if (left <= 0) comboOut();
     }, 100);
@@ -10817,7 +10828,7 @@ function clockMount(p, H) {
      genItem의 i·n = 칸 안 순번 H.i·H.n(initClock이 p.rung으로 셈). ponytail: H.n은 남은 새 문제가 모두 지금 칸이라고 보는 상한 —
      세션 중 다시 승급하면 바늘 찾기 「앞 절반」이 조금 길어질 뿐(하루 일과는 마지막 문제에서만 승급하니 정확) ── */
   S.inp = (typeof prefs !== 'undefined' && prefs.clockInp === 'pad') ? 'pad' : 'dial';
-  S.stopSpd = H.stopSpd; S.group = p.group; S.n = H.n; S.fresh = H.n; S.rungFresh = H.i; S.run = 1; applyRung();
+  S.stopSpd = H.stopSpd; S.comboTime = H.comboTime !== false; S.group = p.group; S.n = H.n; S.fresh = H.n; S.rungFresh = H.i; S.run = 1; applyRung();
   if (!p.ready) {   // 재도전(H.retry 복제)은 ready라 그대로
     const rg = curRung();
     if (isBuildMode(rg.mode)) Object.assign(p, genBuild(B.lvl, rg.mode === 'minb' ? 'min' : 'hour'), { mode: rg.mode, unit: 'hour', sub: null });
