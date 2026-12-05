@@ -1901,7 +1901,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·세는 물건 이모지를 ARASAAC 그림상징으로(13장)·3·7·9·40단계·곱셈 담기 SVG 접시·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
+const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·세는 물건 이모지를 ARASAAC 그림상징으로(13장, 한글 학습지 포함)·3·7·9·40단계·곱셈 담기 SVG 접시·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
@@ -8928,6 +8928,29 @@ function hxTbl(cells, cols, rows, margin) {
     `<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>` +
     `<hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:inMargin left="${m}" right="${m}" top="${m}" bottom="${m}"/>${trs}</hp:tbl>`;
 }
+/* ---- 그림상징(ver 177): 세는 물건 이모지 → ARASAAC 그림(90_images IMG_ITEM). 본문엔 글자처럼 취급하는 그림(hp:pic),
+   그림 파일은 buildHwpxBlob이 PNG로 바꿔 BinData/imageN.png + content.hpf 목록에 넣는다(image1 = 템플릿 배경). 그림이 없는 이모지는 글자 그대로.
+   hp:pic 형식은 한컴 저장본을 따른 kordoc gen-image.ts와 같다. hu = 그림 한 변(HWPUNIT, 1pt=100) */
+let _hxPics = new Map();   // 이모지 → 그림 id — hwpxSection마다 비움
+function hxPic(e, hu, cp) {
+  if (typeof IMG_ITEM === 'undefined' || !IMG_ITEM[e]) return hxRun(e, cp);
+  if (!_hxPics.has(e)) _hxPics.set(e, 'image' + (_hxPics.size + 2));
+  const id = hxId(), w = hu, h = hu, c = Math.floor(hu / 2), I = 'e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"';
+  return `<hp:run charPrIDRef="${cp}"><hp:pic id="${id}" zOrder="0" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="${id}" reverse="0">` +
+    `<hp:offset x="0" y="0"/><hp:orgSz width="${w}" height="${h}"/><hp:curSz width="${w}" height="${h}"/><hp:flip horizontal="0" vertical="0"/><hp:rotationInfo angle="0" centerX="${c}" centerY="${c}" rotateimage="1"/>` +
+    `<hp:renderingInfo><hc:transMatrix ${I}/><hc:scaMatrix ${I}/><hc:rotMatrix ${I}/></hp:renderingInfo>` +
+    `<hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="${w}" y="0"/><hc:pt2 x="${w}" y="${h}"/><hc:pt3 x="0" y="${h}"/></hp:imgRect>` +
+    `<hp:imgClip left="0" right="${w}" top="0" bottom="${h}"/><hp:inMargin left="0" right="0" top="0" bottom="0"/><hp:imgDim dimwidth="${w}" dimheight="${h}"/>` +
+    `<hc:img binaryItemIDRef="${_hxPics.get(e)}" bright="0" contrast="0" effect="REAL_PIC" alpha="0"/><hp:effects/>` +
+    `<hp:sz width="${w}" widthRelTo="ABSOLUTE" height="${h}" heightRelTo="ABSOLUTE" protect="0"/>` +
+    `<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>` +
+    `<hp:outMargin left="0" right="0" top="0" bottom="0"/></hp:pic></hp:run>`;
+}
+const hxPng = src => new Promise((ok, no) => {   // WebP → PNG(한글은 WebP를 못 읽을 수 있음)
+  const im = new Image();
+  im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(b => b ? b.arrayBuffer().then(a => ok(new Uint8Array(a))) : no(new Error('png')), 'image/png'); };
+  im.onerror = no; im.src = src;
+});
 const hxTP = (tbl, pp) => hxP(`<hp:run charPrIDRef="0">${tbl}</hp:run>`, pp);   // 표를 담는 문단(글자처럼 취급 → 문단 정렬을 따름)
 
 /* ---- 첫 문단: 구역 설정(secPr). 템플릿 원본과 같되 머리말·꼬리말 0, 위 여백 12.7mm → 첫 줄(단원명)이 배경 그림의 제목 타원(12~20mm) 안에 온다 ---- */
@@ -8950,6 +8973,7 @@ function hxSecPara(firstRuns, pp) {
 /* ---- 지면 본문 ----
    [단원명(제목 타원 안, 가운데)] → [간격] → [학교·학년·반·이름 ｜ 월 일(흰 칸 안, 표 1×2)] → [한 줄 여백] → (기초 유형이면 지시문) → [문제 표: 테두리 없는 격자] */
 function hwpxSection(lvl, probs, mode) {
+  _hxPics = new Map();
   const early = EARLY_TYPES.has(probs[0].type);
   const cnt = probs.length;
   const per = cnt === 5 ? 1 : (!early && cnt === 20 && mode === 'v') ? 4 : 2;
@@ -9045,7 +9069,8 @@ function hxEarly(p, num, per) {
     return N() + row1([hxBoxCell(p.a), hxGap(), hxBoxCell(p.b)], [dw, 1600, dw], dh(Math.max(p.a, p.b)));
   if (p.type === 'bigpick') {   /* 큰 것 고르기: 같은 그림을 크기만 다르게 */
     const big = [HX.CP_SYM, HX.CP_SYM]; big[p.ans] = HX.CP_BIG;
-    return hxP(hxRun(`${num}  `, HX.CP_BODY) + hxRun(p.emoji, big[0]) + hxRun('        ', HX.CP_BODY) + hxRun(p.emoji, big[1]), HX.PP_LEFT);
+    const pic = i => hxPic(p.emoji, big[i] === HX.CP_BIG ? 4000 : 1800, big[i]);   // 화면 인쇄(14mm·6mm)와 비슷하게
+    return hxP(hxRun(`${num}  `, HX.CP_BODY) + pic(0) + hxRun('        ', HX.CP_BODY) + pic(1), HX.PP_LEFT);
   }
   if (p.type === 'samepick') {   /* 같은 수 찾기: 왼쪽 견본 ▶ 보기 두 상자 */
     const cl = p.ans === 0 ? p.n : p.d, cr = p.ans === 1 ? p.n : p.d;
@@ -9053,7 +9078,7 @@ function hxEarly(p, num, per) {
     return N() + row1([hxBoxCell(p.n, false, 3), hxSym('▶'), hxBoxCell(cl, false, 3), hxGap(), hxBoxCell(cr, false, 3)], [w3, 1800, w3, 900, w3], hxDotH(mx, 3));
   }
   if (p.type === 'onemap')   /* 하나씩 나눠 주기: 위 그림 ↔ 아래 빈 동그라미 선 잇기 */
-    return N() + hxT(Array(p.n).fill(p.emoji).join('    '), HX.CP_BIG, HX.PP_CENTER) + hxT('', HX.CP_BODY, HX.PP_CENTER) + hxT(Array(p.n).fill('○').join('    '), HX.CP_BIG, HX.PP_CENTER);
+    return N() + hxP(Array.from({ length: p.n }, () => hxPic(p.emoji, 3400, HX.CP_BIG)).join(hxRun('    ', HX.CP_BIG)), HX.PP_CENTER) + hxT('', HX.CP_BODY, HX.PP_CENTER) + hxT(Array(p.n).fill('○').join('    '), HX.CP_BIG, HX.PP_CENTER);   // 그림 폭 = 34pt ○ 폭 → 아래 빈 동그라미와 줄이 맞음
   if (p.type === 'seq') {   /* 수 배열: 상자 → 상자 → 빈 상자(점선) */
     const cells = [], cols = [];
     p.arr.forEach((v, i) => {
@@ -9103,21 +9128,29 @@ function hxZip(files) {   // files: [{name, data:Uint8Array}]
 }
 
 /* ---- 조립·다운로드 ---- */
-function buildHwpxBlob(lvl, probs, mode) {
-  const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function buildHwpxBlob(lvl, probs, mode) {
+  const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), enc = new TextEncoder();
+  const sec = enc.encode(hwpxSection(lvl, probs, mode));
+  const pics = await Promise.all([..._hxPics].map(async ([e, id]) => ({ id, data: await hxPng(IMG_ITEM[e]) })));
   const files = [];
   for (const [name, b64] of HWPX_TPL) {
-    files.push({ name, data: b64u8(b64) });
-    if (name === 'Contents/header.xml') files.push({ name: 'Contents/section0.xml', data: new TextEncoder().encode(hwpxSection(lvl, probs, mode)) });
+    let data = b64u8(b64);
+    if (name === 'Contents/content.hpf' && pics.length)   // 그림 목록 등록
+      data = enc.encode(new TextDecoder().decode(data).replace('<opf:manifest>', '<opf:manifest>' + pics.map(p => `<opf:item id="${p.id}" href="BinData/${p.id}.png" media-type="image/png" isEmbeded="1"/>`).join('')));
+    files.push({ name, data });
+    if (name === 'Contents/header.xml') {
+      files.push({ name: 'Contents/section0.xml', data: sec });
+      pics.forEach(p => files.push({ name: `BinData/${p.id}.png`, data: p.data }));
+    }
   }
   return hxZip(files);
 }
-function downloadHwpx() {
+async function downloadHwpx() {
   if (!HWPX_TPL.length) { alert('한글 템플릿이 내장되지 않았습니다.'); return; }
   const lvl = levelById(parseInt(val('p-lvl'), 10)), cnt = parseInt(val('p-cnt'), 10), mode = val('p-mode');
   const probs = Array.from({ length: cnt }, () => lvl.gen());
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(buildHwpxBlob(lvl, probs, mode));
+  a.href = URL.createObjectURL(await buildHwpxBlob(lvl, probs, mode));
   a.download = `매일매일수학_${lvl.name.replace(/\s+/g, '')}_학습지.hwpx`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
