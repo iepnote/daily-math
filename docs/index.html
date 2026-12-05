@@ -947,6 +947,7 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 .omitem{ font-size:3.3rem; line-height:1; cursor:grab; touch-action:none; user-select:none; }
 .oplate .omitem{ font-size:2.7rem; }
 .omitem.lift{ position:relative; z-index:9; cursor:grabbing; filter:drop-shadow(0 10px 12px rgba(0,0,0,.35)); }
+.omitem.sel{ background:#FFF3C4; border-radius:50%; box-shadow:0 0 0 5px var(--amber); }   /* ver 177 고른 물건(접시를 누르면 그리로) */
 /* v142 곱셈의 뜻 — 접시에 담기(.mulput) · 곱셈 기계(.mulmach) · 곱셈식 고르기(.mulpick) · v143 크게·접시 타원·음영(사용자 지시) */
 .mulput{ gap:1.3rem; }
 .mpq{ font-size:3rem; }
@@ -1888,7 +1889,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
+const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
@@ -7507,12 +7508,14 @@ function earlyFace(p) {
 
 /* ---- 탭 카운팅(공용): 동그라미를 누르면 순서대로 "하나, 둘…" 즉시 소리(speakFast) + 번호 표시.
    세기(cplate)·모으기·가르기(gcell) 공용 — 문제당 카운터 하나(상자를 건너 이어 셈) ---- */
-function initTapCount(sel) {
+function initTapCount(sel, keep) {
   const dots = [...document.querySelectorAll(sel)];
   /* 카운터는 DOM(tapped 수)에서 유도 — 힌트가 미리 번호를 매겨도 이어서 셀 수 있음.
-     다시 누르면 번호 취소 + 뒤 번호들 자동 당김(항상 1..k 연속 유지) */
+     다시 누르면 번호 취소 + 뒤 번호들 자동 당김(항상 1..k 연속 유지).
+     keep(ver 177, 세기 단계): 이미 센 동그라미는 다시 눌러도 번호 그대로 — 같은 것을 두 번 건드려도 세기가 안 흐트러짐 */
   dots.forEach(d => d.onpointerdown = () => {
     if (locked) return;
+    if (keep && d.classList.contains('tapped')) { tick(); return; }
     if (d.classList.contains('tapped')) {           // 토글 해제
       const k = +d.textContent;
       d.classList.remove('tapped'); d.textContent = '';
@@ -7526,7 +7529,7 @@ function initTapCount(sel) {
     speakFast(KO_NUM[cnt] || String(cnt));
   });
 }
-function initCount() { initTapCount('#cplate .cdot'); }
+function initCount() { initTapCount('#cplate .cdot', true); }   // ponytail: 되돌리기 단추 없음 — 번호는 한 동그라미에 하나뿐이라 틀린 세기가 안 생김
 
 /* ---- 담기: 드래그(Pointer Events, _sc 보정) + 탭 토글 대체 ---- */
 function initPut() {
@@ -8137,10 +8140,28 @@ function hintFree(p, h, stage) {
 /* ---- 하나씩 나눠 주기(일대일 대응): 담기(initPut)와 같은 드래그 문법 + 탭 대체.
    트레이가 비면 판정 — 접시마다 정확히 하나면 완료, 몰아 놓으면 오답 문법 ---- */
 let omHintOn = false;                       // 힌트가 켜지면 빈 접시 표시를 계속 갱신
+/* ver 177(검토서): 회차 첫 문제만 시범처럼 탭 = 앱이 빈 접시를 찾아 줌. 둘째 문제부터는 물건 한 번(고름 .sel, 빈 접시가 깜빡임) → 접시 한 번 = 그 접시로.
+   찬 접시에 놓아도 막지 않음 — 「한 접시에는 하나만」 판정이 받음(학생이 빈 접시를 스스로 고르는지가 관찰점) */
+let omSel = null;
+function omPick(d) {
+  if (omSel) omSel.classList.remove('sel');
+  omSel = d && d !== omSel ? d : null;
+  if (omSel) omSel.classList.add('sel');
+  document.querySelectorAll('#qface .oplate').forEach(pl => pl.classList.toggle('need', (omSel || omHintOn) && !pl.querySelector('.omitem')));
+}
 function initOneMap() {
-  omHintOn = false;
+  omHintOn = false; omSel = null;
   const tray = $('omtray'), plates = [...document.querySelectorAll('#qface .oplate')]; if (!tray || !plates.length) return;
   const hit = (e, el) => { const r = el.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; };
+  const auto = session.idx === 0;
+  const put = (d, to) => {
+    if (!to || to === d.parentNode) return;
+    to.appendChild(d);
+    d.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 200 });
+    tick();
+    omUpdate();
+  };
+  if (!auto) plates.forEach(pl => pl.onpointerdown = e => { if (!locked && omSel && !e.target.closest('.omitem')) put(omSel, pl); });
   [...document.querySelectorAll('#qface .omitem')].forEach(d => {
     let drag = null;
     d.onpointerdown = e => {
@@ -8158,21 +8179,18 @@ function initOneMap() {
       if (!drag) return;
       const moved = drag.moved; drag = null;
       d.classList.remove('lift'); d.style.transform = '';
-      let to = null;
-      if (moved) to = plates.find(pl => hit(e, pl)) || (hit(e, tray) ? tray : null);
-      else to = tray.contains(d) ? (plates.find(pl => !pl.querySelector('.omitem')) || plates[0]) : tray;   // 탭: 빈 접시로 / 접시에서 탭하면 트레이로
-      if (!to || to === d.parentNode) return;
-      to.appendChild(d);
-      d.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 200 });
-      tick();
-      omUpdate();
+      if (moved) return put(d, plates.find(pl => hit(e, pl)) || (hit(e, tray) ? tray : null));
+      if (!auto && omSel && omSel !== d && !tray.contains(d)) return put(omSel, d.parentNode);   // 고른 물건 → 누른 접시(물건이 있는 접시여도)
+      if (!auto && tray.contains(d)) { omPick(d); tick(); return; }                           // 고르기/다시 누르면 풀기
+      put(d, tray.contains(d) ? (plates.find(pl => !pl.querySelector('.omitem')) || plates[0]) : tray);   // 탭: 빈 접시로(시범) / 접시에서 탭하면 트레이로
     };
     d.onpointercancel = () => { drag = null; d.classList.remove('lift'); d.style.transform = ''; };
   });
 }
 function omUpdate() {
   const tray = $('omtray'), plates = [...document.querySelectorAll('#qface .oplate')];
-  if (omHintOn) plates.forEach(pl => pl.classList.toggle('need', !pl.querySelector('.omitem')));
+  if (omSel && !tray.contains(omSel)) omPick(null);                 // 옮겨진(끌기·힌트 포함) 물건은 고름 풀기
+  plates.forEach(pl => pl.classList.toggle('need', (omSel || omHintOn) && !pl.querySelector('.omitem')));
   if (locked || tray.querySelectorAll('.omitem').length) return;      // 트레이가 비어야 판정
   const over = plates.find(pl => pl.querySelectorAll('.omitem').length >= 2);
   if (over) {                                                          // 한 접시에 몰아 놓음 → 오답 문법(담기와 동일)
