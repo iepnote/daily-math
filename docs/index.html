@@ -945,9 +945,14 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 .oplate.need .d-rim{ stroke:var(--amber); fill:#FFF3C4; } .oplate.need .d-well{ fill:#FFFBEA; }
 /* ver 177 접시 그림(11_early DISH) — 상자 뒤에 깔고 물건은 위로 */
 .dish{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; overflow:visible; }
-.dish ellipse{ vector-effect:non-scaling-stroke; transition:fill .3s, stroke .3s; }
+.dish ellipse{ vector-effect:non-scaling-stroke; } .dish ellipse, .dish rect{ transition:fill .3s, stroke .3s; }
 .d-sh{ fill:rgba(40,60,80,.13); } .d-rim{ fill:#F4F8FB; stroke:#8FB0C8; stroke-width:4; } .d-well{ fill:#fff; stroke:#D3E2EC; stroke-width:3; }
-.oplate > :not(.dish), .wpl-in > :not(.dish){ position:relative; z-index:1; }
+.dish ~ *{ position:relative; z-index:1; }   /* 물건·칸은 접시 그림 위 — 낮은 우선순위라 .lift(z 9)가 이김 */
+.plate.put, .mplate{ border:0 !important; background:none !important; box-shadow:none !important; border-radius:0; position:relative; }   /* ver 177: 테두리 상자 대신 접시 그림(dishR) */
+.plate.put{ padding:1.5rem 2rem; min-height:200px; }   /* 둥근 접시 안쪽에 5개씩 두 줄(9단계 10개)까지 */
+.mplate.full .d-rim{ stroke:#66BB6A; fill:#E8F5E9; } .mplate.full .d-well{ fill:#F4FBF4; stroke:#C8E6C9; }
+.mplate.on .d-rim{ stroke:var(--accent-strong); fill:var(--choice-bg); }
+.mplate.hl .d-rim{ stroke:var(--amber); fill:#FFF3C4; }
 @keyframes needPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.06); } }
 .omtray{ min-height:92px; min-width:340px; border:4px dashed var(--accent); border-radius:1.5rem;
   display:flex; gap:1.2rem; align-items:center; justify-content:center; padding:.5rem 1.3rem; }
@@ -1787,7 +1792,7 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 .plate .cdot, .gcell .cdot, .cmp .cdot, .gdot, .m10src .cdot, .contap .cdot{ width:var(--u-hand); height:var(--u-hand); }
 .cdot.gv{ width:var(--u-hand); height:var(--u-hand); }
 .mps, .mpitem{ width:var(--u-hand); height:var(--u-hand); } .mpitem{ font-size:calc(var(--u-hand) * .74); }
-.mplate{ gap:8px; padding:.8rem 1.4rem; }
+.mplate{ gap:8px; padding:1rem 1.6rem 1.3rem; }   /* ver 177 접시 그림 테두리 안에 칸이 들게 */
 .tenframe.tf-big{ width:316px; max-width:316px; gap:8px; }
 .oplate .omitem{ font-size:3.4rem; }
 /* 그림: 눈(보고 세는 묶음) */
@@ -1896,7 +1901,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·세는 물건 이모지를 ARASAAC 그림상징으로(13장)·3·40단계 SVG 접시(시안)·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
+const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·세는 물건 이모지를 ARASAAC 그림상징으로(13장)·3·7·9·40단계·곱셈 담기 SVG 접시·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
@@ -7348,6 +7353,8 @@ const tfStack = n => `<div class="dice d5">${Array.from({ length: 10 }, (_, i) =
 /* 접시 그림(ver 177, 사용자 지시) — 위에서 본 접시: 그림자·테두리(전)·오목한 안쪽. 상자 크기에 맞춰 늘어남(선 굵기는 그대로).
    색은 CSS(.d-rim/.d-well)가 정함 — 빈 접시 깜빡임(.need)·힌트(.hot)가 색만 바꿈. 물건은 그 위에(z-index) */
 const DISH = '<svg class="dish" viewBox="0 0 200 150" preserveAspectRatio="none" aria-hidden="true"><ellipse class="d-sh" cx="100" cy="81" rx="96" ry="67"/><ellipse class="d-rim" cx="100" cy="75" rx="96" ry="67"/><ellipse class="d-well" cx="100" cy="75" rx="68" ry="46"/></svg>';
+/* 모서리 둥근 긴 접시(담기 7단계·곱셈 접시에 담기) — 줄지어 놓는 칸이 타원 밖으로 안 나가게. 크기는 %, 모서리는 px(늘어나도 둥글기 그대로) */
+const dishR = r => `<svg class="dish" aria-hidden="true"><rect class="d-sh" x="0" y="5%" width="100%" height="95%" rx="${r}"/><rect class="d-rim" x="0" y="0" width="100%" height="95%" rx="${r}"/><rect class="d-well" x="4%" y="8%" width="92%" height="79%" rx="${Math.round(r * .75)}"/></svg>`;
 /* 문장제 접시(ver 176) — 낱개는 .wem(힌트에서 하나씩 짚음), 접시 안은 칸 폭 고정(CSS)으로 5개씩 줄바꿈 */
 const pict = e => IMG_ITEM[e] ? `<img class="pict" src="${IMG_ITEM[e]}" alt="" draggable="false">` : e;   // ver 177: 세는 물건 이모지 → ARASAAC 그림상징(90_images IMG_ITEM, 없으면 이모지 그대로)
 const wordPlate = (id, name, e, n) => `<div class="wplate" id="${id}"><div class="wpl-name">${name}</div><div class="wpl-in">${DISH}${`<span class="wem">${pict(e)}</span>`.repeat(n)}</div></div>`;
@@ -7368,7 +7375,7 @@ function earlyFace(p) {
     const rows = Math.ceil(p.max / 5);                    // 트레이 높이 고정(동그라미가 줄어도 안 변함)
     return `<div class="early putwrap">
       <div class="early-q"><b class="putn">${p.n}</b>개를 접시에 담아요</div>
-      <div class="putbody"><div class="plate put" id="putplate"></div>
+      <div class="putbody"><div class="plate put" id="putplate">${dishR(64)}</div>
       <div class="puttray" id="puttray" style="min-height:${rows * 58 + (rows - 1) * 15 + 28}px">${'<div class="pdot cdot red"></div>'.repeat(p.max)}</div></div></div>`;   // v168: 접시와 트레이를 나란히(세 띠 안에 들어오게)
   }
   if (p.type === 'gather')   /* 5까지는 상자 가운데 정렬(.ctr) · v148: 동그라미를 아래 상자로 옮길 수 있음(.gdot, 사용자 지시) */
@@ -7417,7 +7424,7 @@ function earlyFace(p) {
   if (p.type === 'mulput')   /* v142 접시에 담기 — 접시 b개(자리 a개씩) + 트레이 a×b개. 다 담으면 아래 물음이 열림 */
     return `<div class="early mulput">
       <div class="early-q mpq">${pict(p.emoji)} <b class="putn ca">${p.a}</b>개씩 <b class="putn cb">${p.b}</b>접시</div>
-      <div class="mprow" id="mprow" style="--mps:${p.a <= 3 ? 64 : p.a === 4 ? 58 : 52}px">${Array.from({ length: p.b }, (_, k) => `<div class="mplate tapfill" data-k="${k}">${'<div class="pslot mps"></div>'.repeat(p.a)}</div>`).join('')}</div>
+      <div class="mprow" id="mprow" style="--mps:${p.a <= 3 ? 64 : p.a === 4 ? 58 : 52}px">${Array.from({ length: p.b }, (_, k) => `<div class="mplate tapfill" data-k="${k}">${dishR(44)}${'<div class="pslot mps"></div>'.repeat(p.a)}</div>`).join('')}</div>
       <div class="early-q mpq2 hidden" id="mpq2">모두 <span class="qblank" id="qslot">?</span> 개</div></div>`;   // v165: 트레이 없이 접시를 누르면 a개씩 담김(사용자 지시: 큰 수에서 겹치던 것)
   if (p.type === 'mulmach')   /* v142 곱셈 기계 — 위 목표 그림, 아래 내 그림 + 다이얼(씩·묶음) */
     return `<div class="early mulmach">
