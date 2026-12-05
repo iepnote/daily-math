@@ -212,6 +212,7 @@ body{ font-family:var(--font-main); color:var(--ink); background:var(--page-bg);
   border-radius:3px; transform:translate(-50%,-50%) rotate(-45deg); transform-origin:center; animation:slashIn .25s ease; }
 @keyframes slashIn{ from{ width:0; opacity:0; } to{ width:150%; opacity:1; } }
 .cstack{ position:relative; display:inline-flex; flex-direction:column; gap:5px; vertical-align:middle; }
+.cstack.zero{ width:56px; height:36px; border:4px dashed #90A4AE; border-radius:10px; box-sizing:border-box; }   /* ver 177: 0 = 빈 접시 */
 .crow5{ display:flex; gap:5px; }
 .cstack .cdot{ width:26px; height:26px;
   box-shadow:0 2px 3px rgba(0,0,0,.22), inset 0 -2px 3px rgba(0,0,0,.22), inset 0 1px 2px rgba(255,255,255,.45); }
@@ -1887,7 +1888,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
+const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
@@ -1961,6 +1962,9 @@ function seqFillGen() {
 }
 /* v161 단 순서대로(구구표 완성): 한 세션 = 한 단의 9줄. 칸(chantLv) 0 순서대로 → 1 섞어서 → 2 곱하는 수 찾기(a × ☐ = 곱). 세션 첫 시도 정답 8/9 이상이면 다음 칸 */
 let chantState = null, genSeed = 0;
+/* ver 177 0 다루기(검토서): 회차(genSeed)마다 처음 세 문제 가운데 한 자리에서만 true — 「한 회차에 한 번」 */
+const _once = {};
+function oncePerSession(key) { const s = _once[key] || (_once[key] = {}); if (s.seed !== genSeed) { s.seed = genSeed; s.i = 0; s.at = R(0, 2); } return s.i++ === s.at; }
 const chantKey = () => 'chant:' + ((current && !current.guest && current.id) || 'guest');
 const chantLvOf = a => { const m = lsGet(chantKey(), {}); return Math.max(0, Math.min(2, +m[a] | 0)); };
 function chantGen(dans) {
@@ -2050,12 +2054,12 @@ const LEVELS = [
  { id: 167, g: "1학년 · 5까지의 수", name: "1 더하기 (5 이하)", gen: noRep(() => mkAdd(R(1, 4), 1)) },
  { id: 168, g: "1학년 · 5까지의 수", name: "2 더하기 (5 이하)", gen: noRep(() => Math.random() < .7 ? mkAdd(R(1, 3), 2) : mkAdd(R(1, 4), 1)) },
  { id: 169, g: "1학년 · 5까지의 수", name: "작은 수 + 큰 수 (5 이하)", gen: noRep(() => swapAdd(5)) },
- { id: 120, g: "1학년 · 5까지의 수", name: "5 이하 덧셈", gen: () => bAdd(5) },
+ { id: 120, g: "1학년 · 5까지의 수", name: "5 이하 덧셈", gen: () => oncePerSession(120) ? (R(0, 1) ? mkAdd(R(1, 5), 0) : mkAdd(0, R(1, 5))) : bAdd(5) },   // ver 177: 회차에 한 번 3+0·0+3
  /* 174~176: 5 이하 뺄셈 세분(v120) — 1 빼기 → 2 빼기(1 빼기 복습 30%) → 큰 수 빼기 → 121(누적 혼합) */
  { id: 174, g: "1학년 · 5까지의 수", name: "1 빼기 (5 이하)", gen: noRep(() => mkSub(R(2, 5), 1)) },
  { id: 175, g: "1학년 · 5까지의 수", name: "2 빼기 (5 이하)", gen: noRep(() => Math.random() < .7 ? mkSub(R(3, 5), 2) : mkSub(R(2, 5), 1)) },
  { id: 176, g: "1학년 · 5까지의 수", name: "큰 수 빼기 (5 이하)", gen: noRep(() => bigSub(5)) },
- { id: 121, g: "1학년 · 5까지의 수", name: "5 이하 뺄셈", gen: () => bSub(5) },
+ { id: 121, g: "1학년 · 5까지의 수", name: "5 이하 뺄셈", gen: () => { if (!oncePerSession(121)) return bSub(5); const a = R(2, 5); return { type: 'binary', a, b: a, op: '-', ans: 0 }; } },   // ver 177: 회차에 한 번은 답 0(3−3)
  { id: 122, g: "1학년 · 5까지의 수", name: "5 이하 덧셈·뺄셈", gen: () => Math.random() < .5 ? bAdd(5) : bSub(5) },
  /* 123~124: 9 이하 덧셈·뺄셈 분리 단계 — 교육과정(합 9이하 덧셈/피감수 9이하 뺄셈)대로 혼합(125) 앞에 배치 */
  /* 170~173: 9 이하 덧셈 세분(v119) — 새 범위 70% + 앞 단계 복습 30%. 남는 4+4·4+5·5+4는 같은 수 더하기(165·143·144) 몫 */
@@ -2069,7 +2073,7 @@ const LEVELS = [
  { id: 178, g: "1학년 · 9까지의 수", name: "2 빼기 (9 이하)", gen: noRep(() => { const r = Math.random(); return r < .7 ? mkSub(R(6, 9), 2) : r < .85 ? mkSub(R(3, 5), 2) : mkSub(R(2, 9), 1); }) },
  { id: 179, g: "1학년 · 9까지의 수", name: "3 빼기 (9 이하)", gen: noRep(() => mkSub(R(4, 9), 3)) },
  { id: 180, g: "1학년 · 9까지의 수", name: "큰 수 빼기 (9 이하)", gen: noRep(() => bigSub(9)) },
- { id: 124, g: "1학년 · 9까지의 수", name: "9 이하 뺄셈", gen: () => bSub(9) },
+ { id: 124, g: "1학년 · 9까지의 수", name: "9 이하 뺄셈", gen: () => { if (!oncePerSession(124)) return bSub(9); const a = R(2, 9); return { type: 'binary', a, b: 0, op: '-', ans: a }; } },   // ver 177: 회차에 한 번 6−0
  { id: 125, g: "1학년 · 9까지의 수", name: "9 이하 덧셈·뺄셈", gen: () => Math.random() < .5 ? bAdd(9) : bSub(9) },
  { id: 126, g: "1학년 · 문장제", name: "덧셈·뺄셈 문장제", gen: wordGen },
  /* 59: 자리값 블록 읽기 — 두 자리 수 진입 전 다리(십 모형·일 모형 → 수). 61↔16 전사 오류를 보기·힌트에서 직접 다룸 */
@@ -2079,7 +2083,7 @@ const LEVELS = [
  { id: 129, g: "1학년 · 받아올림 없는 덧셈", name: "몇십 + 몇", gen: () => { const a = R(1, 9) * 10, b = R(1, 9); return { type: 'binary', a, b, op: '+', ans: a + b }; } },
  { id: 130, g: "1학년 · 받아올림 없는 덧셈", name: "몇십 + 몇십", gen: () => { const ta = R(1, 8), tb = R(1, 9 - ta); return { type: 'binary', a: ta * 10, b: tb * 10, op: '+', ans: (ta + tb) * 10 }; } },
  { id: 131, g: "1학년 · 받아올림 없는 덧셈", name: "몇십몇 + 몇십몇", gen: () => { const ta = R(1, 8), tb = R(1, 9 - ta), ua = R(0, 9), ub = R(0, 9 - ua); const a = ta * 10 + ua, b = tb * 10 + ub; return { type: 'binary', a, b, op: '+', ans: a + b }; } },
- { id: 132, g: "1학년 · 받아내림 없는 뺄셈", name: "몇십 − 몇십", gen: () => { const ta = R(2, 9), tb = R(1, ta - 1); return { type: 'binary', a: ta * 10, b: tb * 10, op: '-', ans: (ta - tb) * 10 }; } },
+ { id: 132, g: "1학년 · 받아내림 없는 뺄셈", name: "몇십 − 몇십", gen: () => { const ta = R(2, 9), tb = oncePerSession(132) && Math.random() < .5 ? ta : R(1, ta - 1); return { type: 'binary', a: ta * 10, b: tb * 10, op: '-', ans: (ta - tb) * 10 }; } },   // ver 177: 두 회차에 한 번꼴로 40−40(답 0)
  { id: 133, g: "1학년 · 받아내림 없는 뺄셈", name: "몇십몇 − 몇", gen: () => { const ta = R(1, 9), ua = R(1, 9), a = ta * 10 + ua, b = R(1, ua); return { type: 'binary', a, b, op: '-', ans: a - b }; } },
  { id: 134, g: "1학년 · 받아내림 없는 뺄셈", name: "몇십몇 − 몇십몇", gen: () => { let ta, tb, ua, ub, a, b; do { ta = R(2, 9); ua = R(0, 9); tb = R(1, ta); ub = R(0, ua); a = ta * 10 + ua; b = tb * 10 + ub; } while (a <= b); return { type: 'binary', a, b, op: '-', ans: a - b }; } },
  { id: 135, g: "1학년 · 세 수", name: "세 수의 덧셈 (합 9 이하)", gen: () => { const a = R(1, 7), b = R(1, Math.max(1, 8 - a)), c = R(1, Math.max(1, 9 - a - b)); return { type: 'triple', a, b, c, op: '+', op2: '+', ans: a + b + c }; } },
@@ -2616,6 +2620,9 @@ const TRX = {
   '도전 끝! 잘했어요.': { en: 'Challenge complete! Great job!', zh: '挑战结束！做得好！', vi: 'Thử thách kết thúc! Giỏi lắm!', ja: 'チャレンジ おわり！よくできました！', ru: 'Задание выполнено! Молодец!' },
   '십이 넘어요. 1을 위 자리로 올려요.': { en: 'It goes over ten. Carry the 1.', zh: '满十了，向前一位进 1。', vi: 'Quá mười rồi, nhớ 1 sang hàng trên.', ja: '10を こえたよ。1を うえの くらいに あげよう。', ru: 'Больше десяти. Перенеси 1 в старший разряд.' },
   '큰 수를 찾아요. 큰 수부터 작은 수만큼 이어서 세요.': { en: 'Find the bigger number and count on from it.', zh: '找出大的数，从它接着数。', vi: 'Tìm số lớn hơn rồi đếm tiếp từ đó.', ja: 'おおきい かずを みつけて、つづけて かぞえよう。', ru: 'Найди большее число и считай дальше от него.' },
+  /* ver 177: 0을 빼는 문제(6 − 0) */
+  '0을 빼면 하나도 안 빼요. 그대로 몇 개?': { en: 'Taking away 0 takes nothing away. How many are still there?', zh: '减去 0，就是一个也不拿走。还剩几个？', vi: 'Bớt 0 là không bớt cái nào. Vẫn còn mấy cái?', ja: '0を ひくと、ひとつも へらないよ。そのままで いくつ？', ru: 'Отнять 0 — значит ничего не убрать. Сколько осталось?' },
+  '0을 빼면 하나도 안 빼요.': { en: 'Taking away 0 takes nothing away.', zh: '减去 0，就是一个也不拿走。', vi: 'Bớt 0 là không bớt cái nào.', ja: '0を ひくと、ひとつも へらないよ。', ru: 'Отнять 0 — значит ничего не убрать.' },
   '동그라미를 세어 봐요. 그리고 빗금 친 것만큼 빼요.': { en: 'Count the circles, then take away the crossed ones.', zh: '数一数圆圈，再去掉画线的。', vi: 'Đếm hình tròn rồi bớt đi phần gạch chéo.', ja: 'まるを かぞえて、せんの ぶんだけ ひこう。', ru: 'Сосчитай кружки и убери зачёркнутые.' },
   '동그라미 열 개는, 십 막대 한 개로 바뀌어요!': { en: 'Ten circles become one tens rod!', zh: '十个圆圈变成一根十的小棒！', vi: 'Mười hình tròn đổi thành một thanh chục!', ja: 'まる10こは、10の ぼう 1ぽんに かわるよ！', ru: 'Десять кружков — это одна палочка-десяток!' },
   /* ---- 수감각(50~54) 문제·힌트 (2026-08-05) ---- */
@@ -3236,6 +3243,7 @@ function circleStack(n, cls) {
   cls = cls || '';
   const dot = '<div class="cdot ' + cls + '"></div>';
   let s = '';
+  if (!n) return '<div class="cstack zero"></div>';   // ver 177: 0 = 점선 빈 칸(빈 접시) — 아무것도 안 그리면 0을 그림으로 볼 수 없었음
   for (let i = 0; i < n; i += 5) s += `<div class="crow5">${dot.repeat(Math.min(5, n - i))}</div>`;
   return `<div class="cstack">${s}</div>`;
 }
@@ -5080,8 +5088,8 @@ const STRAT_CUES = {
     jump: (p, s) => s ? `${p.a}에서 앞으로 ${p.b}칸 뛰어요.` : `${p.a}에서 앞으로 ${p.b}칸 뛰면?`,
   },
   sub: {
-    take: (p, s) => s ? `${p.a}에서 ${p.b}만큼 지우고 세요.` : `${p.a}에서 ${p.b}만큼 지우면?`,
-    back: (p, s) => s ? `${p.a}부터 ${p.b}만큼 거꾸로 세요.` : `${p.a}부터 ${p.b}만큼 거꾸로 세면?`,
+    take: (p, s) => p.b === 0 ? '0을 빼면 하나도 안 빼요. 그대로 몇 개?' : s ? `${p.a}에서 ${p.b}만큼 지우고 세요.` : `${p.a}에서 ${p.b}만큼 지우면?`,
+    back: (p, s) => p.b === 0 ? '0을 빼면 하나도 안 빼요. 그대로 몇 개?' : s ? `${p.a}부터 ${p.b}만큼 거꾸로 세요.` : `${p.a}부터 ${p.b}만큼 거꾸로 세면?`,
     bridge: (p, s) => s ? `${p.b}${josaEul(p.b)} 갈라 ${p.a}${josaEul(p.a)} 10으로 만들어요.` : `${p.b}${josaEul(p.b)} 갈라 ${p.a}${josaEul(p.a)} 10으로 만들면?`,
     ten: (p, s) => s ? `10에서 ${p.b}${josaEul(p.b)} 먼저 빼요.` : `10에서 ${p.b}${josaEul(p.b)} 먼저 빼면?`,
     jump: (p, s) => s ? `${p.a}에서 뒤로 ${p.b}칸 뛰어요.` : `${p.a}에서 뒤로 ${p.b}칸 뛰면?`,
@@ -5510,6 +5518,12 @@ function combineSub(p, h, stage) {
   const a = p.a, b = p.b, anim = stage >= 2;
   curCirc = null; paintFace(false);
   const { ma, mb } = hangTwoModels(p, true);   // 빼는 수(mb)는 sub-src(빗금) 자동
+  if (!b) {   // ver 177: 0을 빼는 문제(6 − 0) — 지울 것이 없으니 「거꾸로 0개」 대신 그대로임을 말함
+    const z = '0을 빼면 하나도 안 빼요.';
+    h.innerHTML = `<div class="tip">${anim ? z : z + ' 그대로 몇 개?'}</div>`;
+    if (anim) speakSequence([{ text: z }, { text: eqSay(p) }]); else speak('동그라미를 처음부터 모두 세어 봐요.');   // 1차: 같은 말은 첫 오답 발문(take/back)이 이미 했음
+    return;
+  }
   h.innerHTML = `<div class="tip">${anim ? `${a}부터 거꾸로 세면서 ${b}개를 하나씩 빼 봐요.` : '동그라미를 세어 봐요. 그리고 빗금 친 것만큼 빼요.'}</div>`;
   if (!anim) { speak('동그라미를 세어 봐요. 그리고 빗금 친 것만큼 빼요.'); return; }
   const aT = Math.floor(a / 10), aU = a % 10, bT = Math.floor(b / 10), bU = b % 10;
