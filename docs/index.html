@@ -8992,11 +8992,11 @@ function hwpxSection(lvl, probs, mode) {
   const info = [[{ body: hxT(`${school} ____학년 ____반  이름 __________`, HX.CP_SCHOOL, HX.PP_LEFT) },
                  { body: hxT('____월 ____일', HX.CP_SCHOOL, HX.PP_RIGHT) }]];
   parts.push(hxTP(hxTbl(info, [HX.BODY_W - 12000, 12000], [2240], 0), HX.PP_LEFT));
-  parts.push(hxT('', HX.CP_SCHOOL, HX.PP_LEFT));                // 타이틀 아래 한 줄 여백(14pt)
+  parts.push(hxT('', HX.CP_SCHOOL, HX.PP_LEFT), hxT('', HX.CP_SCHOOL, HX.PP_LEFT));   // 학교·이름 칸 아래 두 줄 여백(14pt × 2, 사용자 지시)
   if (inst) parts.push(hxT(inst, HX.CP_INST, HX.PP_LEFT), hxT('', HX.CP_INST, HX.PP_LEFT));   // 지시문 아래 한 줄 여백(사용자 지시)
 
   const rowsN = Math.ceil(cnt / per);
-  const avail = (inst ? 61000 - 1800 : 63500);   // 1800 = 지시문 아래 빈 줄(12pt×150%)                 // 남은 세로 공간(안전치) — 한 장 넘지 않게
+  const avail = (inst ? 61000 - 1800 : 63500) - 2100;   // 1800 = 지시문 아래 빈 줄(12pt×150%), 2100 = 학교·이름 칸 아래 둘째 빈 줄(14pt×150%)                 // 남은 세로 공간(안전치) — 한 장 넘지 않게
   const rh = Math.floor(avail / rowsN);
   const cw = Math.floor(HX.BODY_W / per);
   const cols = Array(per).fill(cw); cols[per - 1] += HX.BODY_W - cw * per;
