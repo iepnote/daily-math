@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 176 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 177 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -825,7 +825,7 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 .wnum{ color:#000; font-weight:800; }   /* 번호 검정(사용자 요청 2026-09-04, 이전엔 파랑 accent) */
 /* ver 176: 한 줄에 한 문장(사용자 지시) · 힌트 표시는 .hl일 때만 — 색과 모양을 함께, 자리 색(빨·파·초·주)은 쓰지 않음.
    「내 접시」 노란 형광 띠 ↔ 내 접시 노란 테두리 / 사건 문장 보라 점선 상자 ↔ 옮길 물건 보라 점선 상자(글과 그림이 같은 모양) */
-.wline{ white-space:nowrap; line-height:1.22; }   /* 세 줄이 되어 답 칸이 보기 카드에 닿지 않게 줄 간격·틈만 줄임(글자·그림 크기 그대로) */
+.wline{ white-space:nowrap; line-height:1.22; cursor:pointer; }   /* ver 177: 줄을 누르면 그 문장만 다시 읽음 */   /* 세 줄이 되어 답 칸이 보기 카드에 닿지 않게 줄 간격·틈만 줄임(글자·그림 크기 그대로) */
 .wordq .wtext{ padding:.4rem 1.2rem; }
 .qface .wordq{ gap:8px; }
 .wtext.hl .wmine{ background:linear-gradient(transparent 52%, rgba(255,196,0,.55) 52%); border-radius:.15em; }   /* = 내 접시 테두리(--amber) */
@@ -1887,7 +1887,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 176';   // v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
+const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 이름 「세 수 더하고 빼기」·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
@@ -2083,7 +2083,7 @@ const LEVELS = [
  { id: 134, g: "1학년 · 받아내림 없는 뺄셈", name: "몇십몇 − 몇십몇", gen: () => { let ta, tb, ua, ub, a, b; do { ta = R(2, 9); ua = R(0, 9); tb = R(1, ta); ub = R(0, ua); a = ta * 10 + ua; b = tb * 10 + ub; } while (a <= b); return { type: 'binary', a, b, op: '-', ans: a - b }; } },
  { id: 135, g: "1학년 · 세 수", name: "세 수의 덧셈 (합 9 이하)", gen: () => { const a = R(1, 7), b = R(1, Math.max(1, 8 - a)), c = R(1, Math.max(1, 9 - a - b)); return { type: 'triple', a, b, c, op: '+', op2: '+', ans: a + b + c }; } },
  { id: 136, g: "1학년 · 세 수", name: "세 수의 뺄셈 (9 이하)", gen: () => { const a = R(4, 9), b = R(1, a - 2), c = R(1, a - b); return { type: 'triple', a, b, c, op: '-', op2: '-', ans: a - b - c }; } },
- { id: 137, g: "1학년 · 세 수", name: "세 수 덧셈·뺄셈 혼합", gen: () => { const a = R(1, 7), b = R(1, Math.max(1, 9 - a)), c = R(1, a + b); return { type: 'triple', a, b, c, op: '+', op2: '-', ans: a + b - c }; } },
+ { id: 137, g: "1학년 · 세 수", name: "세 수 더하고 빼기", gen: () => { const a = R(1, 7), b = R(1, Math.max(1, 9 - a)), c = R(1, a + b); return { type: 'triple', a, b, c, op: '+', op2: '-', ans: a + b - c }; } },   // ver 177: 이름 「세 수 덧셈·뺄셈 혼합」→「세 수 더하고 빼기」(늘 더한 뒤 뺌 — 검토서)
  /* 146~147: 다리 단계 — 교과서의 "(몇)+(몇)=십몇 / 십몇−(몇)" 단원. 덧셈 전략(143~145) 다음, 두 자리 받아올림(148) 앞 */
  { id: 146, g: "1학년 · 받아올림·받아내림", name: "(몇)+(몇) 십몇", gen: () => { const a = R(2, 9), b = R(Math.max(2, 11 - a), 9); return { type: 'binary', a, b, op: '+', ans: a + b }; } },
  /* 181·182(v124): 받아올림 연결큐브 — 단독 앱(받아올림_연결큐브/ v11) 이식. 146 뒤·두 자리 받아올림(148) 앞. 일의 자리는 학생별 적응(14_carry carryU: 9에서 시작, 세션 80%↑면 −1), 둘째 수 = 10 − 일의 자리 */
@@ -2778,6 +2778,8 @@ function cntToNum(w) {
 }
 /* v121 전략 발문(식의 숫자 포함) — STRAT_CUES(06_study)의 문장과 1:1. [정규식, m → {en,zh,vi,ja,ru}]. 의문형·strong 명령형 각 1개 */
 const TRX_RX = [
+  /* ver 177: 회차 끝 — 몇 문제를 끝냈는지 먼저 */
+  [/^(\d+)문제를 끝냈어요\. 정말 잘했어요\.$/, m => ({ en: `You finished ${m[1]} problems. Great job!`, zh: `你完成了 ${m[1]} 道题。做得真好！`, vi: `Con đã làm xong ${m[1]} bài. Giỏi lắm!`, ja: `${m[1]}もん おわったね。よく できました！`, ru: `Ты решил ${m[1]} задач. Молодец!` })],
   /* 받아올림 연결큐브(v124): 낱개 놓기 안내 · 완료 식 읽기 · (v125) 모형 만들기 안내 */
   [/^(\d+) 더하기 (\d+)[을를] 만들어요\.$/, m => ({ en: `Make ${m[1]} plus ${m[2]}.`, zh: `摆出 ${m[1]} 加 ${m[2]}。`, vi: `Hãy xếp ${m[1]} cộng ${m[2]}.`, ja: `${m[1]} たす ${m[2]}を つくろう。`, ru: `Собери ${m[1]} плюс ${m[2]}.` })],
   [/^(.+?) 개 놓아요\.$/, m => { const n = cntToNum(m[1]) || m[1]; return { en: `Place ${n}.`, zh: `放 ${n} 个。`, vi: `Đặt ${n} khối.`, ja: `${n}こ おこう。`, ru: `Положи ${n}.` }; }],
@@ -3369,7 +3371,7 @@ const qStr = p => {
   if (p.type === 'pvread') return `자리값 읽기 ${p.ans}`;
   if (p.type === 'pvbuild') return `자리값 만들기 ${p.ans}`;
   if (p.type === 'seq') return p.arr.map((v, i) => i === p.blank ? '☐' : v).join(', ');
-  if (p.type === 'word') return `문장제 ${p.a} ${sgn(p.op)} ${p.b}`;
+  if (p.type === 'word') return `문장제(${p.op === '+' ? '받기' : '주기'}) ${p.a} ${sgn(p.op)} ${p.b}`;   // ver 177: 이야기 유형을 기록에(검토서)
   if (p.type === 'judge') return `${p.a} × ${p.b} = ${p.shown} 채점`;
   if (p.type === 'mulput') return `접시에 담기 ${p.a}씩 ${p.b}`;   // v142(연산 정규식에 안 걸리게 접두어 — 분류는 tags)
   if (p.type === 'addmul') return `덧셈식→곱셈식 ${p.a}씩 ${p.b}`;   // v161
@@ -3481,6 +3483,8 @@ function tryResume() {
 
 /* ---- 상단 메뉴 (왼쪽: 학생, 오른쪽: 버튼) ---- */
 const schoolShort = s => String(s || '').replace('초등학교', '초').replace('중학교', '중').replace('고등학교', '고');
+/* ver 177: 가로셈/세로셈 단추는 식이 가로·세로로 바뀌는 문제에서만(buildFace와 같은 조건) — 세기·시계·큐브 등에서 눌러도 아무 일 없던 것 */
+const hasVMode = p => !!p && p.type !== 'carry' && p.type !== 'clock' && !EARLY_TYPES.has(p.type) && p.op !== '÷';
 function studyNav() {
   const who = rt ? '💪 아까 문제, 한 번 더!'                      // 재도전 화면도 같은 네비(v107, 사용자 지시) — 이전·다시·다음은 rt 분기
     : current && current.guest ? '🎈 손님 · 기록 저장 안 함'
@@ -3490,7 +3494,7 @@ function studyNav() {
     <button class="prev" onclick="prevProblem()">◀ 이전</button>
     <button class="next" onclick="nextProblem()">건너뛰기 ▶</button>
     <button class="lvl" onclick="openLevelPicker()">📚 단계</button>
-    <button class="mode" onclick="toggleMode()">🔀 ${prefs.mode === 'h' ? '세로셈으로' : '가로셈으로'}</button>
+    ${hasVMode(rt ? rt.p : session && session.items[session.idx]) ? `<button class="mode" onclick="toggleMode()">🔀 ${prefs.mode === 'h' ? '세로셈으로' : '가로셈으로'}</button>` : ''}
     <button class="set" onclick="openSettings()" title="설정" aria-label="설정">⚙️</button>
     <button class="full" onclick="toggleFull()">⛶</button>`;   // v145: 「다시」·「그만」 단추 삭제(사용자 지시) — 다시는 🔊 문제 다시 듣기·이전, 그만은 홈으로
 }
@@ -4001,9 +4005,11 @@ let retryArm = false;      // routeHint(stage≥2)가 예약, nextStep이 소비
 let rt = null;             // {oi:원 문항 인덱스, p:동형 문제, tries, typed, follow, fi}
 function startRetry(oi, intro) {
   const lvl = levelById(session.levelId);
-  let p = null;
-  for (let i = 0; i < 20 && !p; i++) { const c = lvl.gen(); if (c.type === 'binary') p = c; }
-  if (!p) p = session.items[oi];                 // 생성 보루: 같은 문제 재제시
+  /* ver 177: 막힌 문제와 같은 연산(+·−)을 먼저 — 39단계처럼 섞인 단계에서 뺄셈에 막혔는데 덧셈이 나오던 것(검토서) */
+  const op0 = session.items[oi] && session.items[oi].op;
+  let p = null, any = null;
+  for (let i = 0; i < 30 && !p; i++) { const c = lvl.gen(); if (c.type !== 'binary') continue; any = any || c; if (c.op === op0) p = c; }
+  p = p || any || session.items[oi];             // 생성 보루: 다른 연산 → 같은 문제 재제시
   rt = { oi, p, tries: 0, typed: '', follow: false, fi: 0, intro };
   renderRetry();
 }
@@ -6203,7 +6209,7 @@ async function finishSession() {
   chantAfterSession(session.items, log);   // v161
   if (current.guest) {                                  // 손님: 달력 도장·세션 기록 없이 점수만
     lastScore = { got, total: session.items.length, promo: 0, levelName: levelById(current.level).name };
-    speak('다 했어요! 잘했어요.');
+    speak(`${session.items.length}문제를 끝냈어요. 정말 잘했어요.`);   // ver 177: 몇 문제를 끝냈는지 먼저(검토서) — ttsKo가 「다섯 문제」로 읽음
     renderCalendar(true);
     return;
   }
@@ -6221,7 +6227,7 @@ async function finishSession() {
   const promo = await checkPromotion();
   if (typeof carryAdapt === 'function') await carryAdapt(session.levelId, got, session.items.length);   // v125 받아올림 큐브: 80%↑면 일의 자리 하나 작아짐
   lastScore = { got, total: session.items.length, promo, levelName: levelById(current.level).name };
-  speak("오늘 학습 끝! 정말 잘했어요.");
+  speak(`${session.items.length}문제를 끝냈어요. 정말 잘했어요.`);   // ver 177: 옛 「오늘 학습 끝!」
   renderCalendar(true);
 }
 
@@ -7470,8 +7476,9 @@ function earlyFace(p) {
     const pic = `<div class="wpic">${wordPlate('wMine', '내 접시', p.emoji, p.a)}${wordPlate('wFriend', '친구 접시', p.emoji, p.op === '+' ? p.b : 0)}</div>`;
     /* SEM ⑧ 문장제 대형(v93): 큰 글자 + 문장 속 수(N개) 강조 — 핵심 정보 시각 지원.
        ver 176: 한 줄에 한 문장(사용자 지시). 둘째 문장 = 사건(.wevent), 「내 접시」(.wmine) — 표시는 힌트 때(.hl)만 보임.
-       문장 나누기에 뒤돌아보기 정규식((?<=))을 쓰지 않음 — 옛 아이패드 사파리에서 앱 전체가 멈춤 */
-    const big = (p.text.match(/[^.?!]+[.?!]/g) || [p.text]).map((s, i) => `<div class="wline"><span${i === 1 ? ' class="wevent"' : ''}>${s.trim()
+       문장 나누기에 뒤돌아보기 정규식((?<=))을 쓰지 않음 — 옛 아이패드 사파리에서 앱 전체가 멈춤.
+       ver 177: 줄(.wline)을 누르면 그 한 문장만 다시 읽음(검토서 「한 문장 다시 듣기」) */
+    const big = (p.text.match(/[^.?!]+[.?!]/g) || [p.text]).map((s, i) => `<div class="wline" onclick="speak(this.textContent.trim())"><span${i === 1 ? ' class="wevent"' : ''}>${s.trim()
       .replace(/(\d+)개/g, '<b class="wnum">$1개</b>').replace(/내 접시/g, '<span class="wmine">내 접시</span>')}</span></div>`).join('');
     return `<div class="early wordq"><div class="wtext wtext-big" id="wtext">${big}</div>${pic}
       <div class="early-q">답: <span class="qblank" id="qslot">?</span> 개</div></div>`;
@@ -9576,7 +9583,7 @@ const CLOCK_GROUPS = {
   set: { label: '바늘 돌리기', rungs: [{ mode: 'set', unit: 'hour', sub: 'ho', label: '정각' }, ...CLOCK_RUNG_UNITS.slice(1).map(u => ({ mode: 'set', unit: u, label: CLOCK_UNIT_KO[u] }))] },   // v65: 정각은 짧은바늘만 돌리는 칸 하나(긴바늘은 12 고정) — 「정각·짧은바늘만」+「정각」 둘이면 3번 맞혀도 30분이 안 와 보임
   read: { label: '시각 읽기', rungs: CLOCK_RUNG_UNITS.map(u => ({ mode: 'read', unit: u, label: CLOCK_UNIT_KO[u] })) },
   trip: { label: '시간 여행', rungs: [{ mode: 'set', unit: 'hour', sub: 'turn', label: '한 바퀴' }, { mode: 'nexth', label: '다음 정각' },
-    { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10], dir: 1, label: '10분 뒤' }, { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10], dir: -1, label: '10분 전' }, { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10, 15, 20, 25, 30], dir: 0, label: '30분 뒤·전' },
+    { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10], dir: 1, label: '5·10분 뒤' }, { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10], dir: -1, label: '5·10분 전' }, { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10, 15, 20, 25, 30], dir: 0, label: '30분 뒤·전' },
     { mode: 'elapsed', unit: 'hour', label: '걸린 시간 · 정각' }, { mode: 'elapsed', unit: 'half', label: '걸린 시간 · 30분' }, { mode: 'elapsed', unit: 'five', label: '걸린 시간 · 5분' }] },
   stop: { label: '멈춰!', rungs: CLOCK_RUNG_UNITS.map(u => ({ mode: 'stop', unit: u, label: CLOCK_UNIT_KO[u] })) },
   flip: { label: '짝 뒤집기', rungs: ['hour', 'half', 'quarter', 'five'].map(u => ({ mode: 'flip', unit: u, label: CLOCK_UNIT_KO[u] })) },
@@ -9722,7 +9729,7 @@ function clockMount(p, H) {
     set: { label: '바늘 돌리기', rungs: [{ mode: 'set', unit: 'hour', sub: 'ho', label: '정각' }, ...RUNG_UNITS.slice(1).map(u => ({ mode: 'set', unit: u, label: UNIT_KO[u] }))] },   // v65: 정각은 짧은바늘만 돌리는 칸 하나(긴바늘은 12 고정) — 「정각·짧은바늘만」+「정각」 둘이면 3번 맞혀도 30분이 안 와 보임
     read: { label: '시각 읽기', rungs: RUNG_UNITS.map(u => ({ mode: 'read', unit: u, label: UNIT_KO[u] })) },
     trip: { label: '시간 여행', rungs: [{ mode: 'set', unit: 'hour', sub: 'turn', label: '한 바퀴' }, { mode: 'nexth', label: '다음 정각' },
-      { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10], dir: 1, label: '10분 뒤' }, { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10], dir: -1, label: '10분 전' }, { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10, 15, 20, 25, 30], dir: 0, label: '30분 뒤·전' },
+      { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10], dir: 1, label: '5·10분 뒤' }, { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10], dir: -1, label: '5·10분 전' }, { mode: 'set', unit: 'five', sub: 'trip', ds: [5, 10, 15, 20, 25, 30], dir: 0, label: '30분 뒤·전' },
       { mode: 'elapsed', unit: 'hour', label: '걸린 시간 · 정각' }, { mode: 'elapsed', unit: 'half', label: '걸린 시간 · 30분' }, { mode: 'elapsed', unit: 'five', label: '걸린 시간 · 5분' }] },
     stop: { label: '멈춰!', rungs: RUNG_UNITS.map(u => ({ mode: 'stop', unit: u, label: UNIT_KO[u] })) },
     flip: { label: '짝 뒤집기', rungs: ['hour', 'half', 'quarter', 'five'].map(u => ({ mode: 'flip', unit: u, label: UNIT_KO[u] })) },
