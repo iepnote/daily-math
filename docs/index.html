@@ -9068,7 +9068,9 @@ function hxEarly(p, num, per, box) {   // box = 이 문제 칸의 폭·높이(HW
   if (p.type === 'compare' || p.type === 'more')
     return N() + row1([hxBoxCell(p.a), hxGap(), hxBoxCell(p.b)], [dw, 1600, dw], dh(Math.max(p.a, p.b)));
   if (p.type === 'bigpick') {   /* 큰 것 고르기: 번호 + 칸을 채우는 상자 둘(같은 그림을 크기만 다르게) — 큰 그림 = 상자 짧은 변의 80%, 작은 그림 = 그 42%(앱 비율) */
-    const NW = 2400, G = 1400, bh = box.h - 300 - 600, bw = Math.floor((box.w - 300 - NW - G) / 2);   // 300 = 바깥 칸 안쪽 여백, 600 = 한 장을 넘지 않게 남김
+    /* 여백(사용자 지시): 문제 아래 한 줄(≈14pt×150%, 칸이 낮은 20문제는 칸 높이의 25%) · 두 상자 사이 G · 두 칸 배치면 오른쪽 GUT(가운데 여백) */
+    const NW = 2400, G = 3000, GUT = box.w < HX.BODY_W ? 3000 : 0, VG = Math.min(2100, Math.round(box.h * 0.25));
+    const bh = box.h - 300 - VG, bw = Math.floor((box.w - 300 - NW - G - GUT) / 2);   // 300 = 바깥 칸 안쪽 여백
     const big = Math.floor(Math.min(bw, bh) * 0.8), sz = i => i === p.ans ? big : Math.round(big * 0.42);
     const pc = i => ({ body: hxP(hxPic(p.emoji, sz(i), HX.CP_BODY), HX.PP_PIC), bf: HX.BF_BOX });
     return hxTP(hxTbl([[{ body: hxT(num, HX.CP_BODY, HX.PP_LEFT), va: 'TOP' }, pc(0), hxGap(), pc(1)]], [NW, bw, G, bw], [bh], 0), HX.PP_LEFT);
