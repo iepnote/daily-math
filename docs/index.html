@@ -697,6 +697,7 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 .weans .bl, .wjudge .bl{ display:inline-block; width:14mm; height:10mm; }
 .weans .bl.w{ width:34mm; }
 .weans .bl.ul{ border-bottom:0.4mm solid #666; }   /* 문장제 식·답: 쓸 자리를 밑줄로 표시 */
+.weans .bl{ height:7mm; } .wpe:has(.weans){ gap:1.5mm; } .ws-page.n10 .wpe:has(.weans) .wpe-q{ font-size:12pt; line-height:1.35; }   /* ver 177: 비교하기·변한 양 찾기 글이 네 줄이 되어 아래 문제에 붙던 것(문제 사이 1.8mm) — 식·답 줄을 낮추고, 10문제는 글을 12pt로(모든 문장제) */
 /* 모으기·가르기: 상자 2개+＋ 가 한 칸(88mm)에 들어가도록 동그라미를 작게 */
 .wgs{ display:flex; flex-direction:column; align-items:center; gap:1.6mm; }
 .wgs .wdots{ --d:5mm; --g:1.1mm; }
@@ -5164,7 +5165,7 @@ const STRAT_CUES = {
 function cueKeyFor(p) {
   if (!p) return null;
   if (p.type === 'triple') return { g: 'multi', k: 'triple' };                                   // v107 폴백
-  if (p.type === 'word') return { g: 'multi', k: p.op === '-' ? 'wordSub' : 'wordAdd' };        // v107 폴백(문장제)
+  if (p.type === 'word') return p.kind ? null : { g: 'multi', k: p.op === '-' ? 'wordSub' : 'wordAdd' };        // v107 폴백(문장제) · ver 177 새 유형(비교·변한 양)은 식을 먼저 말하지 않게 공통 멘트로(도움 순서: 묻는 곳 → 그림 → 식)
   if (p.type !== 'binary') return null;
   if (p.op === '+' && p.ans <= 20) return { g: 'add', k: pickAddStrat(p) || (p.a < 10 && p.b < 10 && p.a + p.b > 10 ? 'ten' : 'on') };   // 폴백: 10 넘으면 10 만들기, 아니면 이어 세기
   if (p.op === '-' && p.a <= 20) return { g: 'sub', k: pickSubStrat(p) || subCueFallback(p) };
@@ -6787,8 +6788,9 @@ function frustSignal(sessions, s) {
   if (ss.length < 2) return null;
   const r = x => (x.firstTry || 0) / x.total;
   if (r(ss[0]) >= .4 || r(ss[1]) >= .4) return null;
-  const i = LEVEL_ORDER.indexOf(migrateLv(s.level));
-  return { cur: levelById(s.level), prev: i > 0 ? levelById(LEVEL_ORDER[i - 1]) : null };
+  let i = LEVEL_ORDER.indexOf(migrateLv(s.level)) - 1;
+  while (i >= 0 && OPT_LEVELS.has(LEVEL_ORDER[i])) i--;   // ver 177: 선택 단계(문장제 235·236)는 「단계 낮추기」 추천에서 건너뜀
+  return { cur: levelById(s.level), prev: i >= 0 ? levelById(LEVEL_ORDER[i]) : null };
 }
 const fmtDur = ms => { if (!ms) return '—'; const s = Math.round(ms / 1000); return Math.floor(s / 60) + '분 ' + (s % 60) + '초'; };
 const daysAgoStr = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
