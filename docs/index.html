@@ -602,7 +602,7 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
   font-family:'나눔바른펜','NanumBarunpen',var(--font-main); white-space:nowrap; }
 .ws-page.bg .ws-title .s{ font-size:11pt; color:#333; }
 .ws-page.bg .ws-title .b{ font-size:12pt; font-weight:400; margin-top:0; }
-.ws-page.bg .ws-info{ display:flex; justify-content:space-between; align-items:center; height:8mm; margin:0 0 7.5mm;
+.ws-page.bg .ws-info{ display:flex; justify-content:space-between; align-items:center; height:8mm; margin:0 0 15mm;   /* ver 177: 아래 두 줄(한글 학습지와 같게, 사용자 지시) */
   font-size:14pt; font-weight:400; text-align:left; letter-spacing:0; }
 /* 제목 박스 — 일일수학풍: [네이비 로고 블록 | 왼쪽정렬 제목 | 학습일 칸] */
 .ws-head{ display:flex; border:0.4mm solid #333; align-items:stretch; margin-bottom:6mm; background:#fff; }
@@ -621,9 +621,9 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 .wl{ display:inline-block; border-bottom:0.35mm solid #555; height:1em; vertical-align:bottom; }
 .wl.sm{ width:11mm; } .wl.lg{ width:44mm; }
 /* 학교·학년·반·이름 줄(오른쪽 정렬) */
-.ws-info{ text-align:right; font-size:13pt; font-weight:700; margin:0 1mm 3mm 0; letter-spacing:.02em; }
+.ws-info{ text-align:right; font-size:13pt; font-weight:700; margin:0 1mm 15mm 0; letter-spacing:.02em; }   /* ver 177: 아래 두 줄 */
 /* 문제 영역 — 남은 세로 공간 전체를 문제 줄들이 나눠 가짐 */
-.ws-problems{ flex:1; display:flex; flex-direction:column; justify-content:space-around; padding:2mm 0 4mm; }
+.ws-problems{ flex:1; display:flex; flex-direction:column; justify-content:space-between; padding:0 0 4mm; }   /* ver 177: 첫 줄은 머리 아래 두 줄 여백 바로 뒤부터(위 여백이 장마다 달라지지 않게), 남는 높이는 줄 사이로 */
 /* 한 줄 2문제: 두 문제 사이 간격을 넉넉히(사용자 요청 2026-09-04 — 문제는 작아도 됨) */
 .ws-row{ display:flex; justify-content:space-around; align-items:center; gap:8mm; padding:0;
   break-inside:avoid; page-break-inside:avoid; }
@@ -637,7 +637,7 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
   font-size:19pt; font-weight:800; border:none; }
 .wpv td.op{ width:9mm; font-size:17pt; font-weight:800; }
 .wpv td.ans{ height:13mm; }
-.wpv.r4 td{ height:9.5mm; }  .wpv.r4 td.ans{ height:12mm; }   /* 세 수(4줄 표)는 2×5 배열에서 4mm 넘치므로 줄 높이 축소 */
+.wpv.r4 td{ height:8.5mm; font-size:16pt; }  .wpv.r4 td.ans{ height:10.5mm; }   /* 세 수(4줄 표): 문제 사이 한 줄 이상 비게 줄 높이·글자 축소(ver 177) */
 .wpv td.rule{ border-bottom:0.55mm solid #222; }
 /* 빈칸 유형(10의 보수)의 가운데 답 칸만 옅은 안내 상자 */
 .wpv td.ans.rule:not(.op){ border:0.3mm dashed #b5b5b5; border-bottom:0.55mm solid #222; }
@@ -648,12 +648,13 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 .ws-page.n20.h .wph{ font-size:15pt; min-width:54mm; gap:2.5mm; }
 .ws-page.n20.h .wph .bl{ width:12mm; height:8mm; }
 .ws-page.n20.h .wnum{ font-size:12pt; padding-top:0; }
-.ws-page.n20.v .wpv td{ width:7.5mm; height:8mm; font-size:13pt; }
+.ws-page.n20.v .wpv td{ width:6.8mm; height:8mm; font-size:13pt; }   /* ver 177: 7.5 → 6.8mm, 문제 사이 가로 여백 */
 .ws-page.n20.v .wpv td.op{ width:6mm; font-size:12pt; }
 .ws-page.n20.v .wpv td.ans{ height:9.5mm; }
 .ws-page.n20.v .wnum{ font-size:11.5pt; padding-top:1mm; }
 .ws-page.n20.v .wp{ gap:3mm; }
-.ws-page.n20.v .ws-row{ justify-content:space-between; gap:6mm; padding:0 3mm; }
+.ws-page.n20.v .ws-row{ justify-content:space-between; gap:6mm; padding:0; }
+.ws-page.n20.v.wc4 .wpv td{ width:5.5mm; font-size:11.5pt; } .ws-page.n20.v.wc4 .wpv td.op{ width:4.5mm; font-size:11pt; } .ws-page.n20.v.wc4 .wp{ gap:2mm; }   /* 네 칸(세 자리+받아올림) 4열: 문제 사이 가로 여백 확보(ver 177) */
 /* 기초 유형 지필형 칸(세기·담기·모으기·가르기·비교·수열·문장제·채점) */
 .wpe{ display:flex; flex-direction:column; gap:2.5mm; min-width:70mm; max-width:80mm; }   /* 한 줄 2문제: 80+8+80 = 지면 안폭 168mm */
 .wpe-q{ display:flex; align-items:flex-start; gap:5mm; font-size:13pt; font-weight:700; line-height:1.45;
@@ -673,12 +674,18 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 .wdline > .wnum{ margin-right:2mm; }   /* 번호와 상자 사이 5mm */
 /* 상자 + 그 아래 답칸: 열 폭이 상자 폭이라 답칸이 상자 오른쪽 끝에 맞고 밖으로 나가지 않음 */
 .wcol{ display:flex; flex-direction:column; align-items:flex-end; gap:1.5mm; }
-.ws-inst{ font-size:13.5pt; font-weight:800; padding:2mm 0 0; }
+.ws-inst{ font-size:13.5pt; font-weight:800; padding:0 0 7mm; }   /* ver 177: 지시문 아래 한 줄 */
 /* 크기 비교: 상자 2개가 한 칸에 들어가야 해 조금 작게(10문제는 더 작게) */
 .cmpq .wdots{ --d:5.8mm; --g:1.3mm; min-height:calc(var(--d)*2 + 1.6mm); }   /* 두 줄 높이 고정 — 상자 크기가 완전히 같아야 세어서 비교 */
 .ws-page.n10 .cmpq .wdots{ --d:4.5mm; --g:1mm; }   /* 상자 2개+번호 = 78mm 이내 */
 /* 수감각(50~53) 지필형: 큰 것 고르기 · 같은 수 찾기 · 하나씩 선 잇기 */
-.wbig{ display:flex; align-items:center; gap:14mm; }
+.wbig{ display:flex; align-items:center; gap:8mm; }
+/* ver 177 큰 것 고르기: 테두리 상자 둘(한글 학습지와 같게) — 큰 그림 = 상자의 80%, 작은 그림 = 그 42% */
+.wbbox{ display:flex; align-items:center; justify-content:center; width:27mm; height:30mm; border:0.35mm solid #333; border-radius:1.5mm; }
+.ws-row.single .wbbox{ width:62mm; }
+.wbbox .wbe.lg{ font-size:21.5mm; } .wbbox .wbe.sm{ font-size:9mm; }
+.ws-row.single .wbbox .wbe.lg{ font-size:24mm; } .ws-row.single .wbbox .wbe.sm{ font-size:10mm; }
+.wdline:has(.wbig){ align-items:flex-start; }
 .wbe{ line-height:1; font-size:8mm; }
 .wbe.lg{ font-size:14mm; }
 .wbe.sm{ font-size:6mm; }
@@ -1901,7 +1908,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·세는 물건 이모지를 ARASAAC 그림상징으로(13장, 한글 학습지 포함 — 큰 것 고르기는 상자 둘이 칸을 채움)·세로셈 학습지 정답 칸 수 통일·3·7·9·40단계·곱셈 담기 SVG 접시·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
+const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·세는 물건 이모지를 ARASAAC 그림상징으로(13장, 한글 학습지 포함 — 큰 것 고르기는 상자 둘이 칸을 채움)·세로셈 학습지 정답 칸 수 통일·인쇄 학습지도 한글과 같은 상자·여백·3·7·9·40단계·곱셈 담기 SVG 접시·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
@@ -7204,7 +7211,7 @@ function buildPrintSheet(lvlId, cnt, mode) {
   const bgHeader = `
     <div class="ws-head"><div class="ws-title"><span class="s">${esc(lvl.g)} : </span><span class="b">${esc(lvl.name)}</span></div></div>
     <div class="ws-info"><span>${school ? schoolPart : '________초등학교'} ____학년 ____반&nbsp; 이름 __________</span><span class="dt">____월 ____일</span></div>`;
-  ps.innerHTML = `<div class="ws-page n${cnt} ${mode === 'v' ? 'v' : 'h'}${bg ? ' bg' : ''}">${bg}${bg ? bgHeader : header}${inst ? `<div class="ws-inst">${inst}</div>` : ''}<div class="ws-problems">${rows.join('')}</div></div>`;
+  ps.innerHTML = `<div class="ws-page n${cnt} ${mode === 'v' ? 'v' : 'h'}${bg ? ' bg' : ''}${!early && wc >= 4 ? ' wc4' : ''}">${bg}${bg ? bgHeader : header}${inst ? `<div class="ws-inst">${inst}</div>` : ''}<div class="ws-problems">${rows.join('')}</div></div>`;
 }
 
 /* 세로셈 칸 수 — 한 장의 모든 문제를 같은 칸 수로(문제마다 다르면 답 자릿수가 드러남 — 사용자 지시). 한글 내보내기(hxV)도 같이 씀 */
@@ -7282,7 +7289,7 @@ function wsEarly(p, num, o) {
     return `<div class="wpe cmpq"><div class="wdline">${N}${wsBox(wsDots(p.a))}${wsBox(wsDots(p.b))}</div></div>`;
   if (p.type === 'bigpick') {   /* 큰 것 고르기: 같은 그림을 크기만 다르게 */
     const sz = ['sm', 'sm']; sz[p.ans] = 'lg';
-    return `<div class="wpe"><div class="wdline">${N}<div class="wbig"><span class="wbe ${sz[0]}">${pict(p.emoji)}</span><span class="wbe ${sz[1]}">${pict(p.emoji)}</span></div></div></div>`;
+    return `<div class="wpe"><div class="wdline">${N}<div class="wbig"><span class="wbbox"><span class="wbe ${sz[0]}">${pict(p.emoji)}</span></span><span class="wbbox"><span class="wbe ${sz[1]}">${pict(p.emoji)}</span></span></div></div></div>`;
   }
   if (p.type === 'samepick') {   /* 같은 수 찾기: 왼쪽 견본 ▶ 보기 두 상자 */
     const cl = p.ans === 0 ? p.n : p.d, cr = p.ans === 1 ? p.n : p.d;
