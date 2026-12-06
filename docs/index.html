@@ -696,7 +696,8 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 .weans{ font-size:16pt; font-weight:800; display:flex; align-items:center; gap:2.5mm; }
 .weans .bl, .wjudge .bl{ display:inline-block; width:14mm; height:10mm; }
 .weans .bl.w{ width:34mm; }
-.weans .bl.ul{ border-bottom:0.4mm solid #666; }   /* 문장제 식·답: 쓸 자리를 밑줄로 표시 */
+.weans .bl.ul{ border-bottom:0.4mm solid #666; }
+.weans.wansp{ display:block; font-size:14pt; line-height:1.5; word-break:keep-all; } .weans.wansp .bl{ width:12mm; vertical-align:middle; } .wansp .nw{ white-space:nowrap; } .wpe-q{ word-break:keep-all; } .ws-page.n10 .weans.wansp{ font-size:12pt; }   /* ver 177(사용자 지시): 정답 문장 — 한 문장으로 이어 쓰고 빈칸만 ( ) */   /* 문장제 식·답: 쓸 자리를 밑줄로 표시 */
 .weans .bl{ height:7mm; } .wpe:has(.weans){ gap:1.5mm; } .ws-page.n10 .wpe:has(.weans) .wpe-q{ font-size:12pt; line-height:1.35; }   /* ver 177: 비교하기·변한 양 찾기 글이 네 줄이 되어 아래 문제에 붙던 것(문제 사이 1.8mm) — 식·답 줄을 낮추고, 10문제는 글을 12pt로(모든 문장제) */
 /* 모으기·가르기: 상자 2개+＋ 가 한 칸(88mm)에 들어가도록 동그라미를 작게 */
 .wgs{ display:flex; flex-direction:column; align-items:center; gap:1.6mm; }
@@ -7371,9 +7372,10 @@ function wsEarly(p, num, o) {
   } else if (p.type === 'split') {
     q = `${p.n}을 둘로 가르세요.`;
     body = `<div class="wgs"><div class="wgbox">${p.n}</div><div class="wgarr">↙ ↘</div><div class="wgrow"><div class="wgbox">${p.k}</div><div class="wgbox dash">&nbsp;</div></div></div>`;
-  } else {   /* word: 식·답은 쓸 자리가 보이게 밑줄(네모 상자는 쓰지 않음) */
-    q = p.text;
-    body = `<div class="weans">식: <span class="bl w ul"></span> &nbsp; 답: <span class="bl ul"></span> 개</div>`;
+  } else {   /* word: 식은 밑줄 · ver 177(사용자 지시): 「답: __ 개」 대신 화면과 같은 정답 문장(빈칸 ( )) — 글은 앞 두 문장만 */
+    const [ss] = wordSplit(p);
+    q = `<span>${ss.join('<br>')}</span>`;   // 화면처럼 한 줄에 한 문장(span — flex 안에서 <br>가 따로 놓이지 않게)
+    body = `<div class="weans">식: <span class="bl w ul"></span></div><div class="weans wansp">${wordAns(p, '@').replace('@', `<span class="nw">( ${B} )`)}</span></div>`;   // 빈칸부터 끝까지는 한 덩어리로 줄바꿈
   }
   return `<div class="wpe"><div class="wpe-q"><span class="wnum">${num || ''}</span>${q}</div>${body}</div>`;
 }
@@ -7415,6 +7417,11 @@ const DISH = '<svg class="dish" viewBox="0 0 200 150" preserveAspectRatio="none"
 const dishR = r => `<svg class="dish" aria-hidden="true"><rect class="d-sh" x="0" y="5%" width="100%" height="95%" rx="${r}"/><rect class="d-rim" x="0" y="0" width="100%" height="95%" rx="${r}"/><rect class="d-well" x="4%" y="8%" width="92%" height="79%" rx="${Math.round(r * .75)}"/></svg>`;
 /* 문장제 접시(ver 176) — 낱개는 .wem(힌트에서 하나씩 짚음), 접시 안은 칸 폭 고정(CSS)으로 5개씩 줄바꿈 */
 const pict = e => IMG_ITEM[e] ? `<img class="pict" src="${IMG_ITEM[e]}" alt="" draggable="false">` : e;   // ver 177: 세는 물건 이모지 → ARASAAC 그림상징(90_images IMG_ITEM, 없으면 이모지 그대로)
+/* ver 177(사용자 지시): 문장제 = 앞 문장들(글 상자) + 질문 대신 정답 문장(빈칸 sl) — 화면(earlyFace)·인쇄(wsEarly)·한글(hxEarly) 공통.
+   p.text는 세 문장 그대로(읽어 주기·기록). 물건 이름 뒤 「가」는 생성기(01_levels wordGen)와 같음 — WORD_ITEMS는 받침 없는 이름만 */
+const wordSplit = p => { const ss = (p.text.match(/[^.?!]+[.?!]/g) || [p.text]).map(s => s.trim()), ask = ss.pop() || ''; return [ss, ask]; };
+const wordAns = (p, sl, mine = '내 접시') => p.kind === 'cmp' ? `내 ${p.item}가 친구 ${p.item}보다 ${sl}개 더 많아요.`
+  : p.kind === 'chg' ? `친구에게 ${sl}개 주었어요.` : `이제 ${mine}에는 ${sl}개 있어요.`;
 const wordPlate = (id, name, e, n, strip) => `<div class="wplate${strip ? ' wstrip' : ''}" id="${id}"><div class="wpl-name">${name}</div><div class="wpl-in">${strip ? dishR(28) : DISH}${`<span class="wem">${pict(e)}</span>`.repeat(n)}</div></div>`;
 /* 물건을 누르면 다른 접시로 옮겨짐(다시 누르면 돌아옴) — 옮겨 보기는 선택, 답은 그대로 숫자 카드 */
 function initWord(p) {
@@ -7586,12 +7593,10 @@ function earlyFace(p) {
     const cls = i => i === 1 && p.kind !== 'cmp' ? 'wevent' : '';   // 질문 줄(.wask)은 아래 정답 문장으로 옮김
     /* ver 177(사용자 지시): 질문 문장은 글 상자에서 빼고 그림 아래 「정답 문장」(빈칸 = #qslot)으로 — 「답: ? 개」 칸 대신.
        p.text는 그대로(읽어 주기·인쇄·한글이 씀) — 정답 문장은 여기서 만들고, 누르면 원래 질문 문장을 읽음 */
-    const ss = (p.text.match(/[^.?!]+[.?!]/g) || [p.text]).map(s => s.trim()), ask = ss.pop() || '';
+    const [ss, ask] = wordSplit(p);
     const big = ss.map((s, i) => `<div class="wline" onclick="speak(this.textContent.trim())"><span${cls(i) ? ` class="${cls(i)}"` : ''}>${s
       .replace(/(\d+)개/g, '<b class="wnum">$1개</b>').replace(/내 접시/g, p.kind ? '내 접시' : '<span class="wmine">내 접시</span>')}</span></div>`).join('');
-    const sl = '<span class="qblank" id="qslot">?</span>';
-    const ans = p.kind === 'cmp' ? `내 ${p.item}가 친구 ${p.item}보다 ${sl}개 더 많아요.` : p.kind === 'chg' ? `친구에게 ${sl}개 주었어요.`
-      : `이제 <span class="wmine">내 접시</span>에는 ${sl}개 있어요.`;
+    const ans = wordAns(p, '<span class="qblank" id="qslot">?</span>', '<span class="wmine">내 접시</span>');
     return `<div class="early wordq"><div class="wtext wtext-big" id="wtext">${big}</div>${pic}
       <div class="wans wtext-big" onclick="speak(this.dataset.q)" data-q="${ask}"><span${p.kind ? ' class="wask"' : ''}>${ans}</span></div></div>`;
   }
@@ -9224,8 +9229,8 @@ function hxEarly(p, num, per, box) {   // box = 이 문제 칸의 폭·높이(HW
     const cells = [[hxGap(), nb(p.n), hxGap()], [ar('↙', HX.PP_RIGHT), hxGap(), ar('↘', HX.PP_LEFT)], [p.type === 'split' ? nb(p.k) : db(), hxGap(), db()]];
     return N(q) + hxTP(hxTbl(cells, [3800, 3800, 3800], [2800, 1600, 2800], 100), HX.PP_LEFT);
   }
-  /* word: 식·답 쓸 자리 */
-  return N(p.text) + hxT('식: ______________        답: ________ 개', HX.CP_BODY, HX.PP_LEFT);
+  /* word: 식 쓸 자리 + 정답 문장(ver 177 사용자 지시 — 「답: __ 개」 대신, 인쇄 wsEarly와 같게) */
+  return N(wordSplit(p)[0].join(' ')) + hxT('식: ______________', HX.CP_BODY, HX.PP_LEFT) + hxT(wordAns(p, '(          )'), HX.CP_BODY, HX.PP_LEFT);
 }
 
 /* ---- zip(저장 방식, 압축 없음) — mimetype 이 첫 항목 ---- */
