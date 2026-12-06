@@ -696,8 +696,9 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 .weans{ font-size:16pt; font-weight:800; display:flex; align-items:center; gap:2.5mm; }
 .weans .bl, .wjudge .bl{ display:inline-block; width:14mm; height:10mm; }
 .weans .bl.w{ width:34mm; }
-.weans .bl.ul{ border-bottom:0.4mm solid #666; }
-.weans.wansp{ display:block; font-size:14pt; line-height:1.5; word-break:keep-all; } .weans.wansp .bl{ width:12mm; vertical-align:middle; } .wansp .nw{ white-space:nowrap; } .wpe-q{ word-break:keep-all; } .ws-page.n10 .weans.wansp{ font-size:12pt; }   /* ver 177(사용자 지시): 정답 문장 — 한 문장으로 이어 쓰고 빈칸만 ( ) */   /* 문장제 식·답: 쓸 자리를 밑줄로 표시 */
+.weans .bl.ul{ border-bottom:0.4mm solid #666; }   /* 문장제 식·답: 쓸 자리를 밑줄로 표시 */
+.weans.wansp{ display:block; font-size:14pt; line-height:1.5; word-break:keep-all; } .weans.wansp .bl{ width:12mm; vertical-align:middle; } .wansp .nw{ white-space:nowrap; } .wpe-q{ word-break:keep-all; } .ws-page.n10 .weans.wansp{ font-size:12pt; }   /* ver 177(사용자 지시): 정답 문장 — 한 문장으로 이어 쓰고 빈칸만 ( ) */
+.wpe-q > .wnum{ flex:none; width:5mm; } .wqb{ display:flex; flex-direction:column; gap:1.5mm; padding-left:10mm; } .wqb .bl.w{ flex:1; max-width:80mm; }   /* 식 밑줄은 칸 오른쪽 끝까지(사용자 지시) — 한 줄 1문제(5문제)는 글 길이에 따라 들쭉날쭉하지 않게 80mm까지 */   /* ver 177(사용자 지시): 문장제 식·정답 문장을 글 첫 글자(번호 5mm + 틈 5mm)에 왼쪽 맞춤 */
 .weans .bl{ height:7mm; } .wpe:has(.weans){ gap:1.5mm; } .ws-page.n10 .wpe:has(.weans) .wpe-q{ font-size:12pt; line-height:1.35; }   /* ver 177: 비교하기·변한 양 찾기 글이 네 줄이 되어 아래 문제에 붙던 것(문제 사이 1.8mm) — 식·답 줄을 낮추고, 10문제는 글을 12pt로(모든 문장제) */
 /* 모으기·가르기: 상자 2개+＋ 가 한 칸(88mm)에 들어가도록 동그라미를 작게 */
 .wgs{ display:flex; flex-direction:column; align-items:center; gap:1.6mm; }
@@ -7375,7 +7376,7 @@ function wsEarly(p, num, o) {
   } else {   /* word: 식은 밑줄 · ver 177(사용자 지시): 「답: __ 개」 대신 화면과 같은 정답 문장(빈칸 ( )) — 글은 앞 두 문장만 */
     const [ss] = wordSplit(p);
     q = `<span>${ss.join('<br>')}</span>`;   // 화면처럼 한 줄에 한 문장(span — flex 안에서 <br>가 따로 놓이지 않게)
-    body = `<div class="weans">식: <span class="bl w ul"></span></div><div class="weans wansp">${wordAns(p, '@').replace('@', `<span class="nw">( ${B} )`)}</span></div>`;   // 빈칸부터 끝까지는 한 덩어리로 줄바꿈
+    body = `<div class="wqb"><div class="weans">식: <span class="bl w ul"></span></div><div class="weans wansp">${wordAns(p, '@').replace('@', `<span class="nw">( ${B} )`)}</span></div></div>`;   // 빈칸부터 끝까지는 한 덩어리로 줄바꿈 · .wqb = 식·정답 문장을 글 첫 글자에 왼쪽 맞춤(사용자 지시)
   }
   return `<div class="wpe"><div class="wpe-q"><span class="wnum">${num || ''}</span>${q}</div>${body}</div>`;
 }
@@ -9229,8 +9230,12 @@ function hxEarly(p, num, per, box) {   // box = 이 문제 칸의 폭·높이(HW
     const cells = [[hxGap(), nb(p.n), hxGap()], [ar('↙', HX.PP_RIGHT), hxGap(), ar('↘', HX.PP_LEFT)], [p.type === 'split' ? nb(p.k) : db(), hxGap(), db()]];
     return N(q) + hxTP(hxTbl(cells, [3800, 3800, 3800], [2800, 1600, 2800], 100), HX.PP_LEFT);
   }
-  /* word: 식 쓸 자리 + 정답 문장(ver 177 사용자 지시 — 「답: __ 개」 대신, 인쇄 wsEarly와 같게) */
-  return N(wordSplit(p)[0].join(' ')) + hxT('식: ______________', HX.CP_BODY, HX.PP_LEFT) + hxT(wordAns(p, '(          )'), HX.CP_BODY, HX.PP_LEFT);
+  /* word: 식 쓸 자리 + 정답 문장(ver 177 사용자 지시 — 「답: __ 개」 대신, 인쇄 wsEarly와 같게).
+     번호 | 글 두 칸 표(테두리 없음) — 글 두 문장·식·정답 문장이 모두 글 첫 글자에 왼쪽 맞춤(사용자 지시). 행 높이는 최소값(한글이 글에 맞춰 늘림).
+     식 밑줄 24칸 ≈ 59mm(14pt 밑줄 하나 ≈ 2.5mm) — 글 칸(≈ 77mm) 안에서 길게(사용자 지시) */
+  const NW = 2400, t = c => hxT(c, HX.CP_BODY, HX.PP_LEFT);
+  const txt = wordSplit(p)[0].map(t).join('') + t('식: ________________________') + t(wordAns(p, '(          )'));
+  return hxTP(hxTbl([[{ body: t(num), va: 'TOP' }, { body: txt, va: 'TOP' }]], [NW, box.w - NW - 600], [1000], 0), HX.PP_LEFT);
 }
 
 /* ---- zip(저장 방식, 압축 없음) — mimetype 이 첫 항목 ---- */
