@@ -1918,6 +1918,27 @@ body{ word-break:keep-all; overflow-wrap:break-word; }
 /* 숫자 카드를 누르면 읽어 주는 동안 눈에 보이게(지금 여기 = 파랑 테두리) */
 .btn-choice.picked{ box-shadow:0 0 0 5px var(--st-here), 0 4px 0 var(--line); transform:translateY(4px); }
 
+/* ===== ver 177 그림 보고 식 만들기(237·238) — 시안 _점검/시안_그림보고식_v4.html 이식 ===== */
+/* 좌표는 .pe-scene(760×220) 안 절대배치(px) — 무대 스케일은 CSS가 따라가므로 _sc 불필요 */
+.piceq{ gap:20px; }
+.pe-scene{ position:relative; width:760px; height:220px; overflow:hidden; }
+.pe-scene .dish{ position:absolute; left:130px; top:0; width:420px; height:210px; }
+.pe-scene .cdot{ position:absolute; width:44px; height:44px; margin:-22px 0 0 -22px;
+  transition:left .9s cubic-bezier(.45,.05,.3,1), top .9s cubic-bezier(.45,.05,.3,1), opacity .5s; }
+.pe-scene .cdot.pop{ animation:pePop .4s cubic-bezier(.2,1.5,.4,1); }
+@keyframes pePop{ from{ transform:scale(0); } }
+.peghost{ position:absolute; width:44px; height:44px; border-radius:50%; margin:-22px 0 0 -22px;
+  border:4px dashed #90A4AE; opacity:0; transition:opacity .5s; }
+.peghost.show{ opacity:1; }
+.pe-scene .cdot.hot{ box-shadow:0 0 0 6px var(--amber), 0 3px 4px rgba(0,0,0,.28); }
+.peghost.hot{ border-color:var(--amber); background:#FFF3C4; }
+.pe-arrow{ position:absolute; opacity:0; transition:opacity .5s; } .pe-arrow.show{ opacity:1; }
+.pe-eq{ display:flex; align-items:center; justify-content:center; gap:20px; font-size:3.4rem; font-weight:800; }
+.pe-eq i{ font-style:normal; width:.9em; text-align:center; }
+.pe-eq .stepslot{ min-height:1.34em; cursor:default; }
+.pe-eq .stepslot.cur{ cursor:pointer; border-style:dashed; border-color:var(--amber); background:#FFFBEA; animation:pulseSoft 1.1s ease-in-out infinite; }
+.study.calm .pe-eq .stepslot.cur{ animation:none; }   /* 저자극: 깜빡임 끔(노란 칸 표시는 남김) */
+
 </style>
 </head>
 <body>
@@ -2073,6 +2094,12 @@ function wordChgGen() {
   return { type: 'word', kind: 'chg', a, b, op: '-', ans, item, emoji,
     text: `내 접시에 ${item}가 ${a}개 있었어요. 친구에게 몇 개 주었더니 ${b}개가 남았어요. 친구에게 몇 개 주었을까요?` };
 }
+/* 그림 보고 식 만들기(ver 177, 237·238 — 시안 로컬 _점검/시안_그림보고식_v4.html) — 접시 하나, 들어오면 덧셈식·나가면 뺄셈식.
+   화면 문장 없음: 식의 빈칸(stepslot)을 눌러야 말·움직임이 나옴(11_early initPicEq). stepAns = [a, b, 답] */
+function picEqGen(plus) {
+  const a = plus ? R(1, 4) : R(2, 5), b = plus ? R(1, 5 - a) : R(1, a - 1), ans = plus ? a + b : a - b;
+  return { type: 'piceq', op: plus ? '+' : '-', a, b, ans: a, stepAns: [a, b, ans], step: 0 };
+}
 function judgeGen() {
   const a = R(2, 9), b = R(2, 9), ok = Math.random() < .5;
   let shown = a * b;
@@ -2108,11 +2135,14 @@ const LEVELS = [
  { id: 117, g: "기초 · 모으기와 가르기", name: "다섯까지 모으기·가르기", gen: () => gatherSplit(5) },
  { id: 118, g: "기초 · 모으기와 가르기", name: "아홉까지 모으기·가르기", gen: () => gatherSplit(9) },
  { id: 119, g: "기초 · 모으기와 가르기", name: "자유롭게 가르기", gen: () => { const n = R(3, 9); return { type: 'freesplit', n, ans: n }; } },
+ /* 237·238: 그림 보고 식 만들기(ver 177) — 연산 도입 다리(CRA). 237은 1 더하기(167) 앞, 238은 1 빼기(174) 앞 */
+ { id: 237, g: "1학년 · 5까지의 수", name: "그림 보고 덧셈식", gen: () => picEqGen(true) },
  /* 167~169: 5 이하 덧셈 세분(v119) — 1 더하기 → 2 더하기(+1 복습 30%) → 작은 수+큰 수 → 120(누적 혼합) */
  { id: 167, g: "1학년 · 5까지의 수", name: "1 더하기 (5 이하)", gen: noRep(() => mkAdd(R(1, 4), 1)) },
  { id: 168, g: "1학년 · 5까지의 수", name: "2 더하기 (5 이하)", gen: noRep(() => Math.random() < .7 ? mkAdd(R(1, 3), 2) : mkAdd(R(1, 4), 1)) },
  { id: 169, g: "1학년 · 5까지의 수", name: "작은 수 + 큰 수 (5 이하)", gen: noRep(() => swapAdd(5)) },
  { id: 120, g: "1학년 · 5까지의 수", name: "5 이하 덧셈", gen: () => oncePerSession(120) ? (R(0, 1) ? mkAdd(R(1, 5), 0) : mkAdd(0, R(1, 5))) : bAdd(5) },   // ver 177: 회차에 한 번 3+0·0+3
+ { id: 238, g: "1학년 · 5까지의 수", name: "그림 보고 뺄셈식", gen: () => picEqGen(false) },   // ver 177 그림 보고 식 — 뺄셈 도입(174 앞)
  /* 174~176: 5 이하 뺄셈 세분(v120) — 1 빼기 → 2 빼기(1 빼기 복습 30%) → 큰 수 빼기 → 121(누적 혼합) */
  { id: 174, g: "1학년 · 5까지의 수", name: "1 빼기 (5 이하)", gen: noRep(() => mkSub(R(2, 5), 1)) },
  { id: 175, g: "1학년 · 5까지의 수", name: "2 빼기 (5 이하)", gen: noRep(() => Math.random() < .7 ? mkSub(R(3, 5), 2) : mkSub(R(2, 5), 1)) },
@@ -2226,7 +2256,7 @@ const migrateLv = v => (CLOCK_OLD2NEW[v] || (v >= 101 ? v : (OLD2NEW[v] || LEVEL
 const levelById = id => LEVELS.find(l => l.id === migrateLv(id)) || LEVELS[0];
 /* v101 재부여 후 id = 101 + 교육과정 순이라 지금은 오름차순과 같다.
    새 단계는 165+ 번호로 만들고 이 배열의 원하는 위치에 삽입한다(기존 id 재부여 금지). */
-const LEVEL_ORDER = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 167, 168, 169, 120, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 184, 183, 181, 182, 147, 148, 149, 150, 151, 152, 153, 154, 234, 224, 225, 226, 227, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 159, 160, 216, 217, 218, 219, 220, 221, 222, 223, 161, 162, 163, 164];
+const LEVEL_ORDER = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 184, 183, 181, 182, 147, 148, 149, 150, 151, 152, 153, 154, 234, 224, 225, 226, 227, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 159, 160, 216, 217, 218, 219, 220, 221, 222, 223, 161, 162, 163, 164];
 /* 표시 번호 = 교육과정 순(LEVEL_ORDER 위치) */
 const lvlNo = id => LEVEL_ORDER.indexOf(id) + 1;
 const orderedLevels = () => LEVEL_ORDER.map(levelById);
@@ -2236,7 +2266,7 @@ const LEVEL_BANDS = [
   { name: '수 감각', ids: [101, 102, 103, 104, 105, 111, 115, 116] },
   /* 십틀(138)·자리값 블록(127)은 수 기초 탭에(사용자 지정) — 진급 순서상 위치(10의 보수 앞·두 자리 앞)는 유지 */
   { name: '수 기초', ids: [106, 107, 108, 109, 110, 112, 113, 114, 117, 118, 119, 138, 139, 127, 128] },
-  { name: '한 자리 수 덧셈·뺄셈', ids: [167, 168, 169, 120, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235] },
+  { name: '한 자리 수 덧셈·뺄셈', ids: [237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235] },   // ver 177: 그림 보고 식(237·238)
   /* v119: 덧셈 세분(167~173)으로 탭이 27개가 되어 둘로 나눔 — 세 수·10의 보수·덧셈 전략·십몇 */
   { name: '세 수·10 만들기·십몇', ids: [135, 136, 137, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 147] },
   { name: '두 자리 수 덧셈·뺄셈', ids: [129, 130, 131, 132, 133, 134, 184, 183, 181, 182, 148, 149] },
@@ -2246,7 +2276,7 @@ const LEVEL_BANDS = [
 ];
 /* 학습지 인쇄 비지원 유형 — 번쩍 보기(105·111)는 잠깐 보여주는 화면 전용 활동이라 지필 불가.
    십틀 10 만들기(139)·자리값 블록 만들기(128)는 조작 활동이라 지면 미지원(v94 규칙: 신규 유형은 NO_PRINT) */
-const NO_PRINT_IDS = new Set([105, 111, 166, 139, 128, 181, 182, 183, 184, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 216, 217, 218, 219, 220, 221, 222, 223]);   // v129 시계놀이 216~223도 화면 조작 활동(옛 185~215 삭제)   // 181~184 받아올림 큐브(v124·125)도 조작 활동
+const NO_PRINT_IDS = new Set([105, 111, 166, 139, 128, 181, 182, 183, 184, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 216, 217, 218, 219, 220, 221, 222, 223, 237, 238]);   // v129 시계놀이 216~223도 화면 조작 활동(옛 185~215 삭제)   // 181~184 받아올림 큐브(v124·125)도 조작 활동   // ver 177: 그림 보고 식(237·238)도 눌러 여는 조작 활동
 /* 같은 수 더하기 계열 단계(v112 사용자 지시, v114에 144 합류): 받아올림 단원이 아니므로 정답칸은 자릿값 칸 없이 **한 칸**,
    전략은 항상 double/near(10 만들기는 자리칸이 필요) */
 const DBL_LEVELS = new Set([143, 165, 144]);
@@ -2785,6 +2815,13 @@ const TRX = {
   '몇 묶음일까요?': { en: 'How many groups?', zh: '有几组？', vi: 'Có mấy nhóm?', ja: 'なんたばかな？', ru: 'Сколько групп?' },
   '점선을 눌러 빼요.': { en: 'Tap the dotted circles to take them away.', zh: '点虚线圆圈，把它们减掉。', vi: 'Chạm hình tròn chấm chấm để bớt đi.', ja: 'てんせんの まるを おして ひいてみよう。', ru: 'Нажимай пунктирные кружки, чтобы убрать их.' },
   '빈칸을 눌러 채워요.': { en: 'Tap the empty cells to fill them.', zh: '点空格，把它填满。', vi: 'Chạm ô trống để tô vào.', ja: 'あいた ますを おして うめてみよう。', ru: 'Нажимай пустые клетки и заполняй их.' },
+  /* ver 177 그림 보고 식 만들기(237·238) */
+  '빈칸을 눌러 보세요.': { en: 'Tap the blank.', zh: '点一点空格。', vi: 'Chạm vào ô trống nhé.', ja: 'あいた ますを おしてみよう。', ru: 'Нажми на пустую клетку.' },
+  '깜빡이는 빈칸을 눌러 보세요.': { en: 'Tap the blinking blank.', zh: '点一点闪烁的空格。', vi: 'Chạm vào ô trống đang nhấp nháy.', ja: 'ぴかぴかしている ますを おしてみよう。', ru: 'Нажми на мигающую клетку.' },
+  '모두 몇 개인가요?': { en: 'How many in all?', zh: '一共有几个？', vi: 'Tất cả là mấy cái?', ja: 'ぜんぶで なんこ かな？', ru: 'Сколько всего?' },
+  '몇 개 남았나요?': { en: 'How many are left?', zh: '还剩几个？', vi: 'Còn lại mấy cái?', ja: 'なんこ のこって いるかな？', ru: 'Сколько осталось?' },
+  '불이 켜진 동그라미를 하나씩 짚으며 세어 봐요.': { en: 'Point to the lit circles and count them one by one.', zh: '指着亮起来的圆圈，一个一个数。', vi: 'Chỉ vào các hình tròn sáng và đếm từng cái.', ja: 'ひかっている まるを ひとつずつ ゆびさして かぞえてね。', ru: 'Показывай на подсвеченные кружки и считай по одному.' },
+  '불이 켜진 점선 자리를 하나씩 짚으며 세어 봐요.': { en: 'Point to the lit dashed spots and count them one by one.', zh: '指着亮起来的虚线位置，一个一个数。', vi: 'Chỉ vào các chỗ nét đứt sáng và đếm từng cái.', ja: 'ひかっている てんせんの ばしょを ひとつずつ ゆびさして かぞえてね。', ru: 'Показывай на подсвеченные пунктирные места и считай по одному.' },
   '몇 개를 뺐나요?': { en: 'How many did we take away?', zh: '减了几个？', vi: 'Bớt đi mấy cái?', ja: 'なんこ ひいたかな？', ru: 'Сколько мы убрали?' },
   '몇 개를 더했나요?': { en: 'How many did we add?', zh: '加了几个？', vi: 'Đã thêm mấy cái?', ja: 'なんこ たしたかな？', ru: 'Сколько мы добавили?' },
   '자리에 맞게 옮겨요.': { en: 'Move them to the right places.', zh: '把它们移到对应的数位。', vi: 'Chuyển chúng về đúng hàng.', ja: 'くらいに あわせて うごかそう。', ru: 'Перенеси их на свои места.' },
@@ -2854,6 +2891,10 @@ function cntToNum(w) {
 const TRX_RX = [
   /* ver 177: 회차 끝 — 몇 문제를 끝냈는지 먼저 */
   [/^(\d+)문제를 끝냈어요\. 정말 잘했어요\.$/, m => ({ en: `You finished ${m[1]} problems. Great job!`, zh: `你完成了 ${m[1]} 道题。做得真好！`, vi: `Con đã làm xong ${m[1]} bài. Giỏi lắm!`, ja: `${m[1]}もん おわったね。よく できました！`, ru: `Ты решил ${m[1]} задач. Молодец!` })],
+  /* ver 177 그림 보고 식 만들기(237·238): 칸별 발화 */
+  [/^접시에 (\d+)개가 있어요\.$/, m => ({ en: `There are ${m[1]} on the plate.`, zh: `盘子里有 ${m[1]} 个。`, vi: `Trên đĩa có ${m[1]} cái.`, ja: `おさらに ${m[1]}こ あるよ。`, ru: `На тарелке ${m[1]}.` })],
+  [/^(\d+)개가 들어왔어요\.$/, m => ({ en: `${m[1]} came in.`, zh: `进来了 ${m[1]} 个。`, vi: `Có ${m[1]} cái đi vào.`, ja: `${m[1]}こ はいって きたよ。`, ru: `Пришло ещё ${m[1]}.` })],
+  [/^(\d+)개가 나갔어요\.$/, m => ({ en: `${m[1]} went out.`, zh: `出去了 ${m[1]} 个。`, vi: `Có ${m[1]} cái đi ra.`, ja: `${m[1]}こ でて いったよ。`, ru: `Ушло ${m[1]}.` })],
   /* 받아올림 연결큐브(v124): 낱개 놓기 안내 · 완료 식 읽기 · (v125) 모형 만들기 안내 */
   [/^(\d+) 더하기 (\d+)[을를] 만들어요\.$/, m => ({ en: `Make ${m[1]} plus ${m[2]}.`, zh: `摆出 ${m[1]} 加 ${m[2]}。`, vi: `Hãy xếp ${m[1]} cộng ${m[2]}.`, ja: `${m[1]} たす ${m[2]}を つくろう。`, ru: `Собери ${m[1]} плюс ${m[2]}.` })],
   [/^(.+?) 개 놓아요\.$/, m => { const n = cntToNum(m[1]) || m[1]; return { en: `Place ${n}.`, zh: `放 ${n} 个。`, vi: `Đặt ${n} khối.`, ja: `${n}こ おこう。`, ru: `Положи ${n}.` }; }],
@@ -3451,6 +3492,7 @@ const qStr = p => {
   if (p.type === 'seq') return p.arr.map((v, i) => i === p.blank ? '☐' : v).join(', ');
   if (p.type === 'word') return p.kind === 'chg' ? `문장제(변한 양) ${p.a} − □ = ${p.b}`
     : `문장제(${p.kind === 'cmp' ? '비교' : p.op === '+' ? '받기' : '주기'}) ${p.a} ${sgn(p.op)} ${p.b}`;   // ver 177: 이야기 유형을 기록에(검토서)
+  if (p.type === 'piceq') return `그림식 ${p.a} ${sgn(p.op)} ${p.b}`;   // ver 177(237·238) — 연산 정규식에 안 걸리게 접두어
   if (p.type === 'judge') return `${p.a} × ${p.b} = ${p.shown} 채점`;
   if (p.type === 'mulput') return `접시에 담기 ${p.a}씩 ${p.b}`;   // v142(연산 정규식에 안 걸리게 접두어 — 분류는 tags)
   if (p.type === 'addmul') return `덧셈식→곱셈식 ${p.a}씩 ${p.b}`;   // v161
@@ -3664,6 +3706,7 @@ function renderProblem() {
     setTimeout(open, lastSpeakMs ? lastSpeakMs + 1200 : 150);   // 보루(음성 이벤트 유실·음소거 대비)
   } else if (p0.type === 'carry') carryBegin();   // v124 받아올림 큐브: 안내 발화 뒤 단계 흐름 시작(14_carry)
   else if (p0.type === 'clock') clockBegin();     // v127 시계놀이: 엔진이 발문·흐름을 맡음(15_clock)
+  else if (p0.type === 'piceq') { if (!session.idx) speakProblem(); }   // ver 177: 회차 첫 문제만 "빈칸을 눌러 보세요."(소리만) — 그다음은 빈칸을 눌러야 말이 나옴
   else speakProblem();
 }
 /* SEM ④ 가림판(v89, 설정 prefs.mask·기기별) — ㄱ자 반투명 판을 끌어 문제 일부를 가리고 집중.
@@ -3725,6 +3768,7 @@ function paintFace(flip) {
   if (p.type === 'mulput') initMulPut();          // v142 접시에 담기: 끌기/탭 → 다 담으면 모두 몇 개
   if (p.type === 'gridfill') initGridFill();      // v161 격자 색칠
   if (p.type === 'addmul') initGroupTap($('qface'));   // v161 묶음 눌러 세기
+  if (p.type === 'piceq') initPicEq(p);           // ver 177 그림 보고 식: 동그라미 그리기 + 빈칸 탭 연결
   if (p.type === 'mulmach') initMulMach();        // v142 곱셈 기계: 다이얼
   if (p.type === 'mulpick') initTapCount('#mkrow .cdot');   // v142 묶음 그림 짚어 세기
   if (p.type === 'flash') initFlash();            // 번쩍 보기: 잠깐 뒤 가림
@@ -3786,6 +3830,12 @@ function paintChoices() {
   if (p.type === 'mulmach') { $('choices').innerHTML = ''; return; }   // v142: 다이얼이 조작 대상(확인 버튼은 얼굴 안, ver 172)
   if (p.type === 'mulput') {   // v142: 담는 동안은 접시가 조작 대상. ver 172: 다 담은 뒤(mp.done)에는 보기 — 오답 뒤 rerollChoices가 다시 불러도 보기가 사라지지 않게(사용자 신고)
     $('choices').innerHTML = mp && mp.done ? makeChoices(p.ans, 3, p.a + p.b).map(c => `<button class="btn-choice" data-v="${c}" onclick="answer(this,${p.ans})">${c}</button>`).join('') : '';
+    return;
+  }
+  if (p.type === 'piceq') {   // ver 177: 빈칸을 누르기 전엔 보기 없음 — 열리면 그 칸의 답 + 0~5의 가까운 두 수(고른 오답은 다시 안 냄 → rerollChoices의 fresh 교체도 안 탐)
+    const pool = [0, 1, 2, 3, 4, 5].filter(v => v !== p.ans && !wrongVals.includes(v))
+      .sort((x, y) => Math.abs(x - p.ans) - Math.abs(y - p.ans) || Math.random() - .5).slice(0, 2);
+    $('choices').innerHTML = p.open ? shuffle([p.ans, ...pool]).map(c => `<button class="btn-choice" data-v="${c}" onclick="answer(this,${p.ans})">${c}</button>`).join('') : '';
     return;
   }
   if (p.type === 'gridfill') { $('choices').innerHTML = `<button class="btn btn--orange" style="font-size:1.25rem;font-weight:800" onclick="gfSubmit()">다 칠했어요 ✓</button>`; return; }   // v161
@@ -3855,6 +3905,7 @@ function speakProblem(onEnd) {
   else if (p.type === 'flash') t = p.dbl ? '양쪽이 똑같아요. 모두 몇 개?' : '번쩍 보고, 몇 개?';
   else if (p.type === 'seq') t = p.step === -1 ? '거꾸로 세요. 빈칸은?' : p.step === 1 ? '빈칸의 수는?' : `${p.step}씩 뛰어 세요. 빈칸은?`;
   else if (p.type === 'word') t = p.text;
+  else if (p.type === 'piceq') t = p.open ? peSlotText(p) : '빈칸을 눌러 보세요.';   // ver 177: 🔊 = 지금 칸의 말 다시
   else if (p.type === 'judge') t = `${p.a} 곱하기 ${p.b}${josaEun(p.b)} ${p.shown}. 맞으면 동그라미, 틀리면 엑스!`;
   else if (p.type === 'mulput') t = mp && mp.done ? '모두 몇 개?' : `${p.item} ${koCnt(p.a)} 개씩 ${koCnt(p.b)} 접시. 접시를 눌러 담아요.`;   // v142 · v165 누르기
   else if (p.type === 'addmul') t = p.step === 0 ? `${Array(p.b).fill(p.a).join(' 더하기 ')}${josaEun(p.a)} ${p.a * p.b}. 곱셈식으로 쓰면, ${p.a} 곱하기 몇?` : `${p.a} 곱하기 ${p.b}${josaEun(p.b)}?`;   // v161
@@ -3958,7 +4009,7 @@ function judgeAnswer(btn, v, ans) {
     if (p.type === 'flash') { flashOpen = true; const c = $('fcover'); if (c) c.classList.add('hidden'); }   // 직산: 정답 후 열어서 눈으로 확인
     chime(true);
     if (p.stepAns && p.step < p.stepAns.length - 1) { stepAdvance(p); return; }   // v161: 빈칸이 여럿인 문제는 다음 빈칸으로
-    if (p.type === 'mulpick' || p.type === 'mulput' || p.type === 'addmul' || p.type === 'gridread' || p.type === 'chant' || p.type === 'seqfill') { if (p.type === 'mulpick') mkLight(p.ans); afterCorrectSpeak(eqSay(p)); return; }   // v142·v161: 식으로 잇는 종결 음성
+    if (p.type === 'mulpick' || p.type === 'mulput' || p.type === 'addmul' || p.type === 'gridread' || p.type === 'chant' || p.type === 'seqfill' || p.type === 'piceq') { if (p.type === 'mulpick') mkLight(p.ans); afterCorrectSpeak(eqSay(p)); return; }   // v142·v161: 식으로 잇는 종결 음성(ver 177 piceq도)
     /* 채점 놀이: 틀린 식을 잘 찾았으면 바르게 고쳐서 보여주고 읽어 줌(토도 G7 문법) */
     if (p.type === 'judge' && p.ans === 0) {
       const j = $('jshown'); if (j) { j.innerHTML = `<s>${p.shown}</s> ${p.a * p.b}`; j.classList.add('jfix'); }
@@ -3976,6 +4027,7 @@ function judgeAnswer(btn, v, ans) {
        정답을 채워 공개하고 발화 종료 기반으로 다음 문제(수직선 v115와 같은 규칙). 재도전 큐는 nextStep이 wrongCount≥2로 자동 처리 */
     if (wrongCount >= 3) {
       locked = true;
+      if (p.type === 'piceq') { peReveal(p); afterCorrectSpeak(eqSay(p), 1000); return; }   // ver 177: 지금 칸만이 아니라 식 전체를 채워 읽어 줌
       const slot = $('qslot'); if (slot) fillSlot(slot, ans);
       afterCorrectSpeak(eqSay(p), 1000);
       return;
@@ -5366,7 +5418,7 @@ const pulseDot = d => d && d.animate([{ transform: 'scale(1.45)' }, { transform:
 const OP_KO = { '+': '더하기', '-': '빼기', '×': '곱하기', '÷': '나누기' };
 const eqSay = p => p.type === 'addmul' || p.type === 'gridread' || p.type === 'chant' ? `${p.a} 곱하기 ${p.type === 'chant' ? p.k : p.b}${josaEun(p.type === 'chant' ? p.k : p.b)} ${p.type === 'chant' ? p.a * p.k : p.a * p.b}.` : p.type === 'gridfill' ? `${p.a}씩 ${p.b}줄, 모두 ${koCnt(p.ans)} 칸. ${p.a} 곱하기 ${p.b}${josaEun(p.b)} ${p.ans}.` : p.type === 'seqfill' ? `${p.st}씩 뛰어 세면 ${p.arr.join(', ')}.` : p.type === 'mulput' ? `${p.a}씩 ${p.b}묶음, 모두 ${koCnt(p.ans)} 개.` : p.type === 'mulpick' || p.type === 'mulmach' ? `${p.a}씩 ${p.b}묶음은 ${p.a} 곱하기 ${p.b}. ${p.a * p.b}${josaYeyo(p.a * p.b)}.`   // v142(고르기의 ans는 보기 위치라 곱은 a×b로)
   : p.type === 'triple' ? `${p.a} ${OP_KO[p.op]} ${p.b} ${OP_KO[p.op2]} ${p.c}${josaEun(p.c)} ${p.ans}.`
-  : (p.type === 'binary' && OP_KO[p.op]) ? `${p.a} ${OP_KO[p.op]} ${p.b}${josaEun(p.b)} ${p.ans}.` : `정답은 ${p.ans}${josaYeyo(p.ans)}.`;
+  : ((p.type === 'binary' || p.type === 'piceq') && OP_KO[p.op]) ? `${p.a} ${OP_KO[p.op]} ${p.b}${josaEun(p.b)} ${p.type === 'piceq' ? p.stepAns[2] : p.ans}.` : `정답은 ${p.ans}${josaYeyo(p.ans)}.`;   // ver 177: piceq의 ans는 지금 칸 값이라 식의 답은 stepAns[2]
 /* 가족 사실 연결(v106 ②) — 십몇−몇 유도 종결부에 덧셈 사실과 묶어 강화(뺄셈구구 신설 대신 합의된 대안).
    정답 확정 뒤에만 붙는다 — 1차 발문에 넣으면 정답이 노출돼 fade 취지가 깨진다 */
 function pushFam(items, p) {
@@ -7401,7 +7453,8 @@ const EARLY_TYPES = new Set(['count', 'put', 'gather', 'split', 'compare', 'seq'
   'bigpick', 'more', 'onemap', 'samepick', 'flash',   // 수감각(50~54)
   'nle', 'tenfill', 'pvread', 'pvbuild',             // 수감각도구 이식(55~61): 수직선 추정·십틀 채우기/10 만들기·자리값 읽기/만들기
   'mulput', 'mulmach', 'mulpick',                    // v142 곱셈의 뜻(224~226): 접시에 담기·곱셈 기계·곱셈식 고르기
-  'addmul', 'gridfill', 'gridread', 'chant', 'seqfill']);   // v161 학습지 반영(227~234)
+  'addmul', 'gridfill', 'gridread', 'chant', 'seqfill',     // v161 학습지 반영(227~234)
+  'piceq']);   // ver 177 그림 보고 식 만들기(237·238)
 
 /* 주사위 눈 배치(1~6) — 직산·같은 수 찾기: 줄 세기와 다른 배열로 '양이 같음'을 보게 함 */
 const DICE_POS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -7437,6 +7490,92 @@ function initWord(p) {
     if (locked) return;
     (d.parentNode === mine ? fr : mine).appendChild(d); tick();
   });
+}
+
+/* ===== ver 177 그림 보고 식 만들기(237·238 — 시안 로컬 _점검/시안_그림보고식_v4.html 이식) =====
+   접시 하나 + 「□ ± □ = □」. 화면 문장 없음 — 지금 빈칸만 깜빡이고(.cur), 눌러야 말·움직임 → 그 칸의 숫자 카드(0~5, 06_study paintChoices).
+   덧셈 = 밖에서 하나씩 들어옴(떠난 자리 점선 peghost) · 뺄셈 = 끝 b개가 나가며 사라짐(그 자리 점선).
+   좌표는 .pe-scene(760×220) 안 CSS 절대배치(px)라 _sc 보정 불필요. 타이머는 pe.timers — 문제가 바뀌면 콜백이 스스로 무시 */
+const PE = { W: 760, CX: 340, CY: 105, D: 44, G: 8, GAP: 26, OUT: 585, OUTG: 50 };   // 접시 가운데·동그라미 지름·틈 / 접시 밖 자리
+let pe = null;   // 화면 상태(동그라미·타이머) — initPicEq마다 새로
+const peSlotText = p => p.step === 0 ? `접시에 ${p.a}개가 있어요.`
+  : p.step === 1 ? `${p.b}개가 ${p.op === '+' ? '들어왔어요' : '나갔어요'}.`
+  : p.op === '+' ? '모두 몇 개인가요?' : '몇 개 남았나요?';
+/* 접시 안 한 줄 자리 x좌표: n개, gapAt 뒤에 틈(덧셈: 처음 것 | 들어온 것) */
+function peRowX(n, gapAt) {
+  const w = n * PE.D + (n - 1) * PE.G + (gapAt ? PE.GAP : 0);
+  let x = PE.CX - w / 2 + PE.D / 2; const xs = [];
+  for (let i = 0; i < n; i++) { xs.push(x); x += PE.D + PE.G + (gapAt && i === gapAt - 1 ? PE.GAP : 0); }
+  return xs;
+}
+const peEl = (cls, x) => { const e = document.createElement('div'); e.className = cls; e.style.left = x + 'px'; e.style.top = PE.CY + 'px'; $('peScene').appendChild(e); return e; };
+function peArrow(x1, x2) {   // 점선 화살표(x1 → x2), 접시 아래쪽
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), l = Math.min(x1, x2) - 10, w = Math.abs(x2 - x1) + 20, dir = x2 > x1 ? 1 : -1;
+  s.setAttribute('class', 'pe-arrow'); s.setAttribute('width', w); s.setAttribute('height', 40); s.style.left = l + 'px'; s.style.top = (PE.CY + 44) + 'px';
+  const a = x1 - l, b = x2 - l;
+  s.innerHTML = `<line x1="${a}" y1="20" x2="${b - dir * 14}" y2="20" stroke="#90A4AE" stroke-width="4" stroke-dasharray="9 7"/><path d="M${b} 20 L${b - dir * 18} 9 L${b - dir * 18} 31 Z" fill="#90A4AE"/>`;
+  $('peScene').appendChild(s); return s;
+}
+const peHot = els => els.forEach(e => e && e.classList.add('hot'));
+function initPicEq(p) {
+  p.step = 0; p.ans = p.stepAns[0]; p.open = false;   // 이어하기·◀ 이전으로 중간 상태가 와도 처음부터
+  if (pe) pe.timers.forEach(clearTimeout);
+  pe = { timers: [], start: [], moved: [], ghosts: [], left: [] };
+  p.xs = p.op === '+' ? peRowX(p.a + p.b, p.a) : peRowX(p.a, 0);
+  pe.start = p.xs.slice(0, p.a).map(x => peEl('cdot red', x));   // 덧셈: 처음 것 a개 · 뺄셈: 처음 전체 a개
+  document.querySelectorAll('#peEq .stepslot').forEach(s => s.onclick = () => peTap(+s.dataset.step));
+}
+function peTap(i) {
+  const p = session && session.items[session.idx];
+  if (!p || p.type !== 'piceq' || locked || advancing || p.open || i !== p.step) return;
+  p.open = true; tick();
+  const cur = document.querySelector('#peEq .stepslot.cur'); if (cur) cur.classList.remove('cur');   // 열렸으니 깜빡임 멈춤
+  const later = (ms, f) => pe.timers.push(setTimeout(() => { if (session && session.items[session.idx] === p) f(); }, ms));
+  let wait = 700;   // 말·움직임이 끝난 뒤 숫자 카드
+  if (i === 0) peHot(pe.start);
+  else if (i === 1 && p.op === '+') {   // 밖에 나타났다가 하나씩 들어옴, 떠난 자리 = 점선
+    const outX = Array.from({ length: p.b }, (_, k) => PE.OUT + k * PE.OUTG);
+    pe.ghosts = outX.map(x => peEl('peghost', x));
+    pe.moved = outX.map(x => peEl('cdot red pop', x));
+    const ar = peArrow(PE.OUT - 28, PE.CX + 170);
+    pe.moved.forEach((d, k) => later(600 + k * 260, () => { d.style.left = p.xs[p.a + k] + 'px'; pe.ghosts[k].classList.add('show'); }));
+    later(600, () => ar.classList.add('show'));
+    wait = 600 + p.b * 260 + 700; later(wait - 100, () => peHot(pe.moved.concat(pe.ghosts)));
+  } else if (i === 1) {   // 접시 끝 b개가 밖으로 나가며 사라짐, 그 자리 = 점선
+    pe.moved = pe.start.slice(p.a - p.b); pe.left = pe.start.slice(0, p.a - p.b);
+    pe.ghosts = p.xs.slice(p.a - p.b).map(x => peEl('peghost', x));
+    const ar = peArrow(p.xs[p.a - 1] + 40, PE.OUT + 55);
+    pe.moved.forEach((d, k) => later(300 + k * 260, () => { d.style.left = (PE.OUT + 110 + k * PE.OUTG) + 'px'; d.style.opacity = '0'; pe.ghosts[k].classList.add('show'); }));
+    later(300, () => ar.classList.add('show'));
+    wait = 300 + p.b * 260 + 700; later(wait - 100, () => peHot(pe.ghosts));
+  } else peHot(p.op === '+' ? pe.start.concat(pe.moved) : pe.left);   // 셋째 칸: 셀 동그라미 강조
+  /* 발화가 끝나고 움직임도 끝난 뒤 카드(온라인 음성 1~3초 지연 대비 — 보루 병행) */
+  const t0 = Date.now(); let shown = false;
+  const show = () => { if (shown || !session || session.items[session.idx] !== p || !p.open) return; shown = true; paintChoices(); };
+  speak(peSlotText(p), () => pe.timers.push(setTimeout(show, Math.max(0, wait - (Date.now() - t0)))));
+  pe.timers.push(setTimeout(show, Math.max(wait, lastSpeakMs) + 1400));
+}
+/* 오답 3회 공개(06_study judgeAnswer) — 지금 칸만이 아니라 식 전체를 채워 완성해 읽어 줌(ver 177 결정) */
+function peReveal(p) {
+  document.querySelectorAll('#peEq .stepslot').forEach((s, i) => { s.textContent = p.stepAns[i]; s.classList.add('done'); s.classList.remove('cur'); s.removeAttribute('id'); });
+  p.step = 2; p.ans = p.stepAns[2]; p.open = false;
+  document.querySelectorAll('#peScene .hot').forEach(e => e.classList.remove('hot'));
+}
+/* 힌트: 1차 = 셀 대상 강조 + 발문, 2차 = 하나씩 짚으며 세어 주고 빈칸의 수까지(「도와줘」 규칙: 누를 때마다 새 도움) */
+function hintPicEq(p, h, stage) {
+  if (!p.open) {   // 아직 빈칸을 안 누름(도와줘) — 깜빡이는 칸을 짚어 줌
+    h.innerHTML = `<div class="tip">깜빡이는 빈칸을 눌러요</div>`;
+    const s = document.querySelector('#peEq .stepslot.cur'); if (s) wiggle(s);
+    speak('깜빡이는 빈칸을 눌러 보세요.'); return;
+  }
+  const dots = p.step === 0 ? pe.start : p.step === 1 ? (p.op === '+' ? pe.moved : pe.ghosts) : (p.op === '+' ? pe.start.concat(pe.moved) : pe.left);
+  peHot(dots);
+  const noun = p.step === 1 && p.op === '-' ? '점선 자리' : '동그라미';
+  h.innerHTML = `<div class="tip">불이 켜진 ${noun}를 하나씩 짚으며 세어 봐요</div>`;
+  if (stage === 1) { speak(`불이 켜진 ${noun}를 하나씩 짚으며 세어 봐요.`); return; }
+  const items = dots.map((d, i) => ({ text: KO_NUM[i + 1] || String(i + 1), action: () => pulseDot(d) }));
+  items.push({ text: `빈칸은 ${p.ans}${josaYeyo(p.ans)}.` });
+  speakSequence(items);
 }
 
 function earlyFace(p) {
@@ -7481,6 +7620,9 @@ function earlyFace(p) {
       <button class="cmp bigc" data-v="0" onclick="answer(this,${p.ans})"><span class="bge ${sz[0]}">${pict(p.emoji)}</span></button>
       <button class="cmp bigc" data-v="1" onclick="answer(this,${p.ans})"><span class="bge ${sz[1]}">${pict(p.emoji)}</span></button></div>`;
   }
+  if (p.type === 'piceq')   /* ver 177 그림 보고 식(237·238): 접시 + 식 — 지금 빈칸만 깜빡(.cur), 동그라미·탭은 initPicEq */
+    return `<div class="early piceq"><div class="pe-scene" id="peScene">${DISH}</div>
+      <div class="pe-eq" id="peEq"><span class="qblank plain stepslot cur" data-step="0" id="qslot">?</span><i>${p.op === '+' ? '+' : '−'}</i><span class="qblank plain stepslot" data-step="1">?</span><i>=</i><span class="qblank plain stepslot" data-step="2">?</span></div></div>`;
   if (p.type === 'addmul')   /* v161 덧셈식 → 곱셈식: 묶음 그림 + 덧셈식(합 보임) + 곱셈식의 묶음 수·곱을 차례로 */
     return `<div class="early addmul"><div class="mulrow" id="amrow">${mulGroups(p.a, p.b, 'am').replace(/class="mgrp"/g, 'class="mgrp gtap"')}</div>
       <div class="ameq add"><span class="lbl">덧셈식</span>${Array(p.b).fill(`<b class="ca">${p.a}</b>`).join('<i>+</i>')}<i>=</i><b>${p.a * p.b}</b></div>
@@ -7697,6 +7839,7 @@ function routeEarlyHint(p, h, stage) {
   if (p.type === 'onemap') return hintOneMap(p, h, stage);
   if (p.type === 'mulput') return hintMulPut(p, h, stage);   // v142
   if (p.type === 'addmul') return hintAddMul(p, h, stage);   // v161
+  if (p.type === 'piceq') return hintPicEq(p, h, stage);   // ver 177
   if (p.type === 'gridfill') return hintGridFill(p, h, stage);
   if (p.type === 'gridread') return hintGridRead(p, h, stage);
   if (p.type === 'chant') return hintChant(p, h, stage);
@@ -8498,8 +8641,9 @@ function stepAdvance(p) {
   p.step++; p.ans = p.stepAns[p.step];
   const nx = document.querySelector('#qface .stepslot[data-step="' + p.step + '"]'); if (nx) { nx.id = 'qslot'; nx.classList.add('cur'); }
   if (p.type === 'seqfill') { const b = $('qface').querySelector('.seqbox.cur'); if (b) b.classList.add('on'); }
+  if (p.type === 'piceq') { p.open = false; document.querySelectorAll('#peScene .hot').forEach(e => e.classList.remove('hot')); }   // ver 177: 다음 빈칸은 눌러야 열림(paintChoices가 보기를 비움)
   paintChoices(); const h = $('hint'); if (h) { h.classList.add('hidden'); h.innerHTML = ''; }
-  locked = false; setTimeout(() => speakProblem(), 350);
+  locked = false; if (p.type !== 'piceq') setTimeout(() => speakProblem(), 350);   // ver 177: 그림 보고 식은 빈칸을 눌러야 말이 나옴
 }
 const gridHtml = (a, filled) => `<div class="gq-grid" id="gqGrid" style="grid-template-columns:30px repeat(${a}, 38px)"><div class="gq-corner"></div>${Array.from({ length: a }, (_, c) => `<div class="gq-ch">${c + 1}</div>`).join('')}${Array.from({ length: 9 }, (_, r) => `<div class="gq-rh${r < filled ? ' on' : ''}">${r + 1}</div>` + Array.from({ length: a }, (_, c) => `<div class="gq-cell${r < filled ? ' on' : ''}" data-r="${r}" data-c="${c}"></div>`).join('')).join('')}</div>`;
 let gfDrag = false;
