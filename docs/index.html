@@ -835,7 +835,7 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 /* ver 176: 한 줄에 한 문장(사용자 지시) · 힌트 표시는 .hl일 때만 — 색과 모양을 함께, 자리 색(빨·파·초·주)은 쓰지 않음.
    「내 접시」 노란 형광 띠 ↔ 내 접시 노란 테두리 / 사건 문장 보라 점선 상자 ↔ 옮길 물건 보라 점선 상자(글과 그림이 같은 모양) */
 .wline, .wans{ white-space:nowrap; line-height:1.5; cursor:pointer; }   /* ver 177: 줄을 누르면 그 문장만 다시 읽음(정답 문장은 원래 질문을) · 줄 간격 150%(사용자 지시) */
-.wans{ font-weight:700; } .wans .qblank{ display:inline-block; min-width:1.6em; text-align:center; line-height:1.2; margin:0 .15em; }
+.wans{ font-weight:700; } .wans .qblank{ font-size:1.3em; display:inline-block; min-width:1.6em; text-align:center; line-height:1.2; margin:0 .15em; }   /* 빈칸 1.3배(사용자 지시) */
 .wordq .wtext{ padding:.4rem 1.2rem; }
 .wordq.hl .wask, .wordq.hl .wmine{ background:linear-gradient(transparent 52%, rgba(255,196,0,.55) 52%); border-radius:.15em; }   /* = 내 접시 테두리(--amber) */
 .wordq.hl .wevent{ outline:3px dashed #7E57C2; outline-offset:0; border-radius:.3em; }   /* 보라 = 앱의 힌트 표식 색(v107) */
@@ -860,6 +860,7 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 .wplate.wstrip{ flex-direction:row; gap:.8rem; }
 .wstrip .wpl-name{ width:6rem; text-align:right; }
 .wstrip .wpl-in{ width:37rem; min-height:0; flex-wrap:nowrap; justify-content:flex-start; padding:.6rem 1.1rem; }
+.wplate.wstrip::after{ content:''; width:6rem; flex:none; }   /* ver 177(사용자 지시): 이름 칸만큼 오른쪽도 비워 접시 띠가 가운데 */
 .wem.pr{ position:relative; }
 #wFriend .wem.pr::before{ content:''; position:absolute; left:50%; bottom:100%; height:2.1rem; margin-bottom:.1rem; border-left:4px solid #546E7A; transform:translateX(-50%); }
 /* 채점 놀이 */
@@ -1845,12 +1846,21 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 .mgrp.on, .dgrp.on{ box-shadow:0 0 0 4px var(--st-here), 0 4px 10px rgba(0,0,0,.14); }
 /* 여백 리듬: 8 · 16 · 24 · 40 */
 .mulrow{ gap:16px; margin:0; } .study.mulside .mulrow{ gap:8px; }
-.cmprow, .samq .cmprow{ gap:40px; } .onewrap{ gap:24px; } .samq{ gap:16px; } .qface .early.wordq{ gap:24px; } .study.sz-sm .qface .early.wordq{ gap:28px; } .study.sz-lg .qface .early.wordq{ gap:20px; }   /* ver 177(사용자 지시): 글 상자 · 그림 · 정답 문장 사이 넉넉히(옛 12px) — 카드 높이에 맞춘 최대(크게·비교하기 9개에서 보기 카드까지 11px) */
-/* ver 177(사용자 지시, 시안 A): ⚡도전 문장제는 숫자패드를 오른쪽에 — 아래에 두면 정답 문장과 겹침. 모양(3×4)은 다른 단계와 같게. :has 대신 클래스(옛 사파리) */
-.chalcard.chalword{ display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr; column-gap:24px; align-items:center; }
-.chalcard.chalword > :first-child{ grid-column:1 / -1; }
-.chalcard.chalword > .qface{ grid-column:1; min-width:0; height:100%; }
-.chalcard.chalword > .chalpad{ grid-column:2; margin:0; }
+.cmprow, .samq .cmprow{ gap:40px; } .onewrap{ gap:24px; } .samq{ gap:16px; } .qface .early.wordq{ gap:24px; } .study.sz-sm .qface .early.wordq{ gap:28px; } .study.sz-lg .qface .early.wordq{ gap:16px; }   /* ver 177(사용자 지시): 글 상자 · 그림 · 정답 문장 사이 넉넉히(옛 12px) — 카드 높이에 맞춘 최대(빈칸 1.3배 뒤 크게·비교하기 9개에서 보기 카드까지 11px) */
+/* ver 177(사용자 지시): ⚡도전 문장제 숫자패드 = 빈칸을 누르면 뜨는 말풍선(12_challenge chalPop, 회차 첫 문제는 저절로) — 문제는 왼쪽으로 비킴.
+   닫힌 동안 빈칸이 노랗게 깜빡임. 패드 칸은 76px(94px면 카드 밖으로). 그림·사이 간격은 학습 화면보다 크게(보기 카드가 없어 자리가 남음) */
+.chalcard.chalword{ position:relative; }
+.chalpad.chpop{ position:absolute; display:none; margin:0; padding:12px; grid-template-columns:repeat(3, 76px); gap:8px; background:#fff;
+  border:3px solid var(--accent); border-radius:18px; box-shadow:0 10px 28px rgba(0,60,120,.25); z-index:20; }
+.chalpad.chpop.open{ display:grid; }
+.chalpad.chpop::before{ content:''; position:absolute; left:-15px; bottom:22px; border:14px solid transparent; border-right-color:var(--accent); border-left:0; }
+.chalpad.chpop::after{ content:''; position:absolute; left:-10px; bottom:24px; border:12px solid transparent; border-right-color:#fff; border-left:0; }
+.chalword #qslot{ cursor:pointer; } .chalword #qslot:not(.on){ outline:4px solid var(--amber); outline-offset:3px; animation:pulseSoft 1.1s ease-in-out infinite; }
+.study.calm .chalword #qslot{ animation:none; }
+.chalword #qface .wordq{ transition:transform .25s ease; }
+.chalword .qface .early.wordq{ gap:44px; } .study.sz-sm .chalword .qface .early.wordq{ gap:48px; } .study.sz-lg .chalword .qface .early.wordq{ gap:36px; }
+.chalword .wem{ font-size:2.6rem; } .chalword .wpl-in .wem{ flex-basis:4.4rem; } .chalword .wpl-in{ width:25.6rem; min-height:8rem; }
+.chalword .wstrip .wpl-in{ width:44rem; min-height:0; padding:.9rem 1.1rem; }
 .study .wordq .wtext-big{ font-size:30px; } .study.sz-sm .wordq .wtext-big{ font-size:26px; } .study.sz-lg .wordq .wtext-big{ font-size:34px; }   /* ver 177(사용자 지시): 지문 글자도 글자 크기 설정 따라 — 보통 30px·줄 간격 130%(.wline) */
 .mulput{ gap:24px; } .mprow{ gap:16px 24px; } .mulpick{ gap:24px; } .mmleft{ gap:16px; } .addmul{ gap:24px; } .addmul .mulrow{ margin-bottom:24px; }
 .buddy-col{ gap:16px; } .study-row .hint{ margin-top:16px; } .study-row{ gap:16px; }
@@ -1922,7 +1932,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·세는 물건 이모지를 ARASAAC 그림상징으로(13장, 한글 학습지 포함 — 큰 것 고르기는 상자 둘이 칸을 채움)·세로셈 학습지 정답 칸 수 통일·인쇄 학습지도 한글과 같은 상자·여백·41단계 비교하기·58단계 변한 양 찾기 문장제(선택 단계 — 노출 단계로 고른 학생만 진급 길에)·문장제 질문을 그림 아래 정답 문장(빈칸)으로(「답: ? 개」 칸 대신)·문장제 글자 크기 설정 연동·줄 간격 150%·⚡도전 문장제는 숫자패드 오른쪽·3·7·9·40단계·곱셈 담기 SVG 접시·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
+const APP_VERSION = 'ver 177';   // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·세는 물건 이모지를 ARASAAC 그림상징으로(13장, 한글 학습지 포함 — 큰 것 고르기는 상자 둘이 칸을 채움)·세로셈 학습지 정답 칸 수 통일·인쇄 학습지도 한글과 같은 상자·여백·41단계 비교하기·58단계 변한 양 찾기 문장제(선택 단계 — 노출 단계로 고른 학생만 진급 길에)·문장제 질문을 그림 아래 정답 문장(빈칸)으로(「답: ? 개」 칸 대신)·문장제 글자 크기 설정 연동·줄 간격 150%·정답 빈칸 1.3배·⚡도전 문장제는 빈칸을 누르면 뜨는 숫자패드(첫 문제는 저절로)·3·7·9·40단계·곱셈 담기 SVG 접시·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
 const REMOTE = {
@@ -8824,25 +8834,40 @@ function renderChalProblem() {
   /* 06/11의 렌더러·낭독이 읽는 세션 미러 — 도전은 answer()·힌트 경로를 쓰지 않아 저장에 영향 없음 */
   session = { items: chal.items, idx: chal.idx, levelId: chal.lvl.id, levelName: chal.lvl.name, log: [], startAt: chal.startAt };
   setNav(chalNav());
-  const pad = numpadHtml('chal');
+  const pad = numpadHtml('chal'), word = chal.items[chal.idx].type === 'word';
   $('wrap').innerHTML = `<div class="study sz-${prefs.size}" id="study">
-    <div class="card card--accent study-card chalcard${chal.items[chal.idx].type === 'word' ? ' chalword' : ''}">
+    <div class="card card--accent study-card chalcard${word ? ' chalword' : ''}">
       <div style="display:flex;align-items:center;justify-content:center;gap:.7rem;margin-bottom:.2rem">
         <button type="button" class="speak-icon" onclick="speakProblem()" aria-label="문제 읽어 주기" style="font-size:1.6rem">🔊</button>
         <div class="counter" style="margin:0">${chal.idx + 1} / ${chal.items.length} · ⚡ ${esc(chal.lvl.name)}</div>
         ${chal.deadline ? '<span class="chtimer" id="chtimer"></span>' : ''}
       </div>
       <div class="qface" id="qface"></div>
-      <div class="chalpad">${pad}</div>
+      <div class="chalpad${word ? ' chpop' : ''}">${pad}</div>
     </div>
   </div>`;
   paintFace(false);
   chalSlot();
+  if (word) { $('qslot').onclick = e => { e.stopPropagation(); chalPop(); }; if (!chal.idx) chalPop(); }   // 회차 첫 문제만 저절로 열어 보여 줌
   /* 수 배열(수직선 여행형): 수직선은 처음엔 숨기고 1차 오답 힌트로 공개(기준 숫자 포함) */
   const sl = document.querySelector('#qface .seqline');
   if (sl) sl.classList.add('hidden');
   chalTick();
   speakProblem();
+}
+/* ver 177(사용자 지시): ⚡도전 문장제 숫자패드 = 빈칸을 누르면 뜨는 말풍선. 문제(.wordq)는 왼쪽으로 비켜서 그림을 가리지 않음.
+   좌표는 카드 기준 논리 px(rect ÷ _sc). 한 번 열면 그 문제 동안 열린 채 — 다음 문제는 다시 그려져 닫힘 */
+function chalPop() {
+  const pad = document.querySelector('.chalpad.chpop'), card = document.querySelector('.chalcard'), w = document.querySelector('#qface .wordq');
+  if (!pad || !card || !w || pad.classList.contains('open')) return;
+  pad.classList.add('open'); $('qslot').classList.add('on');
+  const sc = window._sc || 1, cr = card.getBoundingClientRect(), X = r => (r - cr.left) / sc - card.clientLeft, gap = 24;   // 카드 안쪽(테두리 안) 기준
+  const box = q => [...w.querySelectorAll(q)].map(e => e.getBoundingClientRect());
+  const L = Math.min(...box('.wtext, .wplate, .wans').map(r => X(r.left))), right = Math.max(...box('.wtext, .wpl-in, .wans').map(r => X(r.right)));   // 오른쪽 끝 = 접시까지(비교하기 띠의 오른쪽 빈 칸은 패드가 덮어도 됨)
+  const s = (L + right + gap + pad.offsetWidth - card.clientWidth) / 2;   // 문제+패드 묶음을 카드 가운데로
+  w.style.transform = `translateX(${-s}px)`;
+  pad.style.left = (right - s + gap) + 'px';
+  pad.style.top = Math.max(8, ($('qslot').getBoundingClientRect().bottom - cr.top) / sc - card.clientTop + 30 - pad.offsetHeight) + 'px';   // 꼬리가 빈칸 줄을 가리킴
 }
 /* 정답칸의 ? 를 지우고 입력 표시 + 깜빡이는 커서로 교체 */
 function chalSlot() {
