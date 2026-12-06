@@ -1934,6 +1934,7 @@ body{ word-break:keep-all; overflow-wrap:break-word; }
 .peghost.hot{ border-color:var(--amber); background:#FFF3C4; }
 .pe-arrow{ position:absolute; opacity:0; transition:opacity .5s; } .pe-arrow.show{ opacity:1; }
 .pe-eq{ display:flex; align-items:center; justify-content:center; gap:20px; font-size:3.4rem; font-weight:800; }
+.study.sz-sm .pe-eq{ font-size:2.9rem; } .study.sz-lg .pe-eq{ font-size:3.9rem; }   /* 글자 크기 설정 따라(ver 177 지문 글자와 같은 원칙) */
 .pe-eq i{ font-style:normal; width:.9em; text-align:center; }
 .pe-eq .stepslot{ min-height:1.34em; cursor:default; }
 .pe-eq .stepslot.cur{ cursor:pointer; border-style:dashed; border-color:var(--amber); background:#FFFBEA; animation:pulseSoft 1.1s ease-in-out infinite; }
@@ -3659,6 +3660,14 @@ function helpHint() {
   if (!session) return;
   if ((session.items[session.idx] || {}).type === 'clock') { clockHelp(); return; }   // ver 173: 시계 단계는 엔진이 유형별 힌트를 냄(15_clock help)
   if ((session.items[session.idx] || {}).type === 'carry') { carryHelp(); return; }   // ver 174: 받아올림 큐브 — 단계 힌트 → 자동 실행(14_carry carryHelp)
+  {   // ver 177 그림 보고 식: 빈칸을 열기 전의 도와줘는 "눌러 보세요" 안내만 — hintStage(진급의 도와줘 2차 제외)를 올리지 않음
+    const p = session.items[session.idx];
+    if (p && p.type === 'piceq' && !p.open) {
+      if (locked) return;
+      buddySay('깜빡이는 빈칸을 눌러요'); const s = document.querySelector('#peEq .stepslot.cur'); if (s) wiggle(s);
+      speak('깜빡이는 빈칸을 눌러 보세요.'); return;
+    }
+  }
   if (locked) return; const st = Math.min(2, (hintStage || 0) + 1); buddySay(st === 1 ? '같이 생각해 봐요' : '이렇게 해 봐요'); routeHint(st);
 }
 function renderProblem() {
