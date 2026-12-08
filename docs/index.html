@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 179 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 180 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1300,6 +1300,27 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 /* 모형 → 수식으로 날아가는 숫자(cbFly) */
 .cb-fly{ position:absolute; transform:translate(-50%,-50%); transition:left .6s ease, top .6s ease; z-index:9; font-weight:800; font-size:56px; line-height:1; pointer-events:none; }
 .cb-fly.t{ color:var(--cbblue); } .cb-fly.o{ color:var(--cbred); } .cb-fly.carry{ font-size:34px; }
+/* ===== 받아내림 연결큐브(16_borrow, ver 180) — 받아올림 무대 그대로, 달라지는 곳만 .carryq.sub 아래에 ===== */
+.carryq.sub .cb-carry{ width:auto; padding:0 5px; color:var(--cbred); }   /* 풀린 틀 위 「10」(일 머리 안 — 자리를 옮기려면 이 줄에 top, 가로는 16_borrow가 틀 가운데로) */
+.bw-frames{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:16px; }   /* 위 일 칸: 십틀 자리 둘(왼쪽 = 풀린 10개, 오른쪽 = 처음 낱개) */
+.bw-frames .cb-frame{ position:static; transform:none; }
+.bw-frames .cb-frame.hid{ visibility:hidden; }   /* 풀기 전: 자리만 차지 */
+.carryq.sub .cb-cell.o.bot{ z-index:3; }   /* 내려오는 낱개가 위 칸(z 2) 밑에 깔리지 않게 */
+.bw-minus{ position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:64px; font-weight:800; color:#B7C9DA; line-height:1; }   /* 아래 십 칸의 연한 「−」 */
+.cb-rod.tap{ animation:bwRodPulse .8s ease-in-out infinite; transform-origin:50% 100%; cursor:pointer; position:relative; z-index:2; }   /* ② 풀 막대 */
+@keyframes bwRodPulse{ 50%{ transform:scale(1.12); filter:drop-shadow(0 0 7px #FFB300) brightness(1.12); } }
+.bw-mover{ position:absolute; z-index:8; pointer-events:none; transition:filter .4s; }   /* ③ 일 칸으로 건너가는 막대 */
+.bw-mover.split{ transition:opacity .25s, transform .25s; opacity:0; transform:scale(1.15,1.05); }
+/* ② 모자람: 처음 낱개(없으면 빈 일 칸)와 「뺄 자리」 점선 칸이 번갈아 빛남 */
+.carryq.short #cbFrameT .cb-cube{ animation:bwGlow 1.4s ease-in-out infinite; }
+.carryq.short.empty #cbOT{ animation:bwCell 1.4s ease-in-out infinite; }
+.carryq.short #cbFrameB .cb-fcell{ animation:bwSlot 1.4s ease-in-out infinite; }
+@keyframes bwGlow{ 0%,50%,100%{ filter:none; transform:none; } 25%{ filter:drop-shadow(0 0 6px #FFB300) brightness(1.15); transform:scale(1.18); } }
+@keyframes bwCell{ 0%,50%,100%{ box-shadow:none; } 25%{ box-shadow:inset 0 0 0 6px #FFD54A; } }
+@keyframes bwSlot{ 0%,50%,100%{ background:transparent; } 75%{ background:#FFD54A; } }
+.carryq.take #cbFrameB .cb-fcell.next{ background:#FFF3C4; }   /* ④ 다음에 채울 점선 칸 */
+.cb-vrow span.struck{ position:relative; }   /* 받아내림한 십 자리 숫자의 빗금 */
+.cb-vrow span.struck::after{ content:''; position:absolute; left:14px; right:14px; top:50%; height:6px; margin-top:-3px; border-radius:3px; background:#455A64; transform:rotate(-55deg); animation:cbPop .25s ease-out; }
 
 /* ===== 시계놀이(15_clock, ver 130) — tools/port_clock.py가 시계놀이/index.html(v69)의 학습 화면 CSS를 .clockq로 스코프해 생성. 직접 고치지 말 것 ===== */
 .ck-wrap{ position:relative; }
@@ -1987,7 +2008,8 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 179';   // v179: 문장제 접시 이름표에 학생 얼굴 사진(교사 등록, 128px, 친구는 회차마다 같은 반 한 명 무작위) — students.photo 열(supabase/migration_photo.sql)로 동기화
+const APP_VERSION = 'ver 180';   // v180: 받아내림 연결큐브 「받아내림 · 식 보고 빼기」(241, 16_borrow) — 십 막대를 풀어 낱개 열 개로, 덜어 내고 답 쓰기. 받아올림 있는 덧셈(148) 다음
+// v179: 문장제 접시 이름표에 학생 얼굴 사진(교사 등록, 128px, 친구는 회차마다 같은 반 한 명 무작위) — students.photo 열(supabase/migration_photo.sql)로 동기화
 // v178: 십 넘기 문장제(239, 십틀 두 개)·묶음 문장제(240, 접시 뛰어 세기) — 선택 단계, 설계_문장제_새유형.md 3-3·3-4, 시안 _점검/시안_십넘기묶음_v1.html
 // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·세는 물건 이모지를 ARASAAC 그림상징으로(13장, 한글 학습지 포함 — 큰 것 고르기는 상자 둘이 칸을 채움)·세로셈 학습지 정답 칸 수 통일·인쇄 학습지도 한글과 같은 상자·여백·41단계 비교하기·58단계 변한 양 찾기 문장제(선택 단계 — 노출 단계로 고른 학생만 진급 길에)·문장제 질문을 그림 아래 정답 문장(빈칸)으로(「답: ? 개」 칸 대신)·문장제 글자 크기 설정 연동·줄 간격 150%·정답 빈칸 1.3배·⚡도전 문장제는 빈칸을 누르면 뜨는 숫자패드(첫 문제는 저절로)·3·7·9·40단계·곱셈 담기 SVG 접시·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
@@ -2248,6 +2270,7 @@ const LEVELS = [
  { id: 223, g: "2학년 · 시계", name: "하루 일과 여행", group: 'day', gen: clockLv('day') },
  { id: 147, g: "1학년 · 받아올림·받아내림", name: "십몇 − (몇) 받아내림", gen: () => { const a = R(11, 18), b = R(a % 10 + 1, 9); return { type: 'binary', a, b, op: '-', ans: a - b }; } },
  { id: 148, g: "1학년 · 받아올림·받아내림", name: "받아올림 있는 덧셈", gen: () => { const ta = R(1, 7), tb = R(1, 8 - ta), ua = R(1, 9), ub = R(10 - ua, 9); const a = ta * 10 + ua, b = tb * 10 + ub; return { type: 'binary', a, b, op: '+', ans: a + b }; } },
+ { id: 241, g: "1학년 · 받아올림·받아내림", name: "받아내림 · 식 보고 빼기", gen: noRep(() => borrowGen()) },   // ver 180 받아내림 연결큐브(16_borrow) — 몇십몇 − 몇, 학생별 적응 strat.borrowB(몇십 − 1 → … → 9 → 무작위). 받아올림 있는 덧셈(148) 뒤·받아내림 있는 뺄셈(149) 앞
  { id: 149, g: "1학년 · 받아올림·받아내림", name: "받아내림 있는 뺄셈", gen: () => { const ta = R(2, 9), ua = R(0, 8), tb = R(1, ta - 1), ub = R(ua + 1, 9); const a = ta * 10 + ua, b = tb * 10 + ub; return { type: 'binary', a, b, op: '-', ans: a - b }; } },
  /* 58: 십틀 채우기 — 10의 보수(16~18) 진입 전에 십틀 조작 자체를 익힘(수감각도구 이식: 힌트에서만 보던 십틀을 본 활동으로) */
  { id: 138, g: "기초 · 10의 구조", name: "십틀 채우기", gen: () => { const n = R(1, 10); return { type: 'tenfill', n, ans: n }; } },
@@ -2304,7 +2327,7 @@ const migrateLv = v => (CLOCK_OLD2NEW[v] || (v >= 101 ? v : (OLD2NEW[v] || LEVEL
 const levelById = id => LEVELS.find(l => l.id === migrateLv(id)) || LEVELS[0];
 /* v101 재부여 후 id = 101 + 교육과정 순이라 지금은 오름차순과 같다.
    새 단계는 165+ 번호로 만들고 이 배열의 원하는 위치에 삽입한다(기존 id 재부여 금지). */
-const LEVEL_ORDER = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 184, 183, 181, 182, 239, 147, 148, 149, 150, 151, 152, 153, 154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 159, 160, 216, 217, 218, 219, 220, 221, 222, 223, 161, 162, 163, 164];
+const LEVEL_ORDER = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 184, 183, 181, 182, 239, 147, 148, 241, 149, 150, 151, 152, 153, 154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 159, 160, 216, 217, 218, 219, 220, 221, 222, 223, 161, 162, 163, 164];
 /* 표시 번호 = 교육과정 순(LEVEL_ORDER 위치) */
 const lvlNo = id => LEVEL_ORDER.indexOf(id) + 1;
 const orderedLevels = () => LEVEL_ORDER.map(levelById);
@@ -2317,14 +2340,14 @@ const LEVEL_BANDS = [
   { name: '한 자리 수 덧셈·뺄셈', ids: [237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235] },   // ver 177: 그림 보고 식(237·238)
   /* v119: 덧셈 세분(167~173)으로 탭이 27개가 되어 둘로 나눔 — 세 수·10의 보수·덧셈 전략·십몇 */
   { name: '세 수·10 만들기·십몇', ids: [135, 136, 137, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 239, 147] },
-  { name: '두 자리 수 덧셈·뺄셈', ids: [129, 130, 131, 132, 133, 134, 184, 183, 181, 182, 148, 149] },
+  { name: '두 자리 수 덧셈·뺄셈', ids: [129, 130, 131, 132, 133, 134, 184, 183, 181, 182, 148, 241, 149] },
   { name: '세 자리 수 덧셈·뺄셈', ids: [150, 151, 152, 153, 164] },
   { name: '곱셈·나눗셈', ids: [154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 159, 160, 161, 162, 163] },
   { name: '시계', ids: [216, 217, 218, 219, 220, 221, 222, 223] },   /* v127 시계놀이(v129 묶음 216~223) — 진급 순서는 160 뒤·161 앞(5분 단위가 뛰어세기 154에 기댐) */
 ];
 /* 학습지 인쇄 비지원 유형 — 번쩍 보기(105·111)는 잠깐 보여주는 화면 전용 활동이라 지필 불가.
    십틀 10 만들기(139)·자리값 블록 만들기(128)는 조작 활동이라 지면 미지원(v94 규칙: 신규 유형은 NO_PRINT) */
-const NO_PRINT_IDS = new Set([105, 111, 166, 139, 128, 181, 182, 183, 184, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 216, 217, 218, 219, 220, 221, 222, 223, 237, 238]);   // v129 시계놀이 216~223도 화면 조작 활동(옛 185~215 삭제)   // 181~184 받아올림 큐브(v124·125)도 조작 활동   // ver 177: 그림 보고 식(237·238)도 눌러 여는 조작 활동
+const NO_PRINT_IDS = new Set([105, 111, 166, 139, 128, 181, 182, 183, 184, 241, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 216, 217, 218, 219, 220, 221, 222, 223, 237, 238]);   // v129 시계놀이 216~223도 화면 조작 활동(옛 185~215 삭제)   // 181~184 받아올림 큐브(v124·125)도 조작 활동   // ver 177: 그림 보고 식(237·238)도 눌러 여는 조작 활동
 /* 같은 수 더하기 계열 단계(v112 사용자 지시, v114에 144 합류): 받아올림 단원이 아니므로 정답칸은 자릿값 칸 없이 **한 칸**,
    전략은 항상 double/near(10 만들기는 자리칸이 필요) */
 const DBL_LEVELS = new Set([143, 165, 144]);
@@ -2768,6 +2791,11 @@ const TRX = {
   '없어요.': { en: 'None.', zh: '没有。', vi: 'Không có.', ja: 'ないよ。', ru: 'Нет ни одного.' },
   '막대와 낱개를 놓아서 식을 만들어요.': { en: 'Place rods and cubes to make a number sentence.', zh: '摆放小棒和方块，组成一个算式。', vi: 'Hãy đặt thanh và khối để tạo một phép tính.', ja: 'ぼうと ブロックを おいて、しきを つくろう。', ru: 'Разложи палочки и кубики, чтобы составить пример.' },
   '눌러서 위로 올려요.': { en: 'Tap to move them up.', zh: '点一点，把它们移到上面。', vi: 'Chạm để đưa lên trên.', ja: 'おして うえに あげよう。', ru: 'Нажимай, чтобы поднять их наверх.' },
+  /* ---- 받아내림 연결큐브(16_borrow, ver 180) ---- */
+  '낱개가 모자라요. 십의 자리에서 받아내림해요.': { en: 'Not enough ones. Regroup from the tens place.', zh: '个位不够减。从十位退一。', vi: 'Không đủ khối lẻ. Hãy mượn từ hàng chục.', ja: 'ばらが たりないよ。10の くらいから くりさげよう。', ru: 'Единиц не хватает. Занимаем из десятков.' },
+  '낱개가 없어요. 십의 자리에서 받아내림해요.': { en: 'There are no ones. Regroup from the tens place.', zh: '个位没有方块。从十位退一。', vi: 'Không có khối lẻ. Hãy mượn từ hàng chục.', ja: 'ばらが ないよ。10の くらいから くりさげよう。', ru: 'Единиц нет. Занимаем из десятков.' },
+  '낱개 열 개!': { en: 'Ten ones!', zh: '十个小方块！', vi: 'Mười khối lẻ!', ja: 'ばら 10こ！', ru: 'Десять единиц!' },
+  '눌러서 빼요.': { en: 'Tap to take them away.', zh: '点一点，拿走。', vi: 'Chạm để bớt đi.', ja: 'おして とってね。', ru: 'Нажимай, чтобы убрать.' },
   '직접 해 봐요.': { en: 'Now you try.', zh: '现在你自己试试。', vi: 'Giờ em tự làm nhé.', ja: 'じぶんで やってみよう。', ru: 'Теперь попробуй сам.' },
   '모두 몇 개?': { en: 'How many circles are there?', zh: '一共有几个圆圈？', vi: 'Có tất cả mấy hình tròn?', ja: 'まるは ぜんぶで いくつ？', ru: 'Сколько всего кружков?' },
   '더 많은 쪽을 눌러요.': { en: 'Tap the side with more.', zh: '点多的那一边。', vi: 'Chạm bên nhiều hơn.', ja: 'おおい ほうを おしてね。', ru: 'Нажми, где больше.' },
@@ -2969,6 +2997,7 @@ const TRX_RX = [
   [/^(\d+)개가 나갔어요\.$/, m => ({ en: `${m[1]} went out.`, zh: `出去了 ${m[1]} 个。`, vi: `Có ${m[1]} cái đi ra.`, ja: `${m[1]}こ でて いったよ。`, ru: `Ушло ${m[1]}.` })],
   /* 받아올림 연결큐브(v124): 낱개 놓기 안내 · 완료 식 읽기 · (v125) 모형 만들기 안내 */
   [/^(\d+) 더하기 (\d+)[을를] 만들어요\.$/, m => ({ en: `Make ${m[1]} plus ${m[2]}.`, zh: `摆出 ${m[1]} 加 ${m[2]}。`, vi: `Hãy xếp ${m[1]} cộng ${m[2]}.`, ja: `${m[1]} たす ${m[2]}を つくろう。`, ru: `Собери ${m[1]} плюс ${m[2]}.` })],
+  [/^(.+?) 개 빼요\.$/, m => { const n = cntToNum(m[1]) || m[1]; return { en: `Take away ${n}.`, zh: `拿走 ${n} 个。`, vi: `Bớt đi ${n} khối.`, ja: `${n}こ とろう。`, ru: `Убери ${n}.` }; }],   // ver 180 받아내림 큐브
   [/^(.+?) 개 놓아요\.$/, m => { const n = cntToNum(m[1]) || m[1]; return { en: `Place ${n}.`, zh: `放 ${n} 个。`, vi: `Đặt ${n} khối.`, ja: `${n}こ おこう。`, ru: `Положи ${n}.` }; }],
   [/^(\d+) 더하기 (\d+)[은는] (\d+)\.$/, m => ({ en: `${m[1]} plus ${m[2]} is ${m[3]}.`, zh: `${m[1]} 加 ${m[2]} 等于 ${m[3]}。`, vi: `${m[1]} cộng ${m[2]} bằng ${m[3]}.`, ja: `${m[1]} たす ${m[2]}は ${m[3]}。`, ru: `${m[1]} плюс ${m[2]} будет ${m[3]}.` })],
   [/^(\d+)[와과] (\d+), 모두 세면\?$/, m => ({ en: `Count ${m[1]} and ${m[2]} all together. How many?`, zh: `把 ${m[1]} 和 ${m[2]} 全部数一数，一共几个？`, vi: `Đếm hết ${m[1]} và ${m[2]}. Tất cả là mấy?`, ja: `${m[1]}と ${m[2]}を ぜんぶ かぞえると いくつ？`, ru: `Сосчитай ${m[1]} и ${m[2]} вместе. Сколько всего?` })],
@@ -3580,6 +3609,7 @@ const qStr = p => {
   if (p.type === 'mulmach') return `곱셈 기계 ${p.a}씩 ${p.b}`;
   if (p.type === 'mulpick') return `곱셈식 고르기 ${p.a}씩 ${p.b}`;
   if (p.type === 'clock') return `시계 ${p.label || p.mode}`;   // v127 시계놀이
+  if (p.type === 'carry' && p.op === '-') return `받아내림 큐브 ${p.a} − ${p.b}`;   // ver 180 — 받아올림과 같은 방식의 접두어
   if (p.type === 'carry') return `받아올림 큐브 ${p.a} + ${p.b}`;   // v124 — 연산 정규식(^N + M$)에 안 걸리게 접두어(대시보드 분류는 item.tags가 맡음)
   if (p.form === 'subFromTen') return `10 − ☐ = ${p.result}`;
   return `${p.k} + ☐ = 10`;
@@ -6421,8 +6451,8 @@ async function checkPromotion() {
     .filter(s => s.levelId === current.level && (s.total || 0) >= 3 && !/^⚡/.test(s.levelName || ''))   // ⚡도전(형성평가)은 진급 판정 제외
     .sort((a, b) => (b.finishedAt || '').localeCompare(a.finishedAt || ''));
   /* ver 175: 「도와줘」 2차까지 받고 오답 없이 푼 문제는 진급의 첫 시도 정답에서 뺌(시계 칸 승급과 같은 규칙, 점수 화면은 그대로).
-     받아올림 큐브(181~184)는 결정대로 빼지 않음. 문항 기록이 없는 옛 세션은 저장된 firstTry 그대로 */
-  const indep = s => ![181, 182, 183, 184].includes(s.levelId) && Array.isArray(s.items) && s.items.length
+     받아올림 큐브(181~184)·받아내림 큐브(241, ver 180)는 결정대로 빼지 않음. 문항 기록이 없는 옛 세션은 저장된 firstTry 그대로 */
+  const indep = s => ![181, 182, 183, 184, 241].includes(s.levelId) && Array.isArray(s.items) && s.items.length
     ? s.items.filter(it => it && it.wrongs === 0 && !(it.hint >= 2)).length : s.firstTry;
   const ok = s => s && (indep(s) / s.total) >= .8;
   if (ok(ss[0]) && ok(ss[1])) { current.level = nx; await Store.updateStudent(current); return 2; }
@@ -6453,6 +6483,7 @@ async function finishSession() {
   });
   const promo = await checkPromotion();
   if (typeof carryAdapt === 'function') await carryAdapt(session.levelId, got, session.items.length);   // v125 받아올림 큐브: 80%↑면 일의 자리 하나 작아짐
+  if (typeof borrowAdapt === 'function') await borrowAdapt(session.levelId, got, session.items.length);   // ver 180 받아내림 큐브: 80%↑면 빼는 수 한 칸(1 → … → 9 → 무작위)
   lastScore = { got, total: session.items.length, promo, levelName: levelById(current.level).name };
   speak(`${session.items.length}문제를 끝냈어요. 정말 잘했어요.`);   // ver 177: 옛 「오늘 학습 끝!」
   renderCalendar(true);
@@ -6855,7 +6886,7 @@ const ERR_COLOR = { sense: '#8E24AA', count: '#039BE5', fact: '#F4511E', place: 
 /* 신호 → 권장 단계(새 id) / 단계가 답이 아닌 유형은 지도 팁 */
 const ERR_REC = {
   sense: [113, 114, 115], count: [108, 109, 110], fact: [143, 144, 145, 140],
-  place: [127, 128, 138], proc: [146, 181, 147, 148, 149], symbol: [122, 125],   // 181 받아올림 큐브(v124)
+  place: [127, 128, 138], proc: [146, 181, 147, 148, 241, 149], symbol: [122, 125],   // 181 받아올림 큐브(v124)
 };
 const ERR_TIP = {
   careless: '앱의 듣고 시작·오답 잠금이 속도를 늦춰 줘요. ⚡도전 모드를 제한시간 없이 돌려 차분히 푸는 연습을 권해요.',
@@ -6880,7 +6911,7 @@ function classifyItem(it, accurate) {
   const gs = Array.isArray(it.given) ? it.given : (it.given != null ? [it.given] : []);
   const fast = () => { if (accurate && ms > 0 && ms < 3000) add('careless'); };
   if (Array.isArray(it.tags) && it.tags.length) {   /* v124 받아올림 큐브 — 앱이 판정한 태그 그대로: 세기=count, 미이해=자리값, 누락·과잉=절차 */
-    it.tags.forEach(tg => { if (tg === 'count') add('count'); else if (tg === 'symbol' || tg === 'fact') add(tg); else if (tg === 'no_regroup') add('place'); else if (tg === 'carry_missed' || tg === 'carry_over') add('proc'); else if (['hands_swap', 'hour_next', 'min_raw', 'before_dir', 'elapsed_abs'].includes(tg)) add('strategy'); else fast(); });   // v127 시계 태그 = 개념·전략
+    it.tags.forEach(tg => { if (tg === 'count') add('count'); else if (tg === 'symbol' || tg === 'fact') add(tg); else if (tg === 'no_regroup' || tg === 'reverse') add('place'); else if (['carry_missed', 'carry_over', 'borrow_missed', 'borrow_over'].includes(tg)) add('proc'); else if (['hands_swap', 'hour_next', 'min_raw', 'before_dir', 'elapsed_abs'].includes(tg)) add('strategy'); else fast(); });   // v127 시계 태그 = 개념·전략
     return out;
   }
   if (m) {
@@ -7107,10 +7138,10 @@ async function setStratT(id, kind, key, on) {
   await Store.updateStudent(s);
 }
 /* 받아올림 큐브 일의 자리(v125, 적응형) — strat 컬럼에 함께 저장(새 마이그레이션 없음). 9에서 시작해 세션 80%↑면 앱이 하나씩 내림, 교사가 직접 되돌리거나 건너뛸 수 있음 */
-async function setCarryUT(id, v) {
+async function setCarryUT(id, v, key) {   // key: 'borrowB' = 받아내림 큐브의 빼는 수(ver 180), 없으면 carryU
   const s = dash.students.find(x => x.id === id); if (!s) return;
   const st = s.strat || (s.strat = {});
-  st.carryU = parseInt(v, 10);
+  st[key || 'carryU'] = parseInt(v, 10);
   await Store.updateStudent(s);
 }
 /* 시계 칸(v129) — strat.clock[묶음] = 칸 번호. 앱이 연속 3회 정답이면 올리고, 교사가 여기서 되돌림 */
@@ -7231,6 +7262,7 @@ async function renderStudentDetail(id) {
           <div><b>곱셈</b> ${box('mul', 'group', '묶음 세기')} ${box('mul', 'skip', '뛰어 세기')} ${box('mul', 'quad', '몇씩 몇묶음(4분면)')} ${box('mul', 'swap', '교환')}</div>
           <div><b>나눗셈</b> ${box('div', 'fact', '묶어 세기·구구')} ${box('div', 'take', '덜어내기')}</div>
           <div><b>받아올림 큐브</b> 지금 단계 <select onchange="setCarryUT('${s.id}',this.value)" style="font-size:.95rem;padding:.15rem .3rem">${[9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(v => `<option value="${v}" ${carryU(s) === v ? 'selected' : ''}>${v ? `몇십${v} + ${10 - v}` : '랜덤 몇십몇 + 몇'}</option>`).join('')}</select> <span class="dim">(9에서 시작 · 세션 첫 시도 80% 이상이면 자동으로 하나 작아짐, 1 다음은 랜덤 · 모형 옮기기·모형 보고·식 보고 공통)</span></div>
+          <div><b>받아내림 큐브</b> 지금 단계 <select onchange="setCarryUT('${s.id}',this.value,'borrowB')" style="font-size:.95rem;padding:.15rem .3rem">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(v => `<option value="${v}" ${borrowB(s) === v ? 'selected' : ''}>${v ? `몇십 − ${v}` : '랜덤 몇십몇 − 몇'}</option>`).join('')}</select> <span class="dim">(1에서 시작 · 세션 첫 시도 80% 이상이면 자동으로 하나 커짐, 9 다음은 랜덤)</span></div>
           <div><b>시계</b> ${['face', 'set', 'read', 'trip', 'stop', 'flip', 'day'].map(k => { const g = CLOCK_GROUPS[k], cur = Math.min(((s.strat || {}).clock || {})[k] || 0, g.rungs.length - 1); return `${g.label} <select onchange="setClockRungT('${s.id}','${k}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${g.rungs.map((r, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${r.label}</option>`).join('')}</select>`; }).join(' ')} <span class="dim">(연속 3회 정답이면 앱이 올림 · 콤보는 바늘 돌리기 칸)</span></div>`;
     })()}
           <div class="dim stratnote">선택 없음 = 자동 · 복수 선택 시 문제에 맞는 전략으로 자동 분기</div>
@@ -9639,6 +9671,7 @@ async function downloadHwpx() {
    발화는 지시·질문만(설계 §7 최소안), 화면 글자 없음. 수 범위는 학생별 적응 student.strat.carryU(9→1, 아래 참고)
    교사 ▶ 보여주기(설계 §6): 같은 문제를 앱이 ②~⑦ 자동 수행(0.6초 간격) → "직접 해 봐요." → 같은 문제 학생용 재제시. 기록·점수 미반영, 시연 중 입력 잠금
    무대: .carryq 1000×500 고정 배치 → carryFit()이 학습 카드 남은 공간에 맞춰 축소(좌표는 _sc×carry.sc 보정)
+   ver 180: 받아내림 큐브(16_borrow)가 같은 타입(carry)에 op:'-'로 얹힘 — 얼굴·초기화·시작·진단·세는 모형·도와줘가 p.op === '-'에서 16_borrow로 갈라지고 ⑤~⑦은 그대로 함께 씀
    ========================================================= */
 /* 수 범위(v125 사용자 설계, v124의 1~4 선택 폐지): 첫째 수 일의 자리 u는 9에서 시작해 세션 첫 시도 80% 이상(3문제↑)이면 하나씩 작아지고(9→8→…→1),
    둘째 수 b = 10 − u — "1부터 더해서 십을 만드는 연습". 학생별 student.strat.carryU(1~9, 기본 9) — 181·182·183 공통, strat 컬럼에 함께 저장(마이그레이션 없음).
@@ -9667,6 +9700,7 @@ function carryGen(kind, uFixed) {
 /* 오류 진단(설계 §5.2) — 우선순위 no_regroup > count > other. 식 읽기 칸(rt·ro·rb)은 ±1=count */
 const CARRY_READ = { rt: 't', ro: 'u', rb: 'b' };
 function carryDiag(slot, v, p) {
+  if (p.op === '-') return borrowDiag(slot, v, p);   // ver 180 받아내림 큐브(16_borrow)
   if (p.noCarry && (slot === 'ones' || slot === 'tens')) { const ans = slot === 'ones' ? p.ans % 10 : p.t; return v === ans ? null : Math.abs(v - ans) === 1 ? 'count' : 'other'; }   // 자유 단계의 받아올림 없는 식
   if (CARRY_READ[slot]) { const ans = p[CARRY_READ[slot]]; return v === ans ? null : Math.abs(v - ans) === 1 ? 'count' : 'other'; }
   const ones = p.ans % 10, tens = Math.floor(p.ans / 10);
@@ -9682,10 +9716,11 @@ function carryDiag(slot, v, p) {
   if (v >= p.t + 2) return 'carry_over';
   return 'other';
 }
-const CARRY_TAG_KO = { count: '세기 오류', no_regroup: '받아올림 미이해', carry_missed: '받아올림 누락', carry_over: '받아올림 과잉', other: '기타' };
+const CARRY_TAG_KO = { count: '세기 오류', no_regroup: '받아올림 미이해', carry_missed: '받아올림 누락', carry_over: '받아올림 과잉', reverse: '거꾸로 빼기', borrow_missed: '받아내림 누락', borrow_over: '받아내림 과잉', other: '기타' };
 
 /* ---- 얼굴(05_face buildFace가 호출) ---- */
 function carryFace(p) {
+  if (p.op === '-') return borrowFace(p);   // ver 180 받아내림 큐브(16_borrow)
   const pad = Array.from({ length: 10 }, (_, d) => `<button type="button" class="cb-key" onclick="carryPad(${d})">${d}</button>`).join('');
   return `<div class="early cb-wrap" id="cbWrap"><div class="carryq ${p.kind}" id="carryq">
     <div class="cb-carry" id="cbCarryPv">1</div>
@@ -9716,9 +9751,9 @@ let carryDemoOn = false, carryDemoReq = null;   // 시연 중 / 시연을 요청
 const cbRod = () => { const i = document.createElement('img'); i.src = IMG_CUBE_ROD; i.className = 'cb-rod'; i.draggable = false; return i; };
 const cbCube = () => { const d = document.createElement('div'); d.className = 'cb-cube'; return d; };
 /* 십틀 2열×5행 세로(열 우선) — n개 채우고 나머지는 빈 칸(점선). plain 틀은 점선 없음 */
-function cbFrame(frame, n) {
+function cbFrame(frame, n, cells) {   // cells: 칸 수(기본 10 — 받아내림의 「뺄 자리」는 빼는 수만큼)
   frame.innerHTML = '';
-  for (let i = 0; i < 10; i++) { const f = document.createElement('div'); f.className = 'cb-fcell'; if (i < n) f.appendChild(cbCube()); frame.appendChild(f); }
+  for (let i = 0; i < (cells || 10); i++) { const f = document.createElement('div'); f.className = 'cb-fcell'; if (i < n) f.appendChild(cbCube()); frame.appendChild(f); }
 }
 /* paintFace 끝에서 호출 — 상태 초기화 + 모형 그리기. 발화는 renderProblem이 carryBegin()으로 시작 */
 function initCarry() {
@@ -9726,6 +9761,7 @@ function initCarry() {
   carry = { p, phase: 'present', placed: 0, wrong: {}, cnt: {}, help: {}, revealed: false, tok: itemStart, sc: 1 };   // help = 단계별 「도와줘」 누른 횟수(ver 174)
   carryDemoOn = carryDemoReq === session.idx; carryDemoReq = null;
   q.style.setProperty('--img-cube', `url("${IMG_CUBE_ONE}")`);
+  if (p.op === '-') { borrowInit(p); carryFit(); return; }   // ver 180 받아내림 큐브
   const build = p.kind === 'build' || p.kind === 'free', rods = $('cbRods'); rods.innerHTML = '';
   for (let i = 0; i < (build ? 0 : p.t); i++) rods.appendChild(cbRod());
   if (!build) { const slot = document.createElement('div'); slot.className = 'cb-rodslot'; rods.appendChild(slot); }   // 받아올림 막대 자리(보이지 않게 비움) — build는 완성 뒤 붙임
@@ -9780,7 +9816,8 @@ function cbFly(from, to, text, cls, then) {
 }
 /* 무대(.carryq) 좌표계 사각형 — 화면 스케일(_sc)과 carryFit 축소(carry.sc)를 함께 보정 */
 function cbRect(el) { const r = el.getBoundingClientRect(), k = (window._sc || 1) * (carry ? carry.sc : 1); return { x: r.left / k, y: r.top / k, w: r.width / k, h: r.height / k }; }
-const carryIntro = p => p.kind === 'model' ? '식을 써요.' : p.kind === 'free' ? '막대와 낱개를 놓아서 식을 만들어요.' : p.kind === 'build' ? `${p.a} 더하기 ${p.b}${josaEul(p.b)} 만들어요.` : `${p.a} 더하기 ${p.b}${josaEun(p.b)}?`;   // speakProblem(🔊)도 이 문장
+const cbOpKo = p => p.op === '-' ? '빼기' : '더하기';
+const carryIntro = p => p.op === '-' ? `${p.a} 빼기 ${p.b}${josaEun(p.b)}?` : p.kind === 'model' ? '식을 써요.' : p.kind === 'free' ? '막대와 낱개를 놓아서 식을 만들어요.' : p.kind === 'build' ? `${p.a} 더하기 ${p.b}${josaEul(p.b)} 만들어요.` : `${p.a} 더하기 ${p.b}${josaEun(p.b)}?`;   // speakProblem(🔊)도 이 문장
 function carryBegin() {
   if (!carry) return; locked = true;
   buddySay(carryDemoOn ? '잘 보세요' : carryIntro(carry.p));   // ver 174: 친구 말풍선에 이 문제의 발문(자동 실행 중엔 「잘 보세요」)
@@ -9788,7 +9825,8 @@ function carryBegin() {
     const k = carryKeep; carryKeep = null;
     if (k && k.idx === session.idx && k.sid === session.startAt) { wrongCount = k.wc; wrongVals = k.wv; wrongTags = k.wt; hintStage = Math.max(hintStage, 2); }
   }
-  if (carry.p.kind === 'model') cbSay(carryIntro(carry.p), () => carryAskRead('rt'));
+  if (carry.p.op === '-') cbSay(carryIntro(carry.p), borrowShort);   // ver 180 받아내림: ② 모자람부터
+  else if (carry.p.kind === 'model') cbSay(carryIntro(carry.p), () => carryAskRead('rt'));
   else if (carry.p.kind === 'build' || carry.p.kind === 'free') cbSay(carryIntro(carry.p), carryStartBuild);
   else cbSay(carryIntro(carry.p), carryStartPlace);
 }
@@ -9891,9 +9929,10 @@ function carryAskSlot(slot) {
 }
 /* 세기 숫자 라벨 — 낱개는 한가운데, 막대는 위. 칸(cell) 좌표계 절대배치 */
 const cbTensSlot = s => s === 'tens' || s === 'rt';
-const cbCellOf = s => $(s === 'ro' || (s === 'ones' && carry && carry.p.noCarry) ? 'cbOT' : cbTensSlot(s) ? 'cbTT' : 'cbOB');   // 받아올림 없는 자유 식은 낱개가 위 칸에
+const cbCellOf = s => $(s === 'ro' || (s === 'ones' && carry && (carry.p.noCarry || carry.p.op === '-')) ? 'cbOT' : cbTensSlot(s) ? 'cbTT' : 'cbOB');   // 받아올림 없는 자유 식은 낱개가 위 칸에
 function cbModelEls(slot) {
   if (slot === 'ro') return [...$('cbFrameT').querySelectorAll('.cb-cube')];
+  if (slot === 'ones' && carry.p.op === '-') return [...$('cbOT').querySelectorAll('.cb-cube')];   // ver 180 받아내림: 남은 낱개는 위 칸(틀 둘)에 — 아래 칸은 덜어 낸 것
   if (slot === 'ones' && carry.p.noCarry) return [...$('cbFrameT').querySelectorAll('.cb-cube')];   // 받아올림 없는 식: 모두 위로 올라가 있음
   if (slot === 'rb' || slot === 'ones') return [...$('cbFrameB').querySelectorAll('.cb-cube')];
   return [...$('cbRods').querySelectorAll('.cb-rod')];
@@ -9968,9 +10007,9 @@ function carryHint(slot, n) {
 function carryFinish() {
   const p = carry.p; carry.phase = 'done'; locked = true; $('cbPad').classList.add('hidden');
   if (!carry.revealed) celebrate($('cbAnsO'));
-  if (carryDemoOn) { cbSay(`${p.a} 더하기 ${p.b}${josaEun(p.b)} ${p.ans}.`, () => cbTimer(carryDemoEnd, 1000)); return; }   // 시연: 기록·점수 없이 복귀
+  if (carryDemoOn) { cbSay(`${p.a} ${cbOpKo(p)} ${p.b}${josaEun(p.b)} ${p.ans}.`, () => cbTimer(carryDemoEnd, 1000)); return; }   // 시연: 기록·점수 없이 복귀
   if (carry.revealed && !p.retry) session.items.push(Object.assign({}, p, { retry: true, kind: p.kind === 'free' ? 'model' : p.kind }));   // 자유 식은 같은 수를 모형으로 다시
-  afterCorrectSpeak(`${p.a} 더하기 ${p.b}${josaEun(p.b)} ${p.ans}.`, 1000);
+  afterCorrectSpeak(`${p.a} ${cbOpKo(p)} ${p.b}${josaEun(p.b)} ${p.ans}.`, 1000);
 }
 /* routeHint(stage) 경유(점검 도구·공통 라우터용) — 지금 입력 중인 칸에 힌트 */
 function carryRouteHint(stage) { if (!carry) return; const s = carry.phase; if (s === 'ones' || s === 'tens' || cbIsRead(s)) carryHint(s, stage); }
@@ -9984,13 +10023,15 @@ function carryHelp() {
   if (!carry || !session) return;
   if (carryDemoOn) { carryDemoStop(); return; }
   const ph = carry.phase;
-  if (locked || ph === 'present' || ph === 'fuse' || ph === 'done') return;   // 안내·받아올림 연출 중엔 기다림
+  if (locked || ph === 'present' || ph === 'fuse' || ph === 'break' || ph === 'done') return;   // 안내·받아올림(받아내림) 연출 중엔 기다림
   const n = carry.help[ph] = (carry.help[ph] || 0) + 1;
   if (n >= 2) { carryKeep = { idx: session.idx, sid: session.startAt, wc: wrongCount, wv: wrongVals.slice(), wt: wrongTags.slice() }; carryDemoToggle(); return; }
   tick(); locked = true; hintStage = Math.max(hintStage, 1);
   const say = (t, el) => { cbHot(el); buddySay(t); cbSay(t, cbUnlock); };
   if (ph === 'ones' || ph === 'tens' || cbIsRead(ph)) { buddySay('같이 세어 봐요'); carryHint(ph, carry.wrong[ph] ? 2 : 1); return; }   // 답 칸: 모형을 세어 줌(이미 틀린 적이 있으면 소리 내어 하나씩)
   if (ph === 'place' || ph === 'raise') { say('여기를 눌러요.', $('cbOB')); return; }
+  if (ph === 'short') { say('십 막대를 눌러요.', carry.rod); return; }           // ver 180 받아내림 ②: 풀 막대를 짚음
+  if (ph === 'take') { say('눌러서 빼요.', $('cbFrameL')); return; }             // ④: 풀린 열 개 쪽을 짚음
   if (ph === 'build') {
     const c = cbBuildCounts(), p = carry.p;
     if (p.kind === 'free') {   // 자유 식: 낱개가 위·아래에 하나씩은 있어야 함
@@ -11403,6 +11444,157 @@ function clockMount(p, H) {
   S.items = [p]; S.idx = 0; S.log = []; S.retryQ = []; C.n = H.rs.combo || 0;
   buildAnalog(); setHands(12, 0, false); setDigital(null, null); renderPad(); renderSlots(); layout(); clearMarks(); renderProg();
   return { begin: () => nextProblem(), question: () => question(), demo: () => demo(), help: () => help(), setScale: s => { _sc = (window._sc || 1) * s; }, S };
+}
+
+/* =========================================================
+   16 받아내림 연결큐브 (ver 180) — 받아올림 큐브(14_carry)의 짝. 설계: 설계_받아내림_큐브.md · 시안: _점검/시안_받아내림_v1.html
+   단계 241 「받아내림 · 식 보고 빼기」: 몇십몇 − 몇(받아내림 있음). 문제 타입은 carry 그대로 두고 op:'-'로 가름(06_study 연결 지점을 함께 씀)
+   흐름: ①제시 → ②모자람(막대 누르기) → ③풀기(자동: 막대가 일 칸으로 건너가 빨갛게 → 낱개 10개 → 「10」이 세로셈으로, 십 자리 빗금 + 작은 t−1)
+      → ④덜어 내기(낱개를 누르면 아래 점선 칸으로, b개면 잠김) → ⑤일 입력 → ⑥십 입력 → ⑦완료
+   ⑤~⑦·힌트 3단계·도와줘·자동 실행·공개 뒤 재도전은 14_carry 것 그대로(carryAskSlot·carryPad·carryHint·carryHelp·carryFinish). ②~④에는 오답이 없음
+   수 범위: 학생별 student.strat.borrowB — 1(몇십 − 1) → 2 → … → 9 → 0(몇십몇 − 몇 무작위). 세션 첫 시도 80%↑(3문제↑)면 한 칸(06_study finishSession이 borrowAdapt 호출).
+     strat 컬럼에 함께 저장(마이그레이션 없음), 교사 학생 상세에서 직접 고름, 손님은 항상 1
+   오류 태그(기록 item.tags): reverse(거꾸로 빼기)·count·borrow_missed·borrow_over·other → 09_teacher classifyItem
+   ========================================================= */
+const BORROW_IDS = [241];
+function borrowB(s) {
+  const st = (s || (typeof current !== 'undefined' && current) || {}).strat;
+  const v = st && st.borrowB != null ? +st.borrowB : 1;
+  return v >= 0 && v <= 9 ? v : 1;   // 0 = 무작위(몇십몇 − 몇) — 9 다음 칸
+}
+/* 세션 결과로 다음 칸 — 3문제 이상·첫 시도 80% 이상이면 1 → 2 → … → 9 → 0, 0이면 그대로. 안 바뀌면 null */
+const borrowNextB = (b, got, total) => total >= 3 && got / total >= .8 && b > 0 ? (b + 1) % 10 : null;
+async function borrowAdapt(levelId, got, total) {
+  if (!current || current.guest || !BORROW_IDS.includes(levelId)) return null;
+  const nb = borrowNextB(borrowB(current), got, total); if (nb == null) return null;
+  (current.strat || (current.strat = {})).borrowB = nb; await Store.updateStudent(current); return nb;
+}
+/* 생성기 — a = 10t + u(t 2~9), u < b ≤ 9(답의 십 자리 1 이상·일 자리 1 이상). 칸 1~9는 몇십 − b, 0은 u 0~8·b u+1~9. 01_levels 241이 noRep으로 감싸 호출 */
+function borrowGen(bFixed) {
+  const cb = bFixed != null ? bFixed : borrowB(), t = R(2, 9);
+  const u = cb ? 0 : R(0, 8), b = cb || R(u + 1, 9), a = t * 10 + u;
+  return { type: 'carry', kind: 'expr', op: '-', a, b, t, u, ans: a - b };
+}
+/* 오류 진단(설계 §5) — 일: reverse(b − u, 큰 수에서 작은 수를 뺌) > count(±1) > other · 십: 처음 막대 수 그대로 = 받아내림 누락, t − 2 이하 = 과잉 */
+function borrowDiag(slot, v, p) {
+  const ones = p.ans % 10, tens = Math.floor(p.ans / 10);
+  if (slot === 'ones') {
+    if (v === ones) return null;
+    if (v === p.b - p.u) return 'reverse';
+    return Math.abs(v - ones) === 1 ? 'count' : 'other';
+  }
+  if (v === tens) return null;
+  if (v === p.t) return 'borrow_missed';
+  if (v <= p.t - 2) return 'borrow_over';
+  return 'other';
+}
+
+/* ---- 얼굴(14_carry carryFace가 p.op === '-'일 때 부름) — 받아올림 무대에서 달라지는 곳: 위 일 칸 십틀 자리 둘(왼쪽 = 풀린 10개, 오른쪽 = 처음 낱개),
+   아래 일 칸 「뺄 자리」 점선 칸 b개, 아래 십 칸 연한 「−」, 세로셈 받아내림 줄(작은 t−1 · 10) ---- */
+function borrowFace(p) {
+  const pad = Array.from({ length: 10 }, (_, d) => `<button type="button" class="cb-key" onclick="carryPad(${d})">${d}</button>`).join('');
+  return `<div class="early cb-wrap" id="cbWrap"><div class="carryq expr sub" id="carryq">
+    <div class="cb-carry" id="cbCarryPv">10</div>
+    <div class="cb-pvt">
+      <div class="cb-th t">십</div><div class="cb-th o">일</div>
+      <div class="cb-cell t top" id="cbTT" onclick="borrowTap('tt',event)"><div class="cb-rods" id="cbRods"></div></div>
+      <div class="cb-cell o top" id="cbOT" onclick="borrowTap('ot',event)"><div class="bw-frames"><div class="cb-frame hid" id="cbFrameL"></div><div class="cb-frame plain" id="cbFrameT"></div></div></div>
+      <div class="cb-cell t bot" id="cbTB"><div class="bw-minus">−</div></div>
+      <div class="cb-cell o bot" id="cbOB"><div class="cb-frame" id="cbFrameB"></div></div>
+      <div class="cb-cell t ansrow"></div><div class="cb-cell o ansrow"></div>
+    </div>
+    <div class="cb-ans t" id="cbAnsT"></div><div class="cb-ans o" id="cbAnsO"></div>
+    <div class="cb-valg">
+      <div class="cb-vrow cb-vcarry" id="cbVCarry"><span></span><span class="dt">${p.t - 1}</span><span class="do">10</span></div>
+      <div class="cb-vrow"><span></span><span class="dt" id="cbRt">${p.t}</span><span class="do" id="cbRo">${p.u}</span></div>
+      <div class="cb-vrow"><span class="op">−</span><span class="dt"></span><span class="do" id="cbRb">${p.b}</span></div>
+      <div class="cb-vline"></div>
+      <div class="cb-vrow"><span></span><span class="dt" id="cbVAnsT"></span><span class="do" id="cbVAnsO"></span></div>
+    </div>
+    <div class="cb-pad hidden" id="cbPad">${pad}</div>
+  </div></div>`;
+}
+/* initCarry가 상태(carry)를 만든 뒤 부름 — 모형만 그림 */
+function borrowInit(p) {
+  const rods = $('cbRods'); rods.innerHTML = '';
+  for (let i = 0; i < p.t; i++) rods.appendChild(cbRod());
+  cbFrame($('cbFrameL'), 0); cbFrame($('cbFrameT'), p.u); cbFrame($('cbFrameB'), 0, p.b);
+}
+/* 무대(.carryq) 안 자리 — 화면 사각형 차(cbRect)라 테두리·축소와 무관 */
+const bwPos = el => { const r = cbRect(el), o = cbRect($('carryq')); return { x: r.x - o.x, y: r.y - o.y, w: r.w, h: r.h }; };
+
+/* 칸 누르기 — ② 십 칸 = 막대 풀기(낱개·다른 곳은 딱 소리만) · ④ 위 일 칸의 낱개 = 덜어 내기 · ⑤⑥ 모형을 누르면 하나씩 세어 줌 */
+function borrowTap(cell, e) {
+  if (!carry || carryDemoOn) return;
+  const ph = carry.phase;
+  if (ph === 'short') { if (!locked) { if (cell === 'tt') borrowBreak(); else tick(); } return; }
+  if (ph === 'take') {
+    const c = e && e.target;
+    if (cell !== 'ot' || !c || !c.classList || !c.classList.contains('cb-cube')) return;
+    if (locked) { if (carry.placed >= carry.p.b) tick(); return; }   // 초과 탭: 딱 소리만
+    borrowTakeOne(c); return;
+  }
+  if (locked || (ph !== 'ones' && ph !== 'tens')) return;
+  if (cell === 'ot') cbCountTap('ones'); else if (cell === 'tt') cbCountTap('tens');
+}
+/* ---- ② 모자람: 처음 낱개(없으면 빈 일 칸)와 점선 칸이 번갈아 빛남 → 풀 막대(맨 오른쪽, 여기서 확정)가 커졌다 작아짐 ---- */
+function borrowShort() {
+  const p = carry.p, q = $('carryq'); locked = true;
+  q.classList.add('short'); q.classList.toggle('empty', !p.u);
+  cbSay(`${koCnt(p.b)} 개 빼요.`, () => {
+    const rods = $('cbRods').querySelectorAll('.cb-rod'); carry.rod = rods[rods.length - 1]; carry.rod.classList.add('tap');
+    cbSay(`낱개가 ${p.u ? '모자라요' : '없어요'}. 십의 자리에서 받아내림해요.`, () => { carry.phase = 'short'; cbUnlock(); if (carryDemoOn) cbTimer(borrowBreak, 800); });
+  });
+}
+/* ---- ③ 풀기(자동): 막대가 일 칸 왼쪽 틀 자리로 건너감 → 빨갛게 → 낱개 10개. 그다음 틀 위 「10」이 세로셈 일 자리 위로 날아가고 십 자리 숫자에 빗금 + 작은 t−1.
+   건너간 막대 자리는 .cb-rodslot으로 비워 둠(남은 막대가 밀리지 않고, .cb-rod가 아니라서 십 막대 세기에서 빠짐). 길이는 아래 BW_MS 한 줄 ---- */
+const BW_MS = { red: 800, split: 1400, badge: 600, fly: 700, take: 700 };   // 이동 뒤 빨갛게 · 갈라짐 · (갈라진 뒤) 「10」 켜기 · (발화 뒤) 날아가기 · (도착 뒤) ④ 시작
+function borrowBreak() {
+  if (!carry || carry.phase !== 'short') return;
+  carry.phase = 'break'; locked = true;
+  const q = $('carryq'), rod = carry.rod, fl = $('cbFrameL'), bd = $('cbCarryPv');
+  q.classList.remove('short', 'empty'); rod.classList.remove('tap', 'cb-hot');
+  const from = bwPos(rod), to = bwPos(fl), x = to.x + to.w / 2 - from.w / 2, y = to.y + to.h / 2 - from.h / 2;
+  const slot = document.createElement('div'); slot.className = 'cb-rodslot'; rod.replaceWith(slot);
+  const m = cbRod(); m.classList.add('bw-mover'); m.style.left = x + 'px'; m.style.top = y + 'px'; m.style.transform = `translate(${from.x - x}px,${from.y - y}px)`; q.appendChild(m);
+  m.getBoundingClientRect(); m.style.transition = 'transform .7s ease, filter .4s'; m.style.transform = '';
+  cbTimer(() => m.classList.add('red'), BW_MS.red);
+  cbTimer(() => {   // 갈라짐: 막대는 사라지고 틀에 낱개 10개
+    m.style.transition = ''; m.classList.add('split'); fl.classList.remove('hid');
+    fl.querySelectorAll('.cb-fcell').forEach(f => { const c = cbCube(); c.classList.add('pop'); f.appendChild(c); });
+    bd.style.left = Math.round(to.x + to.w / 2 - bd.offsetWidth / 2) + 'px';
+    cbTimer(() => { m.remove(); bd.classList.add('on'); }, BW_MS.badge);   // 모형 쪽 표시가 먼저
+    cbSay('낱개 열 개!', () => cbTimer(() => cbFly(bd, $('cbVCarry').querySelector('.do'), '10', 'o carry', () => {   // 수식이 따라옴
+      $('cbVCarry').classList.add('on'); $('cbRt').classList.add('struck'); cbTimer(borrowTake, BW_MS.take);
+    }), BW_MS.fly));
+  }, BW_MS.split);
+}
+/* ---- ④ 덜어 내기: 위 일 칸의 아무 낱개나 누르면 아래 점선 칸으로 차례로 내려감(내려갈 칸은 누르는 순간 확정), b개면 잠김 ---- */
+function borrowTake() {
+  carry.phase = 'take'; carry.placed = 0; locked = true;
+  $('carryq').classList.add('take');
+  $('cbOT').querySelectorAll('.cb-cube').forEach(c => c.classList.add('tap'));
+  $('cbFrameB').children[0].classList.add('next');
+  cbSay(`${koCnt(carry.p.b)} 개 빼요.`, () => { cbUnlock(); if (carryDemoOn) bwDemoTake(); });
+}
+function borrowTakeOne(c) {
+  const p = carry.p, fb = $('cbFrameB');
+  if (carry.phase !== 'take' || carry.placed >= p.b) { tick(); return; }
+  const slot = fb.children[carry.placed];
+  c.classList.remove('tap', 'pop'); const from = cbRect(c);
+  slot.classList.remove('next'); slot.appendChild(c); cbFlip(c, from);
+  const n = ++carry.placed;
+  if (n < p.b) { fb.children[n].classList.add('next'); speakFast(KO_NUM[n]); return; }   // tick + 즉시 음성
+  locked = true; $('cbOT').querySelectorAll('.cb-cube').forEach(x => x.classList.remove('tap')); $('carryq').classList.remove('take'); tick();
+  cbSay(KO_NUM[n], () => cbTimer(() => carryAskSlot('ones'), 300));   // 마지막 세기 단어가 끝난 뒤 ⑤(잘림 방지)
+}
+/* 자동 실행(도와줘 2차)의 ④ — 풀린 열 개 쪽 끝에서부터 뺌(10에서 빼기와 같은 그림). ②는 borrowShort가, ⑤⑥은 14_carry cbDemoAnswer가 맡음 */
+async function bwDemoTake() {
+  const tok = itemStart;
+  while (carryDemoOn && cbAlive(tok) && carry.phase === 'take' && carry.placed < carry.p.b) {
+    const c = [...$('cbFrameL').querySelectorAll('.cb-cube')].pop(); if (!c) return;
+    borrowTakeOne(c); await cbSleep(650);
+  }
 }
 
 /* 내장 이미지 (v3에서 이관) */
