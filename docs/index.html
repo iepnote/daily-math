@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 178 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 179 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -855,6 +855,18 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
 .wpl-in .wem{ flex:0 0 3.6rem; min-width:0; text-align:center; }
 .wplate.hot .d-rim{ stroke:var(--amber); fill:#FFF3C4; }   /* 힌트: 묻는 곳은 내 접시 */
 .wplate.hot .wpl-name{ color:var(--ink); }
+/* ver 179 접시 이름표의 학생 얼굴 사진(+ 작은 글자) — 사진이 있을 때만 .ph.
+   사진은 세로 자리를 차지하지 않는다: 이름 줄 높이를 글자만 있을 때와 같게(21px) 두고 사진은 접시 왼쪽 위 모서리 밖으로 걸침 —
+   자리를 차지하면 정답 문장이 보기 카드와 겹친다(약 26px). 십틀(내 접시)은 빈 모서리가 없어 위로, 비교 띠는 이름 칸 안에 작게 */
+.wface{ width:4rem; height:4rem; border-radius:50%; object-fit:cover; flex:none; background:#fff; border:3px solid #fff; box-shadow:0 0 0 2px #B0BEC5; }
+.wpl-name.ph{ align-self:flex-start; display:flex; align-items:flex-start; gap:.4rem; height:21px; line-height:21px; font-size:1.05rem; margin-left:-2.5rem; position:relative; z-index:3; pointer-events:none; }
+.wpl-name.ph .wface{ margin-top:-12px; }
+.wten .wpl-name.ph{ align-items:flex-end; margin-left:0; } .wten .wface{ margin-top:0; }   /* 십 넘기: 십틀은 빈 모서리가 없어 사진을 위로(글 상자 옆 빈 곳) — 내 접시는 왼쪽 끝, 친구 접시는 오른쪽 끝 */
+.wten #wFriend .wpl-name.ph{ align-self:flex-end; flex-direction:row-reverse; } .chalword .wten #wMine .wpl-name.ph{ margin-left:.6rem; }   /* ⚡도전: 십틀이 카드 왼쪽 끝에 붙어 있어 테두리에 안 닿게 */
+.wplate.hot .wface{ box-shadow:0 0 0 4px var(--amber); }
+.chalword .wpic:not(.wten):not(.wcmp) .wpl-name.ph{ margin-left:-1rem; } .chalword .wpic:not(.wten):not(.wcmp) .wface{ margin-top:-30px; }   /* ⚡도전: 접시가 카드 왼쪽 끝에 붙고 글 상자와의 틈이 넓어 사진을 덜 왼쪽·더 위로 */
+.wstrip .wpl-name.ph{ align-self:center; flex-direction:column; align-items:flex-end; gap:0; height:auto; line-height:1; font-size:.8rem; margin-left:0; }
+.wstrip .wpl-name.ph .wface{ width:2.8rem; height:2.8rem; margin-top:0; }
 .wem{ font-size:2.1rem; line-height:1; transition:.2s; display:inline-block; cursor:pointer; touch-action:none; }
 .wem.on{ transform:scale(1.2); }
 /* ver 177 비교하기: 위아래 띠(이름 칸 폭 고정 + 왼쪽부터 같은 칸) → 세로로 짝. 이음선은 아래 물건 위로 그음(.pr) */
@@ -1975,7 +1987,8 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 178';   // v178: 십 넘기 문장제(239, 십틀 두 개)·묶음 문장제(240, 접시 뛰어 세기) — 선택 단계, 설계_문장제_새유형.md 3-3·3-4, 시안 _점검/시안_십넘기묶음_v1.html
+const APP_VERSION = 'ver 179';   // v179: 문장제 접시 이름표에 학생 얼굴 사진(교사 등록, 128px, 친구는 회차마다 같은 반 한 명 무작위) — students.photo 열(supabase/migration_photo.sql)로 동기화
+// v178: 십 넘기 문장제(239, 십틀 두 개)·묶음 문장제(240, 접시 뛰어 세기) — 선택 단계, 설계_문장제_새유형.md 3-3·3-4, 시안 _점검/시안_십넘기묶음_v1.html
 // v177: 검토서 남은 작은 수정 7건 — 39단계 재도전 같은 연산 먼저·95단계 칸 이름 「5·10분 뒤/전」·51단계 「빼고 더하기」 문제를 번갈아 추가(이름은 「혼합」 그대로)·0 다루기(23단계 3+0·27단계 3−3·38단계 6−0 회차에 한 번, 46단계 40−40 두 회차에 한 번꼴, 0은 점선 빈 칸, 0 빼기 힌트 문장)·한 자리 뺄셈 보기에 답+10 안 심음·3단계 둘째 문제부터 물건 → 접시 골라 놓기·세기 단계 다시 눌러도 번호 그대로·세는 물건 이모지를 ARASAAC 그림상징으로(13장, 한글 학습지 포함 — 큰 것 고르기는 상자 둘이 칸을 채움)·세로셈 학습지 정답 칸 수 통일·인쇄 학습지도 한글과 같은 상자·여백·41단계 비교하기·58단계 변한 양 찾기 문장제(선택 단계 — 노출 단계로 고른 학생만 진급 길에)·문장제 질문을 그림 아래 정답 문장(빈칸)으로(「답: ? 개」 칸 대신)·문장제 글자 크기 설정 연동·줄 간격 150%·정답 빈칸 1.3배·⚡도전 문장제는 빈칸을 누르면 뜨는 숫자패드(첫 문제는 저절로)·3·7·9·40단계·곱셈 담기 SVG 접시·회차 끝 「N문제를 끝냈어요」·40단계 줄 눌러 한 문장 다시 듣기·문장제 기록에 받기/주기·가로/세로셈 단추는 식 문제에서만 · v176: 19단계 다르게 나누기·80단계 줄 배열 확인·53단계 한 칸씩 채우기·61단계(145) 「a+□=10」 번갈아·40단계 문장제 접시 두 개(같은 배치·옮기기·힌트 순서)·한 줄 한 문장·힌트 표시(글↔그림 짝)·17~19단계 동그라미 틈·⚙ 효과음/콤보 시간 제한·건너뛰기 기록 보존
 // v175: 검토 반영 — 큐브 랜덤 단계 저장·저자극 힌트 글·자유 가르기 문장·별 보너스 통일·담기 힌트 보존·문장제 힌트 순서·진급(도와줘 2차 제외, 노출 단계)·「건너뛰기」
 // v174: 받아올림 큐브 「도와줘」(옛 ▶ 자동 실행 버튼을 대신함 — 단계 힌트 → 자동 실행)
@@ -2412,10 +2425,12 @@ const parseLvSet = v => { if (!v) return null; try { const a = typeof v === 'str
 /* ver 172(사용자 결정): 힌트 기본값 = 1차부터 단서. 저장값 'fade'는 옛 기본값이 자동으로 저장된 것이라(교사가 고른 것과 구별 불가) 기본으로 읽는다.
    '첫 오답은 발문만'을 고른 학생은 새 값 'wait' — 앱 안에서는 종전 이름 'fade'로 동작한다. 반환: 'normal' | 'fade' | 'strong' | 'off' */
 const hintLvOf = s => { const v = s && s.hintLv; return v === 'wait' ? 'fade' : (v === 'strong' || v === 'off') ? v : 'normal'; };
-const rowToStudent = r => r && { id: r.id, classCode: r.class_code, name: r.name, tag: r.tag || '', level: r.level, daily: r.daily, hintLv: r.hint_lv || 'normal', strat: parseStrat(r.strat), lvSet: parseLvSet(r.lvset), completedDates: r.completed_dates || [], lastAccess: r.last_access, createdAt: r.created_at };
+/* ver 179 학생 사진(문장제 접시 이름표): 128px JPEG data URL. 서버에서 온 값도 img src에 그대로 들어가므로 모양을 검사한다(아니면 빈 값) */
+const okPhoto = v => typeof v === 'string' && v.length < 60000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(v) ? v : '';
+const rowToStudent = r => r && { photo: r.photo === undefined ? undefined : okPhoto(r.photo), id: r.id, classCode: r.class_code, name: r.name, tag: r.tag || '', level: r.level, daily: r.daily, hintLv: r.hint_lv || 'normal', strat: parseStrat(r.strat), lvSet: parseLvSet(r.lvset), completedDates: r.completed_dates || [], lastAccess: r.last_access, createdAt: r.created_at };
 const studentToRow = s => { const row = { id: s.id, class_code: s.classCode, name: s.name, tag: s.tag || '', level: s.level, daily: s.daily, completed_dates: s.completedDates || [], last_access: s.lastAccess }; if (HINTLV_OK) row.hint_lv = s.hintLv || 'normal'; if (STRAT_OK) row.strat = s.strat ? JSON.stringify(s.strat) : null; if (LVSET_OK) row.lvset = (s.lvSet && s.lvSet.length) ? JSON.stringify(s.lvSet) : null; return row; };
 /* hint_lv·strat·lvset 컬럼이 DB에 있는지 감지 — 없으면(구 스키마) 페이로드에서 제외해 쓰기 실패 방지 */
-let HINTLV_OK = true, STRAT_OK = true, LVSET_OK = true;
+let HINTLV_OK = true, STRAT_OK = true, LVSET_OK = true, PHOTO_OK = true;   // ver 179 photo: 사진은 studentToRow에 넣지 않는다(다른 저장 때마다 다시 올리지 않게) — Store.setPhoto만 올림
 async function probeHintLv() {
   if (!IS_REMOTE() || !navigator.onLine) return;
   try { await sbFetch('GET', 'students?select=hint_lv&limit=1'); HINTLV_OK = true; }
@@ -2424,6 +2439,8 @@ async function probeHintLv() {
   catch (e) { STRAT_OK = false; }
   try { await sbFetch('GET', 'students?select=lvset&limit=1'); LVSET_OK = true; }
   catch (e) { LVSET_OK = false; }
+  try { await sbFetch('GET', 'students?select=photo&limit=1'); PHOTO_OK = true; }
+  catch (e) { PHOTO_OK = false; }
 }
 const rowToSession = r => r && { id: r.id, classCode: r.class_code, studentId: r.student_id, sdate: r.sdate, levelId: r.level_id, levelName: r.level_name, total: r.total, firstTry: r.first_try, hintUsed: r.hint_used, durationMs: r.duration_ms, items: r.items || [], finishedAt: r.finished_at };
 const sessionToRow = s => ({ id: s.id, class_code: s.classCode, student_id: s.studentId, sdate: s.sdate, level_id: s.levelId, level_name: s.levelName, total: s.total, first_try: s.firstTry, hint_used: s.hintUsed, duration_ms: s.durationMs, items: s.items, finished_at: s.finishedAt });
@@ -2484,7 +2501,16 @@ const Store = {
     if (IS_REMOTE() && navigator.onLine) {
       try {
         const rows = await sbFetch('GET', 'students?class_code=eq.' + encodeURIComponent(code) + '&order=name', undefined, code);
-        const arr = mig((rows || []).map(rowToStudent)); cache.setStudents(code, arr); return arr;
+        /* ver 179 사진: 서버에 photo 열이 아직 없으면(undefined) 이 기기에 둔 사진을 지키고, 열이 생긴 뒤 처음 읽을 때 못 올린 사진(photoPend)을 올린다 —
+           안 그러면 SQL 실행 전에 등록한 사진이 실행 직후 서버의 빈 값에 덮여 사라진다 */
+        const old = cache.students(code), pend = lsGet('photoPend', []);
+        const arr = mig((rows || []).map(rowToStudent)).map(s => {
+          const mine = okPhoto((old.find(o => o.id === s.id) || {}).photo);
+          if (s.photo === undefined) s.photo = mine;
+          else if (mine && pend.includes(s.id)) { s.photo = mine; lsSet('photoPend', lsGet('photoPend', []).filter(i => i !== s.id)); sbWrite('PATCH', 'students?id=eq.' + encodeURIComponent(s.id), { photo: mine }, code); }
+          return s;
+        });
+        cache.setStudents(code, arr); return arr;
       } catch (e) { }
     }
     return mig(cache.students(code));
@@ -2497,6 +2523,15 @@ const Store = {
   async updateStudent(st) {
     const arr = cache.students(st.classCode).map(x => x.id === st.id ? st : x); cache.setStudents(st.classCode, arr);
     if (IS_REMOTE()) await sbWrite('PATCH', 'students?id=eq.' + encodeURIComponent(st.id), studentToRow(st), st.classCode);
+  },
+  /* ver 179 학생 사진 — data = data URL(지우기는 ''). 저장됐으면 true(lsSet은 실패를 삼키므로 되읽어 확인) */
+  async setPhoto(st, data) {
+    st.photo = okPhoto(data);
+    cache.setStudents(st.classCode, cache.students(st.classCode).map(x => x.id === st.id ? st : x));
+    if (okPhoto((cache.students(st.classCode).find(x => x.id === st.id) || {}).photo) !== st.photo) return false;
+    lsSet('photoPend', lsGet('photoPend', []).filter(i => i !== st.id).concat(IS_REMOTE() && !PHOTO_OK && st.photo ? [st.id] : []));   // 서버에 열이 없어 못 올린 사진 — listStudents가 나중에 올림
+    if (IS_REMOTE() && PHOTO_OK) await sbWrite('PATCH', 'students?id=eq.' + encodeURIComponent(st.id), { photo: st.photo || null }, st.classCode);
+    return true;
   },
   async deleteStudent(id, code) {
     cache.setStudents(code, cache.students(code).filter(x => x.id !== id));
@@ -7099,6 +7134,24 @@ async function addStudentT() {
 }
 
 /* ---- 이름 바꾸기 (v110) — 기록은 id로 묶여 있어 이름만 바꾸면 됨(구분 태그는 그대로) ---- */
+/* ver 179 학생 사진 — 고른 그림의 가운데를 정사각형으로 잘라 128px JPEG로 줄여 저장(원본은 어디에도 남기지 않음) */
+function pickPhotoT(id, input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const c = document.createElement('canvas'), m = Math.min(img.width, img.height); c.width = c.height = 128;
+    c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128);
+    URL.revokeObjectURL(url); setPhotoT(id, c.toDataURL('image/jpeg', .82));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); alert('사진을 읽지 못했어요.'); };
+  img.src = url;
+}
+async function setPhotoT(id, data) {
+  const s = dash.students.find(x => x.id === id); if (!s) return;
+  if (!data && !confirm('사진을 지울까요?')) return;
+  if (!(await Store.setPhoto(s, data))) alert('사진을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.');
+  renderStudentDetail(id);
+}
 async function renameStudentT(id) {
   const s = dash.students.find(x => x.id === id); if (!s) return;
   const name = (prompt('새 이름을 적어 주세요.', s.name) || '').trim();
@@ -7145,7 +7198,13 @@ async function renderStudentDetail(id) {
       <button class="btn btn--gray btn-sm" onclick="renderDashboard()">← 대시보드</button>
       <span class="read-sentence" style="font-size:1.4rem;margin:0">${esc(s.name)}${s.tag ? ` <span class="dim">(${esc(s.tag)})</span>` : ''}</span>
       <button class="btn btn--gray btn-sm" onclick="renameStudentT('${s.id}')" title="이름 바꾸기">✏️ 이름 바꾸기</button>
+      ${okPhoto(s.photo) ? `<img class="wface" src="${s.photo}" alt="등록된 사진">` : ''}
+      <label class="btn btn--gray btn-sm" title="문장제 접시 이름표에 쓰는 얼굴 사진">📷 사진 ${okPhoto(s.photo) ? '바꾸기' : '등록'}<input type="file" accept="image/*" hidden onchange="pickPhotoT('${s.id}',this)"></label>
+      ${okPhoto(s.photo) ? `<button class="btn btn--gray btn-sm" onclick="setPhotoT('${s.id}','')">사진 지우기</button>` : ''}
     </div>
+    <div class="dim" style="margin-top:.4rem;font-size:.9rem">사진은 문장제의 「내 접시」·「친구 접시」 이름표에 나와요. ${Store.mode() === 'remote' ? '같은 교실 코드를 쓰는 모든 기기(가정 포함)에 함께 보이므로 <b>보호자 동의를 받은 학생만</b> 등록해 주세요.' : '이 기기에만 저장돼요.'}</div>
+    ${(Store.mode() === 'remote' && !PHOTO_OK) ? `<div class="note">⚠ 사진을 다른 기기와 동기화하려면 Supabase SQL Editor에서
+      <b>supabase/migration_photo.sql</b>의 한 줄을 실행해 주세요. 실행 전에는 이 기기에만 저장됩니다.</div>` : ''}
     <div class="statrow" style="margin-top:.8rem">
       <div class="stat"><div class="k">누적 학습일</div><div class="v">${(s.completedDates || []).length}일</div></div>
       <div class="stat"><div class="k">정답률(7일)</div><div class="v">${rate7 === null ? '—' : rate7 + '%'}</div></div>
@@ -7531,7 +7590,20 @@ const wordAns = (p, sl, mine = '내 접시') => p.kind === 'cmp' ? `내 ${p.item
   : p.kind === 'chg' ? `친구에게 ${sl}개 주었어요.`
   : p.kind === 'bun' ? `${p.item}는 모두 ${sl}개예요.`   // ver 178 묶음(십 넘기는 받기와 같은 아래 문장)
   : `이제 ${mine}에는 ${sl}개 있어요.`;
-const wordPlate = (id, name, e, n, strip) => `<div class="wplate${strip ? ' wstrip' : ''}" id="${id}"><div class="wpl-name">${name}</div><div class="wpl-in">${strip ? dishR(28) : DISH}${`<span class="wem">${pict(e)}</span>`.repeat(n)}</div></div>`;
+/* ver 179(사용자 지시): 접시 이름표 = 학생 얼굴 사진 + 작은 글자. 내 접시 = 지금 학생(⚡도전은 고른 학습자), 친구 접시 = 같은 반에서 사진이 있는 다른 학생 한 명 —
+   회차(session.startAt)마다 무작위로 고르고 기록에는 남기지 않는다. 사진이 없으면(손님·미등록·친구 없음) 옛 글자 그대로 */
+let _wf = null;
+function wordFaces() {
+  const me = typeof chal !== 'undefined' && chal && session && session.items === chal.items ? chal.stu : current;
+  if (!me || me.guest || !klass || !session) return {};
+  if (!_wf || _wf.at !== session.startAt || _wf.me !== me.id) {
+    const fr = cache.students(klass.code).filter(s => s.id !== me.id && okPhoto(s.photo));
+    _wf = { at: session.startAt, me: me.id, fr: fr.length ? fr[Math.floor(Math.random() * fr.length)].photo : '' };
+  }
+  return { wMine: okPhoto(me.photo), wFriend: _wf.fr };
+}
+const wplName = id => { const f = wordFaces()[id]; return `<div class="wpl-name${f ? ' ph' : ''}">${f ? `<img class="wface" src="${f}" alt="" draggable="false">` : ''}<span>${id === 'wMine' ? '내 접시' : '친구 접시'}</span></div>`; };
+const wordPlate = (id, e, n, strip) => `<div class="wplate${strip ? ' wstrip' : ''}" id="${id}">${wplName(id)}<div class="wpl-in">${strip ? dishR(28) : DISH}${`<span class="wem">${pict(e)}</span>`.repeat(n)}</div></div>`;
 /* 물건을 누르면 다른 접시로 옮겨짐(다시 누르면 돌아옴) — 옮겨 보기는 선택, 답은 그대로 숫자 카드 */
 function initWord(p) {
   if (p && p.kind === 'cmp') {   /* ver 177 비교하기: 물건을 누르면 위아래 짝을 이음선으로(다시 누르면 지움), 짝 없는 물건은 그대로 */
@@ -7803,16 +7875,16 @@ function earlyFace(p) {
     /* ver 178 십 넘기(ten): 내 접시 = 십틀 두 개(왼쪽부터 채움) + 친구 접시 옆(배치 A, 시안 승인) · 묶음(bun): 접시 줄 + 접시 아래 누적 수 */
     const tenCell = i => `<span class="wtfc">${i < p.a ? `<span class="wem">${pict(p.emoji)}</span>` : ''}</span>`;
     const pic = p.kind === 'cmp'
-      ? `<div class="wpic wcmp">${wordPlate('wMine', '내 접시', p.emoji, p.a, 1)}${wordPlate('wFriend', '친구 접시', p.emoji, p.b, 1)}</div>`
+      ? `<div class="wpic wcmp">${wordPlate('wMine', p.emoji, p.a, 1)}${wordPlate('wFriend', p.emoji, p.b, 1)}</div>`
       : p.kind === 'ten'
-      ? `<div class="wpic wten"><div class="wplate" id="wMine"><div class="wpl-name">내 접시</div><div class="wtfrow">
+      ? `<div class="wpic wten"><div class="wplate" id="wMine">${wplName('wMine')}<div class="wtfrow">
            <div class="wtf">${Array.from({ length: 10 }, (_, i) => tenCell(i)).join('')}</div>
            <div class="wtf">${Array.from({ length: 10 }, (_, i) => tenCell(10 + i)).join('')}</div>
-         </div></div>${wordPlate('wFriend', '친구 접시', p.emoji, p.b)}</div>`
+         </div></div>${wordPlate('wFriend', p.emoji, p.b)}</div>`
       : p.kind === 'bun'
       ? `<div class="wpic wbun">${Array.from({ length: p.b }, () =>
           `<div class="wplate bp"><div class="wpl-in">${dishR(24)}${`<span class="wem">${pict(p.emoji)}</span>`.repeat(p.a)}</div><div class="bcnt"></div></div>`).join('')}</div>`
-      : `<div class="wpic">${wordPlate('wMine', '내 접시', p.emoji, p.a)}${wordPlate('wFriend', '친구 접시', p.emoji, p.op === '+' ? p.b : 0)}</div>`;
+      : `<div class="wpic">${wordPlate('wMine', p.emoji, p.a)}${wordPlate('wFriend', p.emoji, p.op === '+' ? p.b : 0)}</div>`;
     /* SEM ⑧ 문장제 대형(v93): 큰 글자 + 문장 속 수(N개) 강조 — 핵심 정보 시각 지원.
        ver 176: 한 줄에 한 문장(사용자 지시). 둘째 문장 = 사건(.wevent), 「내 접시」(.wmine) — 표시는 힌트 때(.hl)만 보임.
        문장 나누기에 뒤돌아보기 정규식((?<=))을 쓰지 않음 — 옛 아이패드 사파리에서 앱 전체가 멈춤.
