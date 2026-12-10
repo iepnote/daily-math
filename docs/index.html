@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 183 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 184 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2013,7 +2013,8 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 183';   // v183(사용자 지시): 큐브 여덟 단계(받아올림 181~184·받아내림 241~244)는 한 회차 5문제 고정(01_levels `count: 5`) — 몇십 − 9 회차가 하루 문제 수 20이면 약 180번 누르기라서
+const APP_VERSION = 'ver 184';   // v184(사용자 지시): 받아내림 큐브 앞의 수(몇십)를 교사가 학생 상세에서 「○부터 ○까지」로 정함(strat.borrowLo·borrowHi, 16_borrow `borrowT` — 기본 20~90 무작위, 같게 두면 그 수만 · 241·242·243 공통)
+// v183(사용자 지시): 큐브 여덟 단계(받아올림 181~184·받아내림 241~244)는 한 회차 5문제 고정(01_levels `count: 5`) — 몇십 − 9 회차가 하루 문제 수 20이면 약 180번 누르기라서
 // v182(사용자 지시): 받아내림 큐브 빼는 수 순서를 몇십 − 9 → 8 → 7 → 6 → 무작위로(옛 1 → … → 9 → 무작위, 옛 1~5 저장값은 처음(9)으로 읽음 — 교사 고르기도 다섯 칸), ④ 덜어 내기에서 위 일 칸 어디를 눌러도 낱개 하나가 내려감
 // v181: 받아내림 큐브 나머지 세 유형(244 자유롭게 식 만들기 → 243 모형 놓고 빼기 → 242 모형 보고 식 쓰기 → 241), 받아내림 빗금 크게, ⚙ 「안내 말 건너뛰기」(prefs.noGuide — 문제·단계 안내를 읽지 않고 바로 시작) · v180: 받아내림 연결큐브 「받아내림 · 식 보고 빼기」(241, 16_borrow) — 십 막대를 풀어 낱개 열 개로, 덜어 내고 답 쓰기. 받아올림 있는 덧셈(148) 다음
 // v179: 문장제 접시 이름표에 학생 얼굴 사진(교사 등록, 128px, 친구는 회차마다 같은 반 한 명 무작위) — students.photo 열(supabase/migration_photo.sql)로 동기화
@@ -7163,6 +7164,14 @@ async function setCarryUT(id, v, key) {   // key: 'borrowB' = 받아내림 큐�
   st[key || 'carryU'] = parseInt(v, 10);
   await Store.updateStudent(s);
 }
+/* ver 184(사용자 지시): 받아내림 큐브 앞의 수의 십(2~9 = 20~90) — k 'lo' = 부터 · 'hi' = 까지. 「부터」가 「까지」를 넘으면 다른 쪽도 같은 값으로 맞춤(그 몇십만 나옴) */
+async function setBorrowTT(id, k, v) {
+  const s = dash.students.find(x => x.id === id); if (!s) return;
+  const st = s.strat || (s.strat = {}), [lo, hi] = borrowT(s); v = parseInt(v, 10);
+  st.borrowLo = k === 'lo' ? v : Math.min(lo, v); st.borrowHi = k === 'hi' ? v : Math.max(hi, v);
+  const a = $('bwlo'), b = $('bwhi'); if (a) a.value = st.borrowLo; if (b) b.value = st.borrowHi;
+  await Store.updateStudent(s);
+}
 /* 시계 칸(v129) — strat.clock[묶음] = 칸 번호. 앱이 연속 3회 정답이면 올리고, 교사가 여기서 되돌림 */
 async function setClockRungT(id, k, v) { const s = dash.students.find(x => x.id === id); if (!s) return; const st = s.strat || (s.strat = {}); (st.clock || (st.clock = {}))[k] = parseInt(v, 10); await Store.updateStudent(s); }
 async function setDailyT(id, v) { const s = dash.students.find(x => x.id === id); if (s) { s.daily = parseInt(v, 10); await Store.updateStudent(s); } }
@@ -7282,6 +7291,7 @@ async function renderStudentDetail(id) {
           <div><b>나눗셈</b> ${box('div', 'fact', '묶어 세기·구구')} ${box('div', 'take', '덜어내기')}</div>
           <div><b>받아올림 큐브</b> 지금 단계 <select onchange="setCarryUT('${s.id}',this.value)" style="font-size:.95rem;padding:.15rem .3rem">${[9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(v => `<option value="${v}" ${carryU(s) === v ? 'selected' : ''}>${v ? `몇십${v} + ${10 - v}` : '랜덤 몇십몇 + 몇'}</option>`).join('')}</select> <span class="dim">(9에서 시작 · 세션 첫 시도 80% 이상이면 자동으로 하나 작아짐, 1 다음은 랜덤 · 모형 옮기기·모형 보고·식 보고 공통 · 큐브 단계는 한 회차 5문제)</span></div>
           <div><b>받아내림 큐브</b> 지금 단계 <select onchange="setCarryUT('${s.id}',this.value,'borrowB')" style="font-size:.95rem;padding:.15rem .3rem">${[9, 8, 7, 6, 0].map(v => `<option value="${v}" ${borrowB(s) === v ? 'selected' : ''}>${v ? `몇십 − ${v}` : '랜덤 몇십몇 − 몇'}</option>`).join('')}</select> <span class="dim">(9에서 시작 · 세션 첫 시도 80% 이상이면 자동으로 하나 작아짐, 6 다음은 랜덤 · 모형 놓고·모형 보고·식 보고 공통 · 큐브 단계는 한 회차 5문제)</span></div>
+          <div><b>앞의 수</b> ${['lo', 'hi'].map((k, i) => `<select id="bw${k}" onchange="setBorrowTT('${s.id}','${k}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${[2, 3, 4, 5, 6, 7, 8, 9].map(t => `<option value="${t}" ${borrowT(s)[i] === t ? 'selected' : ''}>${t}0</option>`).join('')}</select>${i ? '까지' : '부터&nbsp;'}`).join('')} <span class="dim">(받아내림 큐브의 앞의 수 — 40 − 9의 40 · 이 범위의 몇십에서 무작위 · 같게 두면 그 수만 나옴 · 랜덤 칸에서는 그 십의 몇십몇 · 자동으로 바뀌지 않음)</span></div>
           <div><b>시계</b> ${['face', 'set', 'read', 'trip', 'stop', 'flip', 'day'].map(k => { const g = CLOCK_GROUPS[k], cur = Math.min(((s.strat || {}).clock || {})[k] || 0, g.rungs.length - 1); return `${g.label} <select onchange="setClockRungT('${s.id}','${k}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${g.rungs.map((r, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${r.label}</option>`).join('')}</select>`; }).join(' ')} <span class="dim">(연속 3회 정답이면 앱이 올림 · 콤보는 바늘 돌리기 칸)</span></div>`;
     })()}
           <div class="dim stratnote">선택 없음 = 자동 · 복수 선택 시 문제에 맞는 전략으로 자동 분기</div>
@@ -11493,6 +11503,7 @@ function clockMount(p, H) {
      남는 낱개가 1 → 2 → 3 → 4개로 받아올림 큐브(9와 1 → 8과 2 → …)와 같은 10의 짝 순서. 칸이 다섯이라 큐브 세 단계 여섯 회차(243 = 9·8, 242 = 7·6, 241 = 무작위) 안에 무작위까지 간다.
      옛 순서(1 → … → 9 → 0, ver 180·181)로 저장된 1~5는 처음(9)으로 읽는다 — 키·값의 뜻(= 빼는 수)은 그대로라 이관 코드 없음.
      241·242·243 공통(자유 244는 학생이 수를 정함). strat 컬럼에 함께 저장(마이그레이션 없음), 교사 학생 상세에서 직접 고름, 손님은 항상 9
+     앞의 수의 십(ver 184 사용자 지시): 교사가 학생 상세에서 「20부터 90까지」처럼 범위를 정함(strat.borrowLo·borrowHi, borrowT) — 기본 20~90 무작위, 같게 두면 그 수만. 같은 세 단계 공통
    오류 태그(기록 item.tags): reverse(거꾸로 빼기)·count·borrow_missed·borrow_over·other → 09_teacher classifyItem
    ========================================================= */
 const BORROW_IDS = [241, 242, 243];   // 적응 칸을 함께 쓰는 단계
@@ -11501,6 +11512,14 @@ function borrowB(s) {
   const v = st && st.borrowB != null ? +st.borrowB : 9;
   return v === 0 || (v >= 6 && v <= 9) ? v : 9;   // 0 = 무작위(몇십몇 − 몇) — 6 다음 칸. 옛 순서의 1~5·잘못된 값은 처음(9)
 }
+/* 앞의 수의 십(ver 184 사용자 지시 — 교사가 학생 상세에서 정함): strat.borrowLo·borrowHi = 2~9(= 20~90), [부터, 까지]로 돌려줌.
+   없음·잘못된 값은 2·9(= 지금까지처럼 20~90 무작위), 거꾸로 저장돼 있으면 바꿔 읽음. 같게 두면 그 몇십만 나옴. 빼는 수 칸(borrowB)·진급과는 따로 */
+function borrowT(s) {
+  const st = (s || (typeof current !== 'undefined' && current) || {}).strat || {};
+  const ok = (v, d) => { v = +v; return Number.isInteger(v) && v >= 2 && v <= 9 ? v : d; };
+  const lo = ok(st.borrowLo, 2), hi = ok(st.borrowHi, 9);
+  return [Math.min(lo, hi), Math.max(lo, hi)];
+}
 /* 세션 결과로 다음 칸 — 3문제 이상·첫 시도 80% 이상이면 9 → 8 → 7 → 6 → 0, 0이면 그대로. 안 바뀌면 null */
 const borrowNextB = (b, got, total) => total >= 3 && got / total >= .8 && b > 0 ? (b > 6 ? b - 1 : 0) : null;
 async function borrowAdapt(levelId, got, total) {
@@ -11508,12 +11527,12 @@ async function borrowAdapt(levelId, got, total) {
   const nb = borrowNextB(borrowB(current), got, total); if (nb == null) return null;
   (current.strat || (current.strat = {})).borrowB = nb; await Store.updateStudent(current); return nb;
 }
-/* 생성기 — a = 10t + u(t 2~9), u < b ≤ 9(답의 십 자리 1 이상·일 자리 1 이상). 칸 9·8·7·6은 몇십 − b, 0은 u 0~8·b u+1~9. 01_levels가 noRep으로 감싸 호출.
+/* 생성기 — a = 10t + u(t 2~9 — ver 184부터 그 안에서 교사가 정한 범위 borrowT), u < b ≤ 9(답의 십 자리 1 이상·일 자리 1 이상). 칸 9·8·7·6은 몇십 − b, 0은 u 0~8·b u+1~9. 01_levels가 noRep으로 감싸 호출.
    kind 기본 expr. free(244)는 학생이 놓은 뒤 14_carry carryFreeDone이 수를 채움 */
 function borrowGen(kind, bFixed) {
   kind = kind || 'expr';
   if (kind === 'free') return { type: 'carry', kind, op: '-', a: 0, b: 0, t: 0, u: 0, ans: 0 };
-  const cb = bFixed != null ? bFixed : borrowB(), t = R(2, 9);
+  const cb = bFixed != null ? bFixed : borrowB(), [lo, hi] = borrowT(), t = R(lo, hi);   // ver 184: 십은 교사가 정한 범위(기본 2~9)
   const u = cb ? 0 : R(0, 8), b = cb || R(u + 1, 9), a = t * 10 + u;
   return { type: 'carry', kind, op: '-', a, b, t, u, ans: a - b };
 }
