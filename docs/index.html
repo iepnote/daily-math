@@ -2062,6 +2062,7 @@ body{ word-break:keep-all; overflow-wrap:break-word; }
 .tile .v.lv{ font-size:1.3rem; }
 .tile .v.sm{ font-size:1.15rem; margin-top:.45rem; }
 .tile.errstat.warn .v{ color:#C62828; }
+.tile.errstat{ background:#fff; box-shadow:var(--shadow); }   /* 누르는 타일 = 흰 바탕 + 그림자(아이패드에는 hover가 없어서), 보기만 하는 타일 = 옅은 바탕 */
 .tile > select{ display:block; width:100%; font-size:1.05rem; padding:.3rem .4rem; margin-top:.3rem; }
 .tile .tsub{ display:block; margin-top:.35rem; font-size:.85rem; line-height:1.35; }
 .tile button.tsub{ font-size:.9rem; }
@@ -7585,7 +7586,8 @@ async function renderStudentDetail(id, tab) {
             ${okPhoto(s.photo) ? `<button class="btn btn--gray btn-sm" onclick="setPhotoT('${s.id}','')">사진 지우기</button>` : ''}
             <button class="btn btn-sm tdel" onclick="delStudentT('${s.id}')">학생 삭제</button>
           </div>
-          <details class="tinfo"><summary>ⓘ 사진은 어디에 보이나요?</summary>우리 반 카드와 문장제의 「내 접시」·「친구 접시」 이름표에 나와요. ${remote ? '같은 교실 코드를 쓰는 모든 기기(가정 포함)에 함께 보이므로 <b>보호자 동의를 받은 학생만</b> 등록해 주세요.' : '이 기기에만 저장돼요.'}</details>
+          ${remote ? '<div class="dim tsub">사진은 <b>보호자 동의를 받은 학생만</b> 등록해 주세요 — 같은 교실 코드를 쓰는 모든 기기(가정 포함)에 보여요.</div>' : ''}
+          <details class="tinfo"><summary>ⓘ 사진은 어디에 보이나요?</summary>우리 반 카드와 문장제의 「내 접시」·「친구 접시」 이름표에 나와요.${remote ? '' : ' 이 기기에만 저장돼요.'}</details>
         </div>
         <div class="tile s6">
           <div class="k">지금 단계에 쓰는 설정 <span class="dim">— ${lvlNo(lv.id)}. ${esc(lv.name)}</span></div>
