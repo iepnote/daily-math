@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 186 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 187 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2000,6 +2000,55 @@ body{ word-break:keep-all; overflow-wrap:break-word; }
 .chalword .wpic.wbun{ gap:10px; }
 .chalword .bp .wpl-in{ width:146px; }
 
+/* ===== 교사 화면 개편 (ver 187) — 우리 반 카드 · 학생 상세 두 탭(요약 / 맞춤 설정) ===== */
+.tbar{ display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:.9rem; }
+.tbar .tcode{ letter-spacing:.2em; color:var(--accent-strong); font-size:1.05rem; }
+.tbar-r{ margin-left:auto; display:flex; gap:.5rem; align-items:center; }
+.tface{ width:3.2rem; height:3.2rem; border-radius:50%; object-fit:cover; flex:none; display:inline-grid; place-items:center;
+  background:var(--choice-bg); color:var(--accent-strong); font-size:1.5rem; font-weight:800; box-shadow:0 0 0 2px var(--line); }
+.scards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:.8rem; }
+.scard{ font-family:inherit; color:var(--ink); text-align:left; cursor:pointer; background:#fff; border:2px solid var(--line); border-radius:1.1rem;
+  padding:.8rem .9rem; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:.8rem; row-gap:.1rem; align-items:center; box-shadow:var(--shadow); }
+.scard:hover{ border-color:var(--accent-strong); }
+.scard:active{ transform:scale(.99); }
+.scard.warn{ border-color:#EF9A9A; background:#FFFAFA; }
+.scard .tface{ grid-row:1 / span 2; }
+.sc-name{ font-size:1.3rem; display:flex; align-items:center; gap:.45rem; min-width:0; } .sc-name b{ flex:0 1 auto; min-width:2.5em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sc-name .dim{ flex:0 99 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:.95rem; white-space:nowrap; }   /* 좁으면 반/번호부터 줄임 */ .sc-name .tag{ margin-left:auto; white-space:nowrap; }
+.sc-lv{ font-size:1rem; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sc-foot{ grid-column:1 / -1; display:flex; align-items:center; gap:.5rem; margin-top:.5rem; padding-top:.5rem; border-top:1px solid var(--line); }
+.sc-foot > *{ flex:none; white-space:nowrap; }
+.sc-foot .mini{ margin-left:auto; }
+.tguide{ display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; margin-top:1rem; }
+.tstep{ background:var(--bg-soft); border:1px solid var(--line); border-radius:1rem; padding:.8rem 1rem; display:flex; flex-direction:column; gap:.35rem; align-items:flex-start; font-size:1rem; }
+.tstep i{ font-style:normal; width:1.9rem; height:1.9rem; border-radius:50%; background:var(--accent-strong); color:#fff; font-weight:800; display:grid; place-items:center; }
+.tstep.done i{ background:var(--ok); }
+.tstep b{ font-size:1.15rem; } .tstep span{ color:var(--ink-soft); line-height:1.45; }
+.tstep .btn{ margin-top:auto; }
+.tmore{ margin-top:.7rem; text-align:left; } .tmore summary{ cursor:pointer; font-weight:700; color:var(--accent-strong); }
+.thead{ display:flex; align-items:center; gap:.8rem; flex-wrap:wrap; }
+.ttabs{ display:flex; gap:.4rem; margin:.7rem 0 .9rem; border-bottom:2px solid var(--line); }
+.ttab{ font-family:inherit; cursor:pointer; border:none; background:none; font-size:1.2rem; font-weight:800; color:var(--ink-soft);
+  padding:.5rem 1.4rem; border-bottom:4px solid transparent; margin-bottom:-2px; }
+.ttab.sel{ color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
+.tbox{ background:#fff; border:2px solid var(--line); border-radius:1rem; padding:.7rem 1.1rem; margin-bottom:.7rem; text-align:left; }
+.tbox > .k, .tbox > summary{ font-size:1rem; color:var(--ink-soft); font-weight:800; }
+.tbox > summary{ cursor:pointer; }
+.tbox .v{ font-size:1.5rem; font-weight:800; color:var(--accent-strong); }
+.tbox.trow{ display:flex; align-items:center; justify-content:space-between; }
+.tnow{ display:flex; align-items:center; gap:.9rem; flex-wrap:wrap; margin-top:.2rem; }
+.tdaily{ margin-left:auto; font-weight:700; } .tdaily select{ width:auto; font-size:1.05rem; padding:.3rem .5rem; }
+.tinfo{ margin-top:.35rem; font-size:.95rem; line-height:1.5; color:var(--ink-soft); }
+.tinfo summary{ cursor:pointer; font-weight:800; color:var(--accent-strong); display:inline-block; list-style:none; }
+.tinfo summary::-webkit-details-marker{ display:none; }
+.tfr{ margin:0 0 .7rem; display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
+.segs{ display:flex; gap:.4rem; flex-wrap:wrap; margin:.35rem 0; }
+.seg{ font-family:inherit; cursor:pointer; font-size:1.05rem; font-weight:800; padding:.45rem 1rem; border-radius:999px; border:2px solid var(--line); background:#fff; color:var(--ink); }
+.seg.sel{ background:var(--accent-strong); border-color:var(--accent-strong); color:#fff; }
+.stratset > div.wide b{ flex:0 0 auto; margin-right:.6rem; }
+.tmanage{ display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; margin:.6rem 0 .4rem; }
+.tmanage label{ margin:0; }
+.tdel{ margin-left:auto; background:#fff; color:var(--no); box-shadow:inset 0 0 0 2px #F0C9C9; }
+
 </style>
 </head>
 <body>
@@ -2016,7 +2065,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 186';   // v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
+const APP_VERSION = 'ver 187';   // v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
 // v184(사용자 지시): 받아내림 큐브 앞의 수(몇십)를 교사가 학생 상세에서 「○부터 ○까지」로 정함(strat.borrowLo·borrowHi, 16_borrow `borrowT` — 기본 20~90 무작위, 같게 두면 그 수만 · 241·242·243 공통)
 // v183(사용자 지시): 큐브 여덟 단계(받아올림 181~184·받아내림 241~244)는 한 회차 5문제 고정(01_levels `count: 5`) — 몇십 − 9 회차가 하루 문제 수 20이면 약 180번 누르기라서
 // v182(사용자 지시): 받아내림 큐브 빼는 수 순서를 몇십 − 9 → 8 → 7 → 6 → 무작위로(옛 1 → … → 9 → 무작위, 옛 1~5 저장값은 처음(9)으로 읽음 — 교사 고르기도 다섯 칸), ④ 덜어 내기에서 위 일 칸 어디를 눌러도 낱개 하나가 내려감
@@ -7002,6 +7051,7 @@ function frustSignal(sessions, s) {
   if (ss.length < 2) return null;
   const r = x => (x.firstTry || 0) / x.total;
   if (r(ss[0]) >= .4 || r(ss[1]) >= .4) return null;
+  if (ss[0].levelId && migrateLv(ss[0].levelId) !== migrateLv(s.level)) return null;   // ver 187: 그 뒤 단계를 바꿨으면(낮췄든 올렸든) 지난 단계의 신호 — 카드 배지·「한 단계 낮추기」가 이미 한 일을 또 권하지 않게
   let i = LEVEL_ORDER.indexOf(migrateLv(s.level)) - 1;
   while (i >= 0 && OPT_LEVELS.has(LEVEL_ORDER[i])) i--;   // ver 177: 선택 단계(문장제 235·236)는 「단계 낮추기」 추천에서 건너뜀
   return { cur: levelById(s.level), prev: i >= 0 ? levelById(LEVEL_ORDER[i]) : null };
@@ -7044,7 +7094,7 @@ function renderClassCreate() {
     <label>학교 이름 *</label><input id="c-school" type="text" placeholder="예) 햇살초등학교">
     <label>학급 이름</label><input id="c-name" type="text" placeholder="예) 도움반">
     <label>선생님 이름</label><input id="c-teacher" type="text" placeholder="예) 김하늘">
-    <label>비밀번호(PIN) * — 대시보드 입장용</label><input id="c-pin" type="password" inputmode="numeric" placeholder="4자리 이상">
+    <label>비밀번호(PIN) * — 선생님 화면에 들어갈 때 씀</label><input id="c-pin" type="password" inputmode="numeric" placeholder="4자리 이상">
     <div style="display:flex;gap:.8rem;justify-content:center;margin-top:1.2rem">
       <button class="btn btn--teal" style="font-weight:800" onclick="createClass()">만들기</button>
       <button class="btn btn--gray" onclick="renderTeacherLogin()">← 돌아가기</button>
@@ -7063,17 +7113,22 @@ async function createClass() {
   openModal(`<div class="read-sentence">교실이 만들어졌어요!</div>
     <div class="code-big">${code}</div>
     <p class="note">이 코드를 학생(보호자)에게 알려 주세요.<br>학생은 첫 화면에서 이 코드를 넣고 들어옵니다.</p>
-    <button class="btn btn--orange" onclick="closeModal();renderDashboard()">대시보드로</button>`);
+    <button class="btn btn--orange" onclick="closeModal();renderDashboard()">우리 반으로</button>`);
 }
 
-/* ---- 대시보드 ---- */
+/* ---- 우리 반 (ver 187, 사용자 지시 「아동별 카드 · 단순하고 직관적으로」 — 표 → 학생 카드) ----
+   카드는 보기만 하고 누르면 학생 상세로. 표에 있던 단계·하루 문제 수 고르기와 삭제는 학생 상세로 옮김(설계 `설계_교사화면_개편.md` 2.6). */
 function teacherNav(cur) {
+  /* 이름 지름길(tq)로 들어온 학생 기기에서는 「학생 화면」 = 학습으로 돌아가기(다시 잠김), 손님 미리 보기는 감춤 — 통과 상태를 들고 학생 화면으로 나가지 않게 */
   return `<button class="brand">📋 ${esc(klass.school)} ${esc(klass.name)}</button>
-    <button class="${cur === 'dash' ? 'next' : 'set'}" onclick="renderDashboard()">대시보드</button>
+    <button class="${cur === 'dash' ? 'next' : 'set'}" onclick="renderDashboard()">우리 반</button>
     <button class="set" onclick="renderClassSettings()">⚙ 교실 설정</button>
-    <button class="set" onclick="renderStudentPick()">🧒 학생 화면</button>
-    <button class="quit" onclick="teacherOK='';renderStart()">🚪 나가기</button>`;
+    <button class="set" onclick="${tq ? 'teacherQuickBack()' : 'renderStudentPick()'}">🧒 학생 화면</button>
+    ${tq ? '' : `<button class="set" onclick="startGuest()">🎈 손님으로 미리 보기</button>`}
+    <button class="quit" onclick="teacherOK='';tq=null;renderStart()">🚪 나가기</button>`;
 }
+/* 얼굴 — 등록한 사진, 없으면 이름 첫 글자 */
+const tface = s => okPhoto(s.photo) ? `<img class="tface" src="${s.photo}" alt="">` : `<span class="tface">${esc([...(s.name || '?')][0])}</span>`;
 async function renderDashboard() {
   if (teacherOK !== klass.code) { renderTeacherLogin(); return; }
   setNav(teacherNav('dash'));
@@ -7084,56 +7139,55 @@ async function renderDashboard() {
   ]);
   dash = { students, sessions };
   const t = todayStr(), week = daysAgoStr(6);
-  const byStu = id => sessions.filter(s => s.studentId === id);
   const doneToday = students.filter(s => (s.completedDates || []).includes(t)).length;
-  const wk = sessions.filter(s => s.sdate >= week);
-  const wkRate = pct(wk.reduce((a, s) => a + (s.firstTry || 0), 0), wk.reduce((a, s) => a + (s.total || 0), 0));
-
-  const rows = students.length ? students.map(r => {
-    const ss = byStu(r.id), sw = ss.filter(s => s.sdate >= week);
+  const cards = students.map(r => {
+    const ss = sessions.filter(s => s.studentId === r.id), sw = ss.filter(s => s.sdate >= week);
     const rate = pct(sw.reduce((a, s) => a + (s.firstTry || 0), 0), sw.reduce((a, s) => a + (s.total || 0), 0));
-    const onT = (r.completedDates || []).includes(t);
+    const onT = (r.completedDates || []).includes(t), fr = frustSignal(ss, r);
     const last7 = [...Array(7)].map((_, i) => `<i class="${(r.completedDates || []).includes(daysAgoStr(6 - i)) ? 'on' : ''}"></i>`).join('');
-    const rateTag = rate === null ? '<span class="tag off">기록 없음</span>'
-      : `<span class="tag ${rate >= 80 ? 'on' : rate >= 50 ? 'mid' : 'low'}">${rate}%</span>`;
-    return `<tr>
-      <td><b>${esc(r.name)}</b>${r.tag ? `<br><span class="dim">${esc(r.tag)}</span>` : ''}</td>
-      <td>${onT ? '<span class="tag on">완료</span>' : '<span class="tag off">아직</span>'}<br><span class="dim">${r.lastAccess ? '접속 ' + fmtDate(r.lastAccess) : '미접속'}</span></td>
-      <td><span class="mini">${last7}</span><br><span class="dim">누적 ${(r.completedDates || []).length}일</span></td>
-      <td>${rateTag}</td>
-      <td><select onchange="setLevelT('${r.id}',this.value)">${lvlOpts(r.level)}</select></td>
-      <td><select onchange="setDailyT('${r.id}',this.value)">${numOpts(r.daily || DAILY_DEFAULT)}</select></td>
-      <td><button class="btn btn--gray btn-sm" onclick="renderStudentDetail('${r.id}')">상세</button>
-          <button class="del" onclick="delStudentT('${r.id}')">삭제</button></td>
-    </tr>`;
-  }).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--ink-soft);padding:1.4rem">아직 학생이 없습니다. 아래에서 추가해 주세요.</td></tr>`;
-
+    return `<button class="scard${fr ? ' warn' : ''}" onclick="renderStudentDetail('${r.id}','sum')">
+      ${tface(r)}
+      <span class="sc-name"><b>${esc(r.name)}</b>${r.tag ? `<span class="dim">${esc(r.tag)}</span>` : ''}${fr ? '<span class="tag low">단계 낮추기 검토</span>' : ''}</span>
+      <span class="sc-lv">${esc(levelById(r.level).name + clockRungName(r, r.level))}</span>
+      <span class="sc-foot">${onT ? '<span class="tag on">오늘 완료</span>' : `<span class="tag off">아직</span><span class="dim">${r.lastAccess ? '접속 ' + fmtDate(r.lastAccess) : '미접속'}</span>`}
+        <span class="mini" title="최근 7일">${last7}</span>
+        ${rate === null ? '<span class="tag off">기록 없음</span>' : `<span class="tag ${rate >= 80 ? 'on' : rate >= 50 ? 'mid' : 'low'}" title="최근 7일 첫 시도 정답률">정답 ${rate}%</span>`}</span>
+    </button>`;
+  }).join('');
+  /* 처음 쓰는 교실(아직 아무도 들어온 적 없음)에만 세 걸음 안내 */
+  const guide = students.some(s => s.lastAccess) ? '' : `<div class="tguide">
+      <div class="tstep${students.length ? ' done' : ''}"><i>${students.length ? '✓' : 1}</i><b>학생 추가</b><span>이름과 시작 단계를 정해요.</span>
+        <button class="btn btn--orange btn-sm" onclick="openAddStudentT()">＋ 학생 추가</button></div>
+      <div class="tstep"><i>2</i><b>초대 링크 보내기</b><span>링크로 들어오면 교실 코드를 넣지 않아도 돼요. 교실 코드(<b>${klass.code}</b>)를 알려 줘도 됩니다.</span>
+        <button class="btn btn--teal btn-sm" onclick="copyInvite()">🔗 초대 링크</button></div>
+      <div class="tstep"><i>3</i><b>학생 화면에서 이름 누르기</b><span>학생은 자기 이름을 눌러 시작해요. 그 뒤로는 여기 카드에 오늘 한 것이 보입니다.</span></div>
+    </div>`;
   $('wrap').innerHTML = `<div class="card" style="text-align:left">
-    <div class="statrow">
-      <div class="stat"><div class="k">오늘 완료</div><div class="v">${doneToday} / ${students.length}명</div></div>
-      <div class="stat"><div class="k">이번 주 정답률</div><div class="v">${wkRate === null ? '—' : wkRate + '%'}</div></div>
-      <div class="stat"><div class="k">교실 코드</div><div class="v code">${klass.code}</div></div>
-      <div style="margin-left:auto;display:flex;gap:.5rem;align-items:center">
-        <button class="btn btn--orange btn-sm" onclick="startGuest()">🎈 손님으로 미리 보기</button>
-        <button class="btn btn--teal btn-sm" onclick="copyInvite()">🔗 초대 링크</button>
-        <button class="btn btn--purple btn-sm" onclick="openPrintModal()">🖨 학습지 출력</button>
-        <button class="btn btn--gray btn-sm" onclick="renderDashboard()">🔄 새로고침</button>
-      </div>
+    <div class="tbar">
+      <span class="read-sentence" style="margin:0">${students.length ? `오늘 ${students.length}명 중 <b>${doneToday}명</b> 완료` : '아직 학생이 없어요'}</span>
+      <span class="dim">교실 코드 <b class="tcode">${klass.code}</b></span>
+      <span class="tbar-r">
+        <button class="btn btn--orange btn-sm" onclick="openAddStudentT()">＋ 학생 추가</button>
+        <button class="btn btn--purple btn-sm" onclick="openPrintModal()">🖨 학습지</button>
+        <button class="btn btn--gray btn-sm" onclick="renderDashboard()" title="새로고침">🔄</button>
+      </span>
     </div>
-    <div class="scroll"><table>
-      <thead><tr><th>이름</th><th>오늘</th><th>최근 7일</th><th>정답률(7일)</th><th>단계</th><th>하루</th><th></th></tr></thead>
-      <tbody>${rows}</tbody></table></div>
-
-    <div class="read-sentence" style="font-size:1.2rem;margin-top:1.2rem">학생 추가</div>
-    <div class="frow" style="align-items:flex-end"><div><label>이름 *</label><input id="d-name" type="text" placeholder="별명·이니셜 권장"></div>
-      <div><label>반/번호(선택)</label><input id="d-tag" type="text"></div>
-      <div><label>시작 단계</label><select id="d-lvl">${lvlOpts(1)}</select></div>
-      <div><label>하루 문제 수</label><select id="d-num">${numOpts(DAILY_DEFAULT)}</select></div>
-      <div style="flex:0 0 auto;margin-bottom:5px"><button class="btn btn--teal" style="padding:.62rem 1.3rem;font-size:1.2rem" onclick="addStudentT()">추가</button></div></div>
-    <div class="note" style="margin-top:1.4rem">학생은 첫 화면에서 교실 코드 <b>${klass.code}</b>를 넣은 뒤, 자기 이름을 눌러 시작합니다.<br>
-    <b>🔗 초대 링크</b>를 보내면 코드 입력 없이 이름만 누르면 돼요.<br>
-    📈 단계는 <b>연속 2회 스스로(힌트 없이) 80% 이상</b> 맞히면 자동으로 올라갑니다. 표의 단계 선택으로 언제든 조정할 수 있어요.</div>
+    ${students.length ? `<div class="scards">${cards}</div>` : ''}
+    ${guide}
   </div>`;
+}
+function openAddStudentT() {
+  openModal(`<div class="read-sentence" style="text-align:center">학생 추가</div>
+    <label>이름 *</label><input id="d-name" type="text" placeholder="별명·이니셜 권장" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing)addStudentT()">
+    <label>시작 단계</label><select id="d-lvl">${lvlOpts(1)}</select>
+    <label>하루 문제 수</label><select id="d-num">${numOpts(DAILY_DEFAULT)}</select>
+    <details class="tmore"><summary>더 적기</summary><label>반/번호 — 같은 이름이 있을 때 구분</label><input id="d-tag" type="text" autocomplete="off"></details>
+    <div class="dim" style="margin-top:.6rem">단계와 문제 수는 나중에 학생 카드를 눌러 언제든 바꿀 수 있어요.</div>
+    <div style="display:flex;gap:.8rem;justify-content:center;margin-top:.8rem">
+      <button class="btn btn--orange" style="font-size:1.2rem;padding:.55rem 1.6rem" onclick="addStudentT()">추가</button>
+      <button class="btn btn--gray" style="font-size:1.2rem;padding:.55rem 1.6rem" onclick="closeModal()">취소</button>
+    </div>`, '460px');
+  $('d-name').focus();
 }
 /* ---- 초대 링크: 열면 교실 코드가 자동 입력됨(?code=) ---- */
 function inviteUrl() {
@@ -7190,13 +7244,17 @@ async function addStudentT() {
   if (!name) { alert('이름을 적어 주세요.'); return; }
   const tag = val('d-tag');
   if (dash.students.some(s => s.name === name && (s.tag || '') === tag)) { alert('이미 있는 학생이에요.'); return; }
+  if (addStudentT.busy) return; addStudentT.busy = true;   // 저장을 기다리는 동안 한 번 더 눌려도(Enter 두 번·단추 두 번) 같은 학생이 둘 생기지 않게
+  try { await addStudentT.save(name, tag); } finally { addStudentT.busy = false; }
+  closeModal(); renderDashboard();
+}
+addStudentT.save = async (name, tag) => {
   await Store.addStudent({
     id: uid(), classCode: klass.code, name, tag,
     level: parseInt(val('d-lvl'), 10) || 1, daily: parseInt(val('d-num'), 10) || DAILY_DEFAULT,
     completedDates: [], lastAccess: null, createdAt: new Date().toISOString(),
   });
-  renderDashboard();
-}
+};
 
 /* ---- 이름 바꾸기 (v110) — 기록은 id로 묶여 있어 이름만 바꾸면 됨(구분 태그는 그대로) ---- */
 /* ver 179 학생 사진 — 고른 그림의 가운데를 정사각형으로 잘라 128px JPEG로 줄여 저장(원본은 어디에도 남기지 않음) */
@@ -7256,7 +7314,7 @@ async function teacherQuickTry() {
   dash = { students: await Store.listStudents(klass.code), sessions: [] };   // current를 먼저 저장하지 않는다 — 다른 기기에서 교사가 바꿔 둔 설정을 옛 값으로 덮지 않게
   const s = dash.students.find(x => x.id === id); if (!s) { renderStudentPick(); return; }
   tq = { id, key: tqKey(s) }; teacherOK = klass.code;
-  renderStudentDetail(id);
+  renderStudentDetail(id, 'sum');
 }
 function teacherQuickBack() {
   const q = tq; tq = null; teacherOK = '';
@@ -7267,9 +7325,61 @@ function teacherQuickBack() {
   if ((current.completedDates || []).includes(todayStr())) renderCalendar(false); else startSession();
 }
 
-/* ---- 학생 상세 ---- */
-async function renderStudentDetail(id) {
+/* ---- 학생 상세 (ver 187 — 탭 둘: 「요약」 지금 단계·기록 / 「맞춤 설정」 힌트·전략·보이는 단계·학생 관리) ---- */
+/* 「지금 단계에 쓰는 설정」에 보일 줄 — 힌트가 전략 체크박스를 실제로 읽는 단계만(06_study routeHint: 덧셈 = 답 20 이하·두 자리 이하,
+   뺄셈 = 앞의 수 20 이하·두 자리 이하, 곱셈 = 한 자리 ×, 나눗셈). 읽히지 않는 체크박스는 눌러도 달라지는 것이 없어 보이지 않게 한다.
+   새 단계를 넣으면 여기에도 — tests/v187_check.js가 모든 단계의 생성기를 돌려 이 표와 견준다. */
+const STRAT_ROWS = {
+  add: [120, 122, 123, 125, 129, 130, 131, 143, 144, 145, 146, 148, 165, 167, 168, 169, 170, 171, 172, 173],
+  sub: [121, 122, 124, 125, 132, 133, 134, 147, 149, 174, 175, 176, 177, 178, 179, 180],
+  mul: [155, 156, 157, 158, 159],
+  div: [163],
+  carry: [181, 182, 183, 184],
+  borrow: [241, 242, 243, 244],
+};
+function stratRows(lv) {
+  const l = levelById(lv) || {};
+  return l.group ? ['clock'] : Object.keys(STRAT_ROWS).filter(k => STRAT_ROWS[k].includes(l.id));
+}
+const HINT_LV = [['normal', '기본', '틀리면 1차 단서 → 또 틀리면 2차 자세히'], ['wait', '첫 오답은 발문만', '처음 틀리면 말로만 다시 묻고(스스로 다시) → 또 틀리면 단서'],
+  ['strong', '처음부터 자세히', '강한 지원 — 처음 틀릴 때부터 자세히'], ['off', '끄기', '힌트 없이 스스로 다시 해 봄']];
+let detTab = 'sum';   // 열려 있는 탭 — 이름·사진·단계를 바꿔 다시 그릴 때 그대로 둠
+function detTabT(t) { detTab = t; ['sum', 'set'].forEach(k => { $('dt-' + k).classList.toggle('sel', k === t); $('dp-' + k).classList.toggle('hidden', k !== t); }); }
+function pickHintT(id, v, b) {
+  b.parentNode.querySelectorAll('.seg').forEach(x => x.classList.toggle('sel', x === b));
+  $('hintdesc').textContent = HINT_LV.find(h => h[0] === v)[2];
+  setHintLvT(id, v);
+}
+/* 단계 바꾸기 창 — 학생용 「📚 단계」와 같은 영역 탭(lvPickerHtml 공용). 교사는 노출 단계와 상관없이 전체를 봄.
+   시계 묶음 이름 = 단계만 바꿈(저장된 칸 그대로 — 옛 고르기 칸과 같음), 칸 단추 = 그 칸으로 */
+function openLevelPickerT(id, tabIdx) {
+  const s = dash.students.find(x => x.id === id); if (!s) return;
+  const cur = migrateLv(s.level), R = (s.strat || {}).clock || {};
+  if (tabIdx === undefined) tabIdx = Math.max(0, LEVEL_BANDS.findIndex(b => b.ids.includes(cur)));
+  const pk = lvPickerHtml(tabIdx, null, i => `openLevelPickerT('${id}',${i})`, l => {
+    const btn = `<button class="opt ${l.id === cur ? 'sel' : ''}" onclick="pickLevelT('${id}',${l.id})">${lvlNo(l.id)}. ${l.name}</button>`;
+    const rs = l.group && !CLOCK_GROUPS[l.group].follow ? CLOCK_GROUPS[l.group].rungs : [];
+    if (!rs.length) return btn;
+    const ri = Math.min(R[l.group] || 0, rs.length - 1);
+    return `<div class="lvclk">${btn}<div class="rungrow">${rs.map((r, i) => `<button class="rung ${i === ri ? 'sel' : ''}" onclick="pickLevelT('${id}',${l.id},${i})">${r.label}</button>`).join('')}</div></div>`;
+  });
+  openModal(`<div class="read-sentence" style="font-size:1.4rem;margin-bottom:.4rem;text-align:center">단계 바꾸기 — ${esc(s.name)}</div>
+    <div class="lvtabs">${pk.tabs}</div>
+    <div class="lvlist" style="text-align:left;max-height:54vh;overflow:auto">${pk.html}</div>
+    <div style="text-align:center;margin-top:.6rem"><button class="btn btn--gray" onclick="closeModal()">닫기</button></div>`, '760px');
+}
+async function pickLevelT(id, lv, rung) {
+  if (Number.isInteger(rung)) await setClockRungT(id, levelById(lv).group, rung);
+  await setLevelT(id, lv); closeModal(); renderStudentDetail(id);
+}
+async function lowerLevelT(id, to) {
+  const s = dash.students.find(x => x.id === id);
+  if (!s || !confirm(`${s.name} 학생을 「${levelById(to).name}」 단계로 낮출까요?`)) return;
+  await setLevelT(id, to); renderStudentDetail(id);
+}
+async function renderStudentDetail(id, tab) {
   if (teacherOK !== klass.code) { renderTeacherLogin(); return; }
+  if (tab) detTab = tab;
   setNav(teacherNav('detail'));
   const s = dash.students.find(x => x.id === id); if (!s) { renderDashboard(); return; }
   const sessions = await Store.listSessions(klass.code, { studentId: id });
@@ -7298,63 +7408,97 @@ async function renderStudentDetail(id) {
          <div id="moreBtn" style="text-align:center;margin-top:.5rem"><button class="btn btn--gray btn-sm" onclick="$('moreSess').classList.remove('hidden');$('moreBtn').remove()">… 더보기 (지난 기록 ${all.length - 3}개)</button></div>`
       : '')
     : `<div class="note" style="padding:1.5rem">아직 학습 기록이 없어요.</div>`;
+  const lv = levelById(s.level), e = errSignal(sessions), fr = frustSignal(sessions, s), remote = Store.mode() === 'remote';
+  /* 설정 줄 — 지금 단계에 쓰는 것(now)만 위에, 나머지는 「다른 설정 모두 보기」에(같은 줄을 두 번 그리지 않음 — 고르기 칸 id가 겹치지 않게) */
+  const chk = (k, v) => ((s.strat && s.strat[k]) || []).includes(v) ? 'checked' : '';
+  const box = (k, v, l) => `<label><input type="checkbox" ${chk(k, v)} onchange="setStratT('${s.id}','${k}','${v}',this.checked)">${l}</label>`;
+  const info = t => `<details class="tinfo"><summary>ⓘ 설명</summary>${t}</details>`;
+  /* 큐브 앞의 수 「○부터 ○까지」 한 줄(ver 184·185) — f(s) = [부터, 까지], opts = 고를 십 */
+  const tRow = (pre, f, opts) => `<div class="wide"><b>앞의 수</b> ${['lo', 'hi'].map((k, i) => `<select id="${pre}${k}" onchange="setCubeTT('${s.id}','${pre}','${k}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${opts.map(t => `<option value="${t}" ${f(s)[i] === t ? 'selected' : ''}>${t}0</option>`).join('')}</select>${i ? '까지' : '부터&nbsp;'}`).join('')}</div>`;
+  const clockSel = k => { const g = CLOCK_GROUPS[k], cur = Math.min(((s.strat || {}).clock || {})[k] || 0, g.rungs.length - 1); return `${g.label} <select onchange="setClockRungT('${s.id}','${k}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${g.rungs.map((r, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${r.label}</option>`).join('')}</select>`; };
+  const CK = ['face', 'set', 'read', 'trip', 'stop', 'flip', 'day'], ck = lv.group ? (CLOCK_GROUPS[lv.group].follow || lv.group) : '';   // 콤보는 바늘 돌리기 칸을 따라감
+  const row = {
+    add: `<div><b>덧셈</b> ${box('add', 'all', '모두 세기')} ${box('add', 'on', '이어 세기')} ${box('add', 'double', '같은 수 더하기')} ${box('add', 'near', '같은 수+1')} ${box('add', 'ten', '10 만들기')} ${box('add', 'jump', '수직선 점프')}</div>`,
+    sub: `<div><b>뺄셈</b> ${box('sub', 'take', '덜어내기')} ${box('sub', 'back', '거꾸로 세기')} ${box('sub', 'bridge', '빼는 수 가르기')} ${box('sub', 'ten', '10에서 빼기')} ${box('sub', 'jump', '수직선 점프')}</div>`,
+    mul: `<div><b>곱셈</b> ${box('mul', 'group', '묶음 세기')} ${box('mul', 'skip', '뛰어 세기')} ${box('mul', 'quad', '몇씩 몇묶음(4분면)')} ${box('mul', 'swap', '교환')}</div>`,
+    div: `<div><b>나눗셈</b> ${box('div', 'fact', '묶어 세기·구구')} ${box('div', 'take', '덜어내기')}</div>`,
+    carry: `<div class="wide"><b>받아올림 큐브</b> 지금 칸 <select onchange="setCarryUT('${s.id}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${[9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(v => `<option value="${v}" ${carryU(s) === v ? 'selected' : ''}>${v ? `몇십${v} + ${10 - v}` : '랜덤 몇십몇 + 몇'}</option>`).join('')}</select></div>
+      ${tRow('carry', carryT, [1, 2, 3, 4, 5, 6, 7, 8])}
+      ${info('칸은 9에서 시작해, 한 회차 첫 시도 80% 이상이면 앱이 하나씩 작게 바꿉니다(1 다음은 랜덤). 모형 옮기기·모형 보고·식 보고 공통이고 큐브 단계는 한 회차 10문제예요. <b>앞의 수</b>는 39 + 1의 30 — 고른 범위의 십에서 무작위로 나오고, 같게 두면 그 십만 나옵니다. 앞의 수는 앱이 바꾸지 않아요.')}`,
+    borrow: `<div class="wide"><b>받아내림 큐브</b> 지금 칸 <select onchange="setCarryUT('${s.id}',this.value,'borrowB')" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${[9, 8, 7, 6, 0].map(v => `<option value="${v}" ${borrowB(s) === v ? 'selected' : ''}>${v ? `몇십 − ${v}` : '랜덤 몇십몇 − 몇'}</option>`).join('')}</select></div>
+      ${tRow('borrow', borrowT, [2, 3, 4, 5, 6, 7, 8, 9])}
+      ${info('칸은 9에서 시작해, 한 회차 첫 시도 80% 이상이면 앱이 하나씩 작게 바꿉니다(6 다음은 랜덤). 모형 놓고·모형 보고·식 보고 공통이고 큐브 단계는 한 회차 10문제예요. <b>앞의 수</b>는 40 − 9의 40 — 고른 범위의 몇십에서 무작위로 나오고, 같게 두면 그 수만 나옵니다(랜덤 칸에서는 그 십의 몇십몇). 앞의 수는 앱이 바꾸지 않아요.')}`,
+    clock: `<div class="wide"><b>시계</b> ${ck ? clockSel(ck) : ''}</div>${info('연속 3회 정답이면 앱이 다음 칸으로 올립니다. 콤보 돌리기는 바늘 돌리기 칸을 따라가요.')}`,
+  };
+  const now = stratRows(s.level), auto = '<div class="dim stratnote">선택 없음 = 자동 · 여러 개를 고르면 문제에 맞는 전략으로 자동 분기</div>';
+  const hasBox = a => a.some(k => ['add', 'sub', 'mul', 'div'].includes(k));
+  const rest = ['add', 'sub', 'mul', 'div', 'carry', 'borrow'].filter(k => !now.includes(k));
+  const restClock = CK.filter(k => k !== ck);
+  const hv = ['wait', 'strong', 'off'].includes(s.hintLv) ? s.hintLv : 'normal';
+  const sql = (ok, what, file) => (remote && !ok) ? `<div class="note">⚠ ${what} 다른 기기와 동기화하려면 Supabase SQL Editor에서 <b>supabase/${file}</b>의 한 줄을 실행해 주세요. 실행 전에는 이 기기에만 저장됩니다.</div>` : '';
   $('wrap').innerHTML = `<div class="card" style="text-align:left">
-    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+    <div class="thead">
       ${tq && tq.id === s.id ? `<button class="btn btn--orange btn-sm" style="font-weight:800" onclick="teacherQuickBack()">▶ 학습으로 돌아가기</button>` : ''}
-      <button class="btn btn--gray btn-sm" onclick="renderDashboard()">← 대시보드</button>
+      <button class="btn btn--gray btn-sm" onclick="renderDashboard()">← 우리 반</button>
+      ${tface(s)}
       <span class="read-sentence" style="font-size:1.4rem;margin:0">${esc(s.name)}${s.tag ? ` <span class="dim">(${esc(s.tag)})</span>` : ''}</span>
-      <button class="btn btn--gray btn-sm" onclick="renameStudentT('${s.id}')" title="이름 바꾸기">✏️ 이름 바꾸기</button>
-      ${okPhoto(s.photo) ? `<img class="wface" src="${s.photo}" alt="등록된 사진">` : ''}
-      <label class="btn btn--gray btn-sm" title="문장제 접시 이름표에 쓰는 얼굴 사진">📷 사진 ${okPhoto(s.photo) ? '바꾸기' : '등록'}<input type="file" accept="image/*" hidden onchange="pickPhotoT('${s.id}',this)"></label>
-      ${okPhoto(s.photo) ? `<button class="btn btn--gray btn-sm" onclick="setPhotoT('${s.id}','')">사진 지우기</button>` : ''}
     </div>
-    <div class="dim" style="margin-top:.4rem;font-size:.9rem">사진은 문장제의 「내 접시」·「친구 접시」 이름표에 나와요. ${Store.mode() === 'remote' ? '같은 교실 코드를 쓰는 모든 기기(가정 포함)에 함께 보이므로 <b>보호자 동의를 받은 학생만</b> 등록해 주세요.' : '이 기기에만 저장돼요.'}</div>
-    ${(Store.mode() === 'remote' && !PHOTO_OK) ? `<div class="note">⚠ 사진을 다른 기기와 동기화하려면 Supabase SQL Editor에서
-      <b>supabase/migration_photo.sql</b>의 한 줄을 실행해 주세요. 실행 전에는 이 기기에만 저장됩니다.</div>` : ''}
-    <div class="statrow" style="margin-top:.8rem">
-      <div class="stat"><div class="k">누적 학습일</div><div class="v">${(s.completedDates || []).length}일</div></div>
-      <div class="stat"><div class="k">정답률(7일)</div><div class="v">${rate7 === null ? '—' : rate7 + '%'}</div></div>
-      ${(() => { /* 3차(v103): 🐢 박스 → 오류 분석 박스(클릭=상세). 느림 정보는 상세 페이지·문제별 태그로 흡수. 좌절 신호가 있으면 최우선 표시 */
-      const e = errSignal(sessions), fr = frustSignal(sessions, s);
-      /* 라벨·값에 이모지를 넣지 않는다(v104, 사용자 지시) — 다른 stat 박스와 낱말 시작 정렬 통일 */
-      return `<div class="stat errstat ${fr ? 'warn' : ''}" onclick="renderErrDetail('${s.id}')" title="상세 오류 분석 보기">
-        <div class="k">오류 분석</div><div class="v">${fr ? '단계 조정 검토 ▸' : e ? ERR_NAME[e.key] + ' 오류 ▸' : '기록 쌓는 중 ▸'}</div></div>`;
-    })()}
-      <div class="stat grow errstat" onclick="openLvSetPicker('${s.id}')" title="학생 단계 선택 화면에 보여줄 단계 고르기">
-        <div class="k">현재 단계 · 노출 ${s.lvSet && s.lvSet.length ? s.lvSet.length + '개' : '전체'}</div><div class="v">${esc(levelById(s.level).name + clockRungName(s, s.level))} ▸</div></div>
-      <div class="stat grow"><div class="k">힌트 지원 (개별화)</div>
-        <select onchange="setHintLvT('${s.id}',this.value)" style="font-size:1rem;padding:.3rem .4rem;margin-top:.2rem">
-          ${[['normal', '기본: 1차 단서 → 2차 자세히'], ['wait', '첫 오답은 발문만(스스로 다시) → 2차 단서'], ['strong', '강한 지원: 처음부터 자세히'], ['off', '힌트 끄기(스스로 재시도)']]
-      .map(([v, l]) => `<option value="${v}" ${(s.hintLv === 'wait' || s.hintLv === 'strong' || s.hintLv === 'off' ? s.hintLv : 'normal') === v ? 'selected' : ''}>${l}</option>`).join('')}
-        </select></div>
-      <div class="stat full"><div class="k">연산 전략 (개별화)</div>
-        <div class="stratset">
-          ${(() => {
-      const chk = (k, v) => ((s.strat && s.strat[k]) || []).includes(v) ? 'checked' : '';
-      /* 큐브 앞의 수 「○부터 ○까지」 한 줄(ver 184·185) — f(s) = [부터, 까지], opts = 고를 십 */
-      const tRow = (pre, f, opts, note) => `<div><b>앞의 수</b> ${['lo', 'hi'].map((k, i) => `<select id="${pre}${k}" onchange="setCubeTT('${s.id}','${pre}','${k}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${opts.map(t => `<option value="${t}" ${f(s)[i] === t ? 'selected' : ''}>${t}0</option>`).join('')}</select>${i ? '까지' : '부터&nbsp;'}`).join('')} <span class="dim">(${note})</span></div>`;
-      const box = (k, v, l) => `<label><input type="checkbox" ${chk(k, v)} onchange="setStratT('${s.id}','${k}','${v}',this.checked)">${l}</label>`;
-      return `<div><b>덧셈</b> ${box('add', 'all', '모두 세기')} ${box('add', 'on', '이어 세기')} ${box('add', 'double', '같은 수 더하기')} ${box('add', 'near', '같은 수+1')} ${box('add', 'ten', '10 만들기')} ${box('add', 'jump', '수직선 점프')}</div>
-          <div><b>뺄셈</b> ${box('sub', 'take', '덜어내기')} ${box('sub', 'back', '거꾸로 세기')} ${box('sub', 'bridge', '빼는 수 가르기')} ${box('sub', 'ten', '10에서 빼기')} ${box('sub', 'jump', '수직선 점프')}</div>
-          <div><b>곱셈</b> ${box('mul', 'group', '묶음 세기')} ${box('mul', 'skip', '뛰어 세기')} ${box('mul', 'quad', '몇씩 몇묶음(4분면)')} ${box('mul', 'swap', '교환')}</div>
-          <div><b>나눗셈</b> ${box('div', 'fact', '묶어 세기·구구')} ${box('div', 'take', '덜어내기')}</div>
-          <div><b>받아올림 큐브</b> 지금 단계 <select onchange="setCarryUT('${s.id}',this.value)" style="font-size:.95rem;padding:.15rem .3rem">${[9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(v => `<option value="${v}" ${carryU(s) === v ? 'selected' : ''}>${v ? `몇십${v} + ${10 - v}` : '랜덤 몇십몇 + 몇'}</option>`).join('')}</select> <span class="dim">(9에서 시작 · 세션 첫 시도 80% 이상이면 자동으로 하나 작아짐, 1 다음은 랜덤 · 모형 옮기기·모형 보고·식 보고 공통 · 큐브 단계는 한 회차 10문제)</span></div>
-          ${tRow('carry', carryT, [1, 2, 3, 4, 5, 6, 7, 8], '받아올림 큐브의 앞의 수 — 39 + 1의 30 · 이 범위의 십에서 무작위 · 같게 두면 그 십만 나옴 · 자동으로 바뀌지 않음')}
-          <div><b>받아내림 큐브</b> 지금 단계 <select onchange="setCarryUT('${s.id}',this.value,'borrowB')" style="font-size:.95rem;padding:.15rem .3rem">${[9, 8, 7, 6, 0].map(v => `<option value="${v}" ${borrowB(s) === v ? 'selected' : ''}>${v ? `몇십 − ${v}` : '랜덤 몇십몇 − 몇'}</option>`).join('')}</select> <span class="dim">(9에서 시작 · 세션 첫 시도 80% 이상이면 자동으로 하나 작아짐, 6 다음은 랜덤 · 모형 놓고·모형 보고·식 보고 공통 · 큐브 단계는 한 회차 10문제)</span></div>
-          ${tRow('borrow', borrowT, [2, 3, 4, 5, 6, 7, 8, 9], '받아내림 큐브의 앞의 수 — 40 − 9의 40 · 이 범위의 몇십에서 무작위 · 같게 두면 그 수만 나옴 · 랜덤 칸에서는 그 십의 몇십몇 · 자동으로 바뀌지 않음')}
-          <div><b>시계</b> ${['face', 'set', 'read', 'trip', 'stop', 'flip', 'day'].map(k => { const g = CLOCK_GROUPS[k], cur = Math.min(((s.strat || {}).clock || {})[k] || 0, g.rungs.length - 1); return `${g.label} <select onchange="setClockRungT('${s.id}','${k}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${g.rungs.map((r, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${r.label}</option>`).join('')}</select>`; }).join(' ')} <span class="dim">(연속 3회 정답이면 앱이 올림 · 콤보는 바늘 돌리기 칸)</span></div>`;
-    })()}
-          <div class="dim stratnote">선택 없음 = 자동 · 복수 선택 시 문제에 맞는 전략으로 자동 분기</div>
-        </div></div>
+    <div class="ttabs">
+      <button id="dt-sum" class="ttab ${detTab === 'sum' ? 'sel' : ''}" onclick="detTabT('sum')">요약</button>
+      <button id="dt-set" class="ttab ${detTab === 'set' ? 'sel' : ''}" onclick="detTabT('set')">맞춤 설정</button>
     </div>
-    ${(Store.mode() === 'remote' && typeof HINTLV_OK !== 'undefined' && !HINTLV_OK) ? `<div class="note">⚠ 힌트 지원 설정을 다른 기기와 동기화하려면 Supabase SQL Editor에서
-      <b>supabase/migration_hint.sql</b>의 한 줄을 실행해 주세요. 실행 전에는 이 기기에만 적용됩니다.</div>` : ''}
-    ${(Store.mode() === 'remote' && typeof STRAT_OK !== 'undefined' && !STRAT_OK) ? `<div class="note">⚠ 연산 전략 설정을 다른 기기와 동기화하려면 Supabase SQL Editor에서
-      <b>supabase/migration_strat.sql</b>의 한 줄을 실행해 주세요. 실행 전에는 이 기기에만 적용됩니다.</div>` : ''}
-    ${(Store.mode() === 'remote' && typeof LVSET_OK !== 'undefined' && !LVSET_OK) ? `<div class="note">⚠ 노출 단계 설정을 다른 기기와 동기화하려면 Supabase SQL Editor에서
-      <b>supabase/migration_lvset.sql</b>의 한 줄을 실행해 주세요. 실행 전에는 이 기기에만 적용됩니다.</div>` : ''}
-    <div class="read-sentence" style="font-size:1.15rem;margin-top:1rem">학습 기록 <span class="dim">(누르면 문제별로 펼쳐져요 · 🐢 = 첫 시도 정답인데 ${SLOW_MS / 1000}초 이상 — 정확하지만 유창성 연습이 필요한 문제)</span></div>
-    ${rows}
+
+    <div id="dp-sum" class="${detTab === 'sum' ? '' : 'hidden'}">
+      <div class="statrow">
+        <div class="stat"><div class="k">누적 학습일</div><div class="v">${(s.completedDates || []).length}일</div></div>
+        <div class="stat"><div class="k">정답률(7일)</div><div class="v">${rate7 === null ? '—' : rate7 + '%'}</div></div>
+        <div class="stat grow errstat ${fr ? 'warn' : ''}" onclick="renderErrDetail('${s.id}')" title="상세 오류 분석 보기">
+          <div class="k">오류 분석</div><div class="v">${fr ? '단계 조정 검토 ▸' : e ? ERR_NAME[e.key] + ' 오류 ▸' : '기록 쌓는 중 ▸'}</div></div>
+      </div>
+      ${fr ? `<div class="frustsig tfr">⚠ 최근 2회 학습의 첫 시도 정답률이 40% 미만이에요. <b>단계 낮추기</b>를 검토해 보세요.
+        ${fr.prev ? `<button class="btn btn--orange btn-sm" onclick="lowerLevelT('${s.id}',${fr.prev.id})">한 단계 낮추기 → ${lvlNo(fr.prev.id)}. ${esc(fr.prev.name)}</button>` : ''}
+        <span class="dim">앱이 스스로 낮추지는 않아요.</span></div>` : ''}
+      <div class="tbox">
+        <div class="k">지금 단계</div>
+        <div class="tnow"><span class="v">${lvlNo(lv.id)}. ${esc(lv.name + clockRungName(s, s.level))}</span>
+          <button class="btn btn--orange btn-sm" onclick="openLevelPickerT('${s.id}')">단계 바꾸기</button>
+          <span class="tdaily">하루 <select onchange="setDailyT('${s.id}',this.value)">${numOpts(s.daily || DAILY_DEFAULT)}</select>${lv.count ? ` <span class="dim">이 단계는 한 회차 ${lv.count}문제로 고정</span>` : ''}</span></div>
+        <details class="tinfo"><summary>ⓘ 단계는 언제 올라가나요?</summary>같은 단계를 <b>연속 2회 스스로(힌트 없이) 80% 이상</b> 맞히면 다음 단계로 자동으로 올라갑니다. 「맞춤 설정」에서 학생에게 보이는 단계를 골라 두었으면 그 안에서만 올라가요. 내리는 것은 선생님만 합니다.</details>
+      </div>
+      <div class="read-sentence" style="font-size:1.15rem;margin-top:1rem">최근 학습 <span class="dim">(누르면 문제별로 펼쳐져요 · 🐢 = 첫 시도 정답인데 ${SLOW_MS / 1000}초 이상 — 정확하지만 유창성 연습이 필요한 문제)</span></div>
+      ${rows}
+    </div>
+
+    <div id="dp-set" class="${detTab === 'set' ? '' : 'hidden'}">
+      <div class="tbox">
+        <div class="k">힌트 지원</div>
+        <div class="segs">${HINT_LV.map(([v, l]) => `<button class="seg ${v === hv ? 'sel' : ''}" onclick="pickHintT('${s.id}','${v}',this)">${l}</button>`).join('')}</div>
+        <div id="hintdesc" class="dim">${HINT_LV.find(h => h[0] === hv)[2]}</div>
+      </div>
+      <div class="tbox">
+        <div class="k">지금 단계에 쓰는 설정 <span class="dim">— ${lvlNo(lv.id)}. ${esc(lv.name)}</span></div>
+        <div class="stratset">${now.length ? now.map(k => row[k]).join('') + (hasBox(now) ? auto : '') : '<div class="dim" style="font-size:1rem">이 단계는 힌트가 정해져 있어요. 고를 것이 없습니다.</div>'}</div>
+      </div>
+      <div class="tbox trow errstat" onclick="openLvSetPicker('${s.id}')" title="학생 단계 선택 화면에 보여줄 단계 고르기">
+        <div class="k">학생에게 보이는 단계</div><div class="v">${s.lvSet && s.lvSet.length ? s.lvSet.length + '개' : '전체'} ▸</div>
+      </div>
+      <details class="tbox tfold"><summary>다른 설정 모두 보기 <span class="dim">— 지금 단계에서는 쓰이지 않는 것</span></summary>
+        <div class="stratset">${rest.map(k => row[k]).join('')}<div class="wide"><b>시계</b> ${restClock.map(clockSel).join(' ')}</div>${hasBox(rest) ? auto : ''}</div>
+      </details>
+      <details class="tbox tfold"><summary>학생 관리 <span class="dim">— 이름 · 사진 · 삭제</span></summary>
+        <div class="tmanage">
+          <button class="btn btn--gray btn-sm" onclick="renameStudentT('${s.id}')">✏️ 이름 바꾸기</button>
+          <label class="btn btn--gray btn-sm" title="문장제 접시 이름표에 쓰는 얼굴 사진">📷 사진 ${okPhoto(s.photo) ? '바꾸기' : '등록'}<input type="file" accept="image/*" hidden onchange="pickPhotoT('${s.id}',this)"></label>
+          ${okPhoto(s.photo) ? `<button class="btn btn--gray btn-sm" onclick="setPhotoT('${s.id}','')">사진 지우기</button>` : ''}
+          <button class="btn btn-sm tdel" onclick="delStudentT('${s.id}')">학생 삭제</button>
+        </div>
+        <div class="dim" style="font-size:.9rem">사진은 우리 반 카드와 문장제의 「내 접시」·「친구 접시」 이름표에 나와요. ${remote ? '같은 교실 코드를 쓰는 모든 기기(가정 포함)에 함께 보이므로 <b>보호자 동의를 받은 학생만</b> 등록해 주세요.' : '이 기기에만 저장돼요.'}</div>
+      </details>
+      ${sql(PHOTO_OK, '사진을', 'migration_photo.sql')}
+      ${sql(typeof HINTLV_OK === 'undefined' || HINTLV_OK, '힌트 지원 설정을', 'migration_hint.sql')}
+      ${sql(typeof STRAT_OK === 'undefined' || STRAT_OK, '연산 전략 설정을', 'migration_strat.sql')}
+      ${sql(typeof LVSET_OK === 'undefined' || LVSET_OK, '노출 단계 설정을', 'migration_lvset.sql')}
+    </div>
   </div>`;
 }
 
@@ -7416,7 +7560,7 @@ async function renderErrDetail(id) {
       <span class="read-sentence" style="font-size:1.4rem;margin:0">🔎 오류 분석 — ${esc(s.name)}</span>
     </div>
     ${fr ? `<div class="frustsig">⚠ 최근 2회 학습의 첫 시도 정답률이 40% 미만이에요. <b>단계 낮추기</b>를 검토해 보세요${fr.prev ? ` (현재 ${lvlNo(fr.cur.id)}. ${esc(fr.cur.name)} → 검토 ${lvlNo(fr.prev.id)}. ${esc(fr.prev.name)})` : ''}.
-      <span class="dim">앱이 자동으로 낮추지는 않아요 — 변경은 학생 상세의 현재 단계에서.</span></div>` : ''}
+      <span class="dim">앱이 자동으로 낮추지는 않아요 — 변경은 학생 상세 「요약」의 「단계 바꾸기」에서.</span></div>` : ''}
     <div class="errsig" style="margin-top:.8rem">🔎 ${e ? `${e.text} <span class="dim">(최근 기록에서 ${e.n}번)</span>`
       : '아직 뚜렷한 오류 신호가 없어요. <span class="dim">(30문항·같은 신호 3회부터 표시)</span>'}
       <span class="dim">— 임상 진단이 아니라 지도 참고용 신호예요.</span></div>
