@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 187 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 188 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2049,6 +2049,17 @@ body{ word-break:keep-all; overflow-wrap:break-word; }
 .tmanage label{ margin:0; }
 .tdel{ margin-left:auto; background:#fff; color:var(--no); box-shadow:inset 0 0 0 2px #F0C9C9; }
 
+/* ===== 추천 설정 (ver 188) — 「지금 단계 추천」 줄 · 「추천」 꼬리표 · 이 단계에서 안 쓰이는 흐린 칸 · 「선생님이 정함」 ===== */
+.trec{ font-size:1rem; line-height:1.5; color:var(--ink-soft); margin:.35rem 0 .1rem; }
+.trec b{ color:var(--ink); }
+.stratset > div.trec{ display:block; }
+.stratset label .tag{ font-size:.72rem; padding:.05rem .45rem; margin-left:.3rem; vertical-align:middle; }
+.stratset label.off{ opacity:.42; }
+.tmine{ display:inline-flex; align-items:center; gap:.4rem; margin-left:auto; }
+.tmine.hidden{ display:none; }
+.tmine .tag{ font-size:.8rem; padding:.1rem .55rem; }
+#d-rec{ text-align:left; font-size:.95rem; }
+
 </style>
 </head>
 <body>
@@ -2065,7 +2076,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 187';   // v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
+const APP_VERSION = 'ver 188';   // v188(사용자 지시): 추천 설정 — 학생 추가 창에서 시작 단계를 고르면 그 영역의 추천 하루 문제 수가 들어감(09_teacher `recDaily`·`recFillT`), 요약 탭 「추천 N문제로」 단추(앱이 스스로 바꾸지 않음), 맞춤 설정의 전략 줄에 「지금 단계 추천」 한 줄·「추천」 꼬리표·이 단계가 읽지 않는 칸은 흐리게·「선생님이 정함/추천으로 되돌리기」(`STRAT_AUTO`·`recStrat`·`resetStratT`). 전략은 보여 주기만(저장 안 함) — 학생이 받는 힌트·저장 구조는 그대로. ← v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
 // v184(사용자 지시): 받아내림 큐브 앞의 수(몇십)를 교사가 학생 상세에서 「○부터 ○까지」로 정함(strat.borrowLo·borrowHi, 16_borrow `borrowT` — 기본 20~90 무작위, 같게 두면 그 수만 · 241·242·243 공통)
 // v183(사용자 지시): 큐브 여덟 단계(받아올림 181~184·받아내림 241~244)는 한 회차 5문제 고정(01_levels `count: 5`) — 몇십 − 9 회차가 하루 문제 수 20이면 약 180번 누르기라서
 // v182(사용자 지시): 받아내림 큐브 빼는 수 순서를 몇십 − 9 → 8 → 7 → 6 → 무작위로(옛 1 → … → 9 → 무작위, 옛 1~5 저장값은 처음(9)으로 읽음 — 교사 고르기도 다섯 칸), ④ 덜어 내기에서 위 일 칸 어디를 눌러도 낱개 하나가 내려감
@@ -7179,15 +7190,24 @@ async function renderDashboard() {
 function openAddStudentT() {
   openModal(`<div class="read-sentence" style="text-align:center">학생 추가</div>
     <label>이름 *</label><input id="d-name" type="text" placeholder="별명·이니셜 권장" autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.isComposing)addStudentT()">
-    <label>시작 단계</label><select id="d-lvl">${lvlOpts(1)}</select>
-    <label>하루 문제 수</label><select id="d-num">${numOpts(DAILY_DEFAULT)}</select>
+    <label>시작 단계</label><select id="d-lvl" onchange="recFillT()">${lvlOpts(1)}</select>
+    <label>하루 문제 수</label><select id="d-num" onchange="this.dataset.mine=1">${numOpts(DAILY_DEFAULT)}</select>
+    <div id="d-rec" class="trec"></div>
     <details class="tmore"><summary>더 적기</summary><label>반/번호 — 같은 이름이 있을 때 구분</label><input id="d-tag" type="text" autocomplete="off"></details>
-    <div class="dim" style="margin-top:.6rem">단계와 문제 수는 나중에 학생 카드를 눌러 언제든 바꿀 수 있어요.</div>
+    <div class="dim" style="margin-top:.6rem">추천대로 두고 추가한 뒤, 필요한 것만 학생 카드를 눌러 고치면 됩니다.</div>
     <div style="display:flex;gap:.8rem;justify-content:center;margin-top:.8rem">
       <button class="btn btn--orange" style="font-size:1.2rem;padding:.55rem 1.6rem" onclick="addStudentT()">추가</button>
       <button class="btn btn--gray" style="font-size:1.2rem;padding:.55rem 1.6rem" onclick="closeModal()">취소</button>
     </div>`, '460px');
-  $('d-name').focus();
+  recFillT(); $('d-name').focus();
+}
+/* 학생 추가 창의 추천 설정(ver 188) — 시작 단계를 고르면 그 단계의 추천 하루 문제 수가 들어가고(직접 고른 뒤에는 그대로), 나머지 추천은 글로만 보임.
+   새로 저장되는 값은 하루 문제 수 하나 — 힌트·보이는 단계·큐브·시계는 이미 기본값이고, 전략은 단계가 정한다(저장하지 않음) */
+function recFillT() {
+  const lv = levelById(parseInt(val('d-lvl'), 10)), n = $('d-num'), d = recDaily(lv.id);
+  if (!n.dataset.mine) n.value = d;
+  const st = stratRows(lv.id).map(k => STRAT_KO[k] ? `${STRAT_NM[k]} 힌트 <b>${recText(lv.id, k).join(' · ')}</b>` : { carry: '큐브 칸 <b>몇십9 + 1부터</b>', borrow: '큐브 칸 <b>몇십 − 9부터</b>', clock: '시계 <b>첫 칸부터</b>' }[k]);
+  $('d-rec').innerHTML = '이 단계 추천: ' + [`하루 <b>${d}문제</b>${lv.count ? `(이 단계는 한 회차 ${lv.count}문제로 고정)` : ''}`, '힌트 지원 <b>기본</b>', '보이는 단계 <b>전체</b>'].concat(st).join(' · ');
 }
 /* ---- 초대 링크: 열면 교실 코드가 자동 입력됨(?code=) ---- */
 function inviteUrl() {
@@ -7214,7 +7234,13 @@ async function setStratT(id, kind, key, on) {
   const i = arr.indexOf(key);
   if (on && i < 0) arr.push(key);
   if (!on && i >= 0) arr.splice(i, 1);
+  const m = $('mine-' + kind); if (m) m.classList.toggle('hidden', !arr.length);   // ver 188 「선생님이 정함」 표시
   await Store.updateStudent(s);
+}
+/* 추천으로 되돌리기(ver 188) — 그 연산의 체크만 비움(strat의 큐브 칸·앞의 수·시계 칸은 그대로) */
+async function resetStratT(id, kind) {
+  const s = dash.students.find(x => x.id === id); if (!s || !s.strat) return;
+  s.strat[kind] = []; await Store.updateStudent(s); renderStudentDetail(id);
 }
 /* 받아올림 큐브 일의 자리(v125, 적응형) — strat 컬럼에 함께 저장(새 마이그레이션 없음). 9에서 시작해 세션 80%↑면 앱이 하나씩 내림, 교사가 직접 되돌리거나 건너뛸 수 있음 */
 async function setCarryUT(id, v, key) {   // key: 'borrowB' = 받아내림 큐브의 빼는 수(ver 180 · ver 182부터 9·8·7·6·0), 없으면 carryU
@@ -7341,6 +7367,48 @@ function stratRows(lv) {
   const l = levelById(lv) || {};
   return l.group ? ['clock'] : Object.keys(STRAT_ROWS).filter(k => STRAT_ROWS[k].includes(l.id));
 }
+/* ---- 추천 설정 (ver 188, 설계_교사화면_개편 3장) ---- */
+/* 하루 문제 수 추천 — 영역(LEVEL_BANDS) 순서대로: 수 감각·수 기초·한 자리·세 수/10 만들기/십몇·두 자리·세 자리·곱셈나눗셈·시계.
+   학생을 추가할 때만 저절로 들어가고(저장), 그 뒤에는 요약 탭의 「추천 N문제로」 단추만 — 앱이 스스로 바꾸지 않는다(회차 길이가 말없이 달라지지 않게) */
+const DAILY_REC = [5, 5, 10, 10, 10, 5, 10, 5];
+function recDaily(lv) {
+  return DAILY_REC[LEVEL_BANDS.findIndex(b => b.ids.includes(levelById(lv).id))] || DAILY_DEFAULT;
+}
+/* 지금 단계의 「자동」 — 전략을 하나도 고르지 않았을 때 힌트가 가는 길(06_study pick*Strat의 단계 기본값·폴백). 보여 주기만 하고 저장하지 않는다
+   (저장된 체크는 단계가 올라가도 남아 그 뒤 단계의 자동을 덮으므로). 값 = '추천 전략|기본 힌트로 가는 문제|읽는 체크박스':
+     추천 = 「추천」 꼬리표(자동 = 그 전략) · 기본 힌트 base = 한 자리(큰 수부터 세기·빗금만큼 빼기), col = 자릿값 단서 → 자리별로 쓰기
+       — 둘 다 그 단계에서 나올 수 있는 식의 5% 이상이 그리로 갈 때만(「몇십 + 몇」의 10 + 9 하나 때문에 같은 수+1이 추천으로 뜨지 않게).
+     읽는 체크박스 = 그 단계의 힌트(와 첫 오답 발문 — 같은 고르기 함수)가 실제로 보는 칸: 한 문제라도 달라지면 읽는 칸. 나머지는 흐리게(눌러도 이 단계에서는 달라지지 않음).
+   손으로 고치지 말 것 — `node tests/v188_check.js --dump`가 모든 단계의 생성기와 고르기 함수로 뽑아 주고, 검사가 이 표와 견준다. 새 단계를 넣으면 여기에도. */
+const STRAT_AUTO = {
+  add: { 120: 'all||all on', 122: 'all||all on', 123: 'on||all on', 125: 'on||all on', 129: '|base col|all on near jump', 130: '|col|all on double jump', 131: '|col|all on double jump',
+    143: 'double||', 144: 'near||', 145: 'double ten||all on double jump', 146: 'double near|base|all on double near ten jump', 148: '|col|on ten', 165: 'double||',
+    167: 'all||all on', 168: 'all||all on', 169: 'all||all on', 170: 'on||all on', 171: 'on||all on', 172: 'on||all on', 173: 'on||all on' },
+  sub: { 121: '|base|take back jump', 122: '|base|take back jump', 124: '|base|take back jump', 125: '|base|take back jump', 132: '|col|take back jump', 133: '|base col|take back jump',
+    134: '|col|take back jump', 147: '|base|take back bridge ten jump', 149: '|col|take back bridge ten jump',
+    174: 'take||take back', 175: 'take||take back', 176: 'take||take back', 177: 'back||take back', 178: 'back||take back', 179: 'back||take back', 180: 'take||take back' },
+};
+function recStrat(lv, kind) {
+  const id = levelById(lv).id, t = (STRAT_AUTO[kind] || {})[id];
+  if (kind === 'mul' || kind === 'div') return STRAT_ROWS[kind].includes(id) ? { rec: [], base: [kind] } : null;   // 곱셈·나눗셈: 꼬리표 없이 기본 힌트 글만, 흐린 칸 없음
+  if (!t) return null;
+  const [rec, base, read] = t.split('|').map(x => x ? x.split(' ') : []);
+  return { rec, base, read };
+}
+/* 전략 체크박스의 이름(적힌 순서 = 화면 순서)과 기본 힌트 글 */
+const STRAT_NM = { add: '덧셈', sub: '뺄셈', mul: '곱셈', div: '나눗셈' };
+const STRAT_KO = {
+  add: { all: '모두 세기', on: '이어 세기', double: '같은 수 더하기', near: '같은 수+1', ten: '10 만들기', jump: '수직선 점프' },
+  sub: { take: '덜어내기', back: '거꾸로 세기', bridge: '빼는 수 가르기', ten: '10에서 빼기', jump: '수직선 점프' },
+  mul: { group: '묶음 세기', skip: '뛰어 세기', quad: '몇씩 몇묶음(4분면)', swap: '교환' },
+  div: { fact: '묶어 세기·구구', take: '덜어내기' },
+};
+const BASE_KO = { addbase: '큰 수부터 작은 수만큼 세기', subbase: '동그라미를 세고 빗금만큼 빼기', col: '자릿값 단서 → 자리별로 쓰기', mul: '묶음 세기 → 뛰어 세기', div: '몇 개씩 묶어 세기' };
+/* 「지금 단계 추천」 글 — 예: ['모두 세기'] · ['같은 수 더하기', '기본 힌트(큰 수부터 작은 수만큼 세기)'] (여럿이면 문제에 따라 갈림) */
+function recText(lv, kind) {
+  const a = recStrat(lv, kind); if (!a) return [];
+  return a.rec.map(v => STRAT_KO[kind][v]).concat(a.base.length ? `기본 힌트(${a.base.map(v => BASE_KO[kind + v] || BASE_KO[v]).join(' / ')})` : []);
+}
 const HINT_LV = [['normal', '기본', '틀리면 1차 단서 → 또 틀리면 2차 자세히'], ['wait', '첫 오답은 발문만', '처음 틀리면 말로만 다시 묻고(스스로 다시) → 또 틀리면 단서'],
   ['strong', '처음부터 자세히', '강한 지원 — 처음 틀릴 때부터 자세히'], ['off', '끄기', '힌트 없이 스스로 다시 해 봄']];
 let detTab = 'sum';   // 열려 있는 탭 — 이름·사진·단계를 바꿔 다시 그릴 때 그대로 둠
@@ -7410,18 +7478,24 @@ async function renderStudentDetail(id, tab) {
     : `<div class="note" style="padding:1.5rem">아직 학습 기록이 없어요.</div>`;
   const lv = levelById(s.level), e = errSignal(sessions), fr = frustSignal(sessions, s), remote = Store.mode() === 'remote';
   /* 설정 줄 — 지금 단계에 쓰는 것(now)만 위에, 나머지는 「다른 설정 모두 보기」에(같은 줄을 두 번 그리지 않음 — 고르기 칸 id가 겹치지 않게) */
-  const chk = (k, v) => ((s.strat && s.strat[k]) || []).includes(v) ? 'checked' : '';
-  const box = (k, v, l) => `<label><input type="checkbox" ${chk(k, v)} onchange="setStratT('${s.id}','${k}','${v}',this.checked)">${l}</label>`;
+  /* 전략 줄(ver 188) — 지금 단계의 줄(now)이면 위에 「지금 단계 추천」 한 줄 · 자동이 고르는 전략에 「추천」 꼬리표 · 이 단계의 힌트가 읽지 않는 칸은 흐리게.
+     체크는 교사가 누른 것만(추천을 체크해 두지 않음 — 저장된 체크는 다음 단계의 자동을 덮는다). 저장된 것이 있으면 「선생님이 정함」 + 「추천으로 되돌리기」 */
+  const mine = k => (s.strat && Array.isArray(s.strat[k]) && s.strat[k]) || [];
+  const boxRow = (k, cur) => {
+    const a = cur ? recStrat(lv.id, k) : null, t = cur ? recText(lv.id, k) : [];
+    const boxes = Object.entries(STRAT_KO[k]).map(([v, l]) => `<label${a && a.read && !a.read.includes(v) && !a.rec.includes(v) ? ' class="off" title="이 단계의 힌트에서는 쓰이지 않아요"' : ''}><input type="checkbox" ${mine(k).includes(v) ? 'checked' : ''} onchange="setStratT('${s.id}','${k}','${v}',this.checked)">${l}${a && a.rec.includes(v) ? '<span class="tag on">추천</span>' : ''}</label>`).join(' ');
+    return `${t.length ? `<div class="trec">지금 단계 추천: <b>${t.join('</b> · <b>')}</b>${t.length > 1 ? ' <span class="dim">— 문제에 따라</span>' : ''}</div>` : ''}
+      <div><b>${STRAT_NM[k]}</b> ${boxes}
+        <span id="mine-${k}" class="tmine${mine(k).length ? '' : ' hidden'}"><span class="tag mid">선생님이 정함</span><button class="btn btn--gray btn-sm" onclick="resetStratT('${s.id}','${k}')">추천으로 되돌리기</button></span></div>`;
+  };
   const info = t => `<details class="tinfo"><summary>ⓘ 설명</summary>${t}</details>`;
   /* 큐브 앞의 수 「○부터 ○까지」 한 줄(ver 184·185) — f(s) = [부터, 까지], opts = 고를 십 */
   const tRow = (pre, f, opts) => `<div class="wide"><b>앞의 수</b> ${['lo', 'hi'].map((k, i) => `<select id="${pre}${k}" onchange="setCubeTT('${s.id}','${pre}','${k}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${opts.map(t => `<option value="${t}" ${f(s)[i] === t ? 'selected' : ''}>${t}0</option>`).join('')}</select>${i ? '까지' : '부터&nbsp;'}`).join('')}</div>`;
   const clockSel = k => { const g = CLOCK_GROUPS[k], cur = Math.min(((s.strat || {}).clock || {})[k] || 0, g.rungs.length - 1); return `${g.label} <select onchange="setClockRungT('${s.id}','${k}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${g.rungs.map((r, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${r.label}</option>`).join('')}</select>`; };
   const CK = ['face', 'set', 'read', 'trip', 'stop', 'flip', 'day'], ck = lv.group ? (CLOCK_GROUPS[lv.group].follow || lv.group) : '';   // 콤보는 바늘 돌리기 칸을 따라감
+  const now = stratRows(s.level);
   const row = {
-    add: `<div><b>덧셈</b> ${box('add', 'all', '모두 세기')} ${box('add', 'on', '이어 세기')} ${box('add', 'double', '같은 수 더하기')} ${box('add', 'near', '같은 수+1')} ${box('add', 'ten', '10 만들기')} ${box('add', 'jump', '수직선 점프')}</div>`,
-    sub: `<div><b>뺄셈</b> ${box('sub', 'take', '덜어내기')} ${box('sub', 'back', '거꾸로 세기')} ${box('sub', 'bridge', '빼는 수 가르기')} ${box('sub', 'ten', '10에서 빼기')} ${box('sub', 'jump', '수직선 점프')}</div>`,
-    mul: `<div><b>곱셈</b> ${box('mul', 'group', '묶음 세기')} ${box('mul', 'skip', '뛰어 세기')} ${box('mul', 'quad', '몇씩 몇묶음(4분면)')} ${box('mul', 'swap', '교환')}</div>`,
-    div: `<div><b>나눗셈</b> ${box('div', 'fact', '묶어 세기·구구')} ${box('div', 'take', '덜어내기')}</div>`,
+    add: boxRow('add', now.includes('add')), sub: boxRow('sub', now.includes('sub')), mul: boxRow('mul', now.includes('mul')), div: boxRow('div', now.includes('div')),
     carry: `<div class="wide"><b>받아올림 큐브</b> 지금 칸 <select onchange="setCarryUT('${s.id}',this.value)" style="font-size:.95rem;padding:.15rem .3rem;width:auto">${[9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(v => `<option value="${v}" ${carryU(s) === v ? 'selected' : ''}>${v ? `몇십${v} + ${10 - v}` : '랜덤 몇십몇 + 몇'}</option>`).join('')}</select></div>
       ${tRow('carry', carryT, [1, 2, 3, 4, 5, 6, 7, 8])}
       ${info('칸은 9에서 시작해, 한 회차 첫 시도 80% 이상이면 앱이 하나씩 작게 바꿉니다(1 다음은 랜덤). 모형 옮기기·모형 보고·식 보고 공통이고 큐브 단계는 한 회차 10문제예요. <b>앞의 수</b>는 39 + 1의 30 — 고른 범위의 십에서 무작위로 나오고, 같게 두면 그 십만 나옵니다. 앞의 수는 앱이 바꾸지 않아요.')}`,
@@ -7430,8 +7504,11 @@ async function renderStudentDetail(id, tab) {
       ${info('칸은 9에서 시작해, 한 회차 첫 시도 80% 이상이면 앱이 하나씩 작게 바꿉니다(6 다음은 랜덤). 모형 놓고·모형 보고·식 보고 공통이고 큐브 단계는 한 회차 10문제예요. <b>앞의 수</b>는 40 − 9의 40 — 고른 범위의 몇십에서 무작위로 나오고, 같게 두면 그 수만 나옵니다(랜덤 칸에서는 그 십의 몇십몇). 앞의 수는 앱이 바꾸지 않아요.')}`,
     clock: `<div class="wide"><b>시계</b> ${ck ? clockSel(ck) : ''}</div>${info('연속 3회 정답이면 앱이 다음 칸으로 올립니다. 콤보 돌리기는 바늘 돌리기 칸을 따라가요.')}`,
   };
-  const now = stratRows(s.level), auto = '<div class="dim stratnote">선택 없음 = 자동 · 여러 개를 고르면 문제에 맞는 전략으로 자동 분기</div>';
+  const auto = '<div class="dim stratnote">선택 없음 = 자동 · 여러 개를 고르면 문제에 맞는 전략으로 자동 분기</div>';
   const hasBox = a => a.some(k => ['add', 'sub', 'mul', 'div'].includes(k));
+  /* 지금 단계 줄의 안내 — 아무것도 고르지 않으면 추천대로, 흐린 칸이 있으면 그 까닭 */
+  const nowNote = `<div class="dim stratnote">아무것도 고르지 않으면 추천대로 나와요(단계가 올라가면 추천도 따라 바뀝니다) · 고른 것이 있으면 그 전략이 먼저${now.some(k => { const a = recStrat(lv.id, k); return a && a.read && Object.keys(STRAT_KO[k]).some(v => !a.read.includes(v) && !a.rec.includes(v)); }) ? ' · <b>흐린 칸</b>은 이 단계의 힌트에서는 쓰이지 않아요' : ''}</div>`;
+  const dRec = recDaily(lv.id), dNow = s.daily || DAILY_DEFAULT;
   const rest = ['add', 'sub', 'mul', 'div', 'carry', 'borrow'].filter(k => !now.includes(k));
   const restClock = CK.filter(k => k !== ck);
   const hv = ['wait', 'strong', 'off'].includes(s.hintLv) ? s.hintLv : 'normal';
@@ -7462,7 +7539,7 @@ async function renderStudentDetail(id, tab) {
         <div class="k">지금 단계</div>
         <div class="tnow"><span class="v">${lvlNo(lv.id)}. ${esc(lv.name + clockRungName(s, s.level))}</span>
           <button class="btn btn--orange btn-sm" onclick="openLevelPickerT('${s.id}')">단계 바꾸기</button>
-          <span class="tdaily">하루 <select onchange="setDailyT('${s.id}',this.value)">${numOpts(s.daily || DAILY_DEFAULT)}</select>${lv.count ? ` <span class="dim">이 단계는 한 회차 ${lv.count}문제로 고정</span>` : ''}</span></div>
+          <span class="tdaily">하루 <select onchange="setDailyT('${s.id}',this.value)">${numOpts(dNow)}</select>${lv.count ? ` <span class="dim">이 단계는 한 회차 ${lv.count}문제로 고정</span>` : lv.group !== 'day' && dNow !== dRec && !fr ? ` <button class="btn btn--gray btn-sm" title="이 단계 영역의 추천 문제 수로 맞춤 — 앱이 스스로 바꾸지는 않아요" onclick="setDailyT('${s.id}',${dRec}).then(()=>renderStudentDetail('${s.id}'))">추천 ${dRec}문제로</button>` : ''}</span></div>
         <details class="tinfo"><summary>ⓘ 단계는 언제 올라가나요?</summary>같은 단계를 <b>연속 2회 스스로(힌트 없이) 80% 이상</b> 맞히면 다음 단계로 자동으로 올라갑니다. 「맞춤 설정」에서 학생에게 보이는 단계를 골라 두었으면 그 안에서만 올라가요. 내리는 것은 선생님만 합니다.</details>
       </div>
       <div class="read-sentence" style="font-size:1.15rem;margin-top:1rem">최근 학습 <span class="dim">(누르면 문제별로 펼쳐져요 · 🐢 = 첫 시도 정답인데 ${SLOW_MS / 1000}초 이상 — 정확하지만 유창성 연습이 필요한 문제)</span></div>
@@ -7477,7 +7554,7 @@ async function renderStudentDetail(id, tab) {
       </div>
       <div class="tbox">
         <div class="k">지금 단계에 쓰는 설정 <span class="dim">— ${lvlNo(lv.id)}. ${esc(lv.name)}</span></div>
-        <div class="stratset">${now.length ? now.map(k => row[k]).join('') + (hasBox(now) ? auto : '') : '<div class="dim" style="font-size:1rem">이 단계는 힌트가 정해져 있어요. 고를 것이 없습니다.</div>'}</div>
+        <div class="stratset">${now.length ? now.map(k => row[k]).join('') + (hasBox(now) ? nowNote : '') : '<div class="dim" style="font-size:1rem">이 단계는 힌트가 정해져 있어요. 고를 것이 없습니다.</div>'}</div>
       </div>
       <div class="tbox trow errstat" onclick="openLvSetPicker('${s.id}')" title="학생 단계 선택 화면에 보여줄 단계 고르기">
         <div class="k">학생에게 보이는 단계</div><div class="v">${s.lvSet && s.lvSet.length ? s.lvSet.length + '개' : '전체'} ▸</div>
