@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 188 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 189 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2030,13 +2030,6 @@ body{ word-break:keep-all; overflow-wrap:break-word; }
 .ttab{ font-family:inherit; cursor:pointer; border:none; background:none; font-size:1.2rem; font-weight:800; color:var(--ink-soft);
   padding:.5rem 1.4rem; border-bottom:4px solid transparent; margin-bottom:-2px; }
 .ttab.sel{ color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
-.tbox{ background:#fff; border:2px solid var(--line); border-radius:1rem; padding:.7rem 1.1rem; margin-bottom:.7rem; text-align:left; }
-.tbox > .k, .tbox > summary{ font-size:1rem; color:var(--ink-soft); font-weight:800; }
-.tbox > summary{ cursor:pointer; }
-.tbox .v{ font-size:1.5rem; font-weight:800; color:var(--accent-strong); }
-.tbox.trow{ display:flex; align-items:center; justify-content:space-between; }
-.tnow{ display:flex; align-items:center; gap:.9rem; flex-wrap:wrap; margin-top:.2rem; }
-.tdaily{ margin-left:auto; font-weight:700; } .tdaily select{ width:auto; font-size:1.05rem; padding:.3rem .5rem; }
 .tinfo{ margin-top:.35rem; font-size:.95rem; line-height:1.5; color:var(--ink-soft); }
 .tinfo summary{ cursor:pointer; font-weight:800; color:var(--accent-strong); display:inline-block; list-style:none; }
 .tinfo summary::-webkit-details-marker{ display:none; }
@@ -2045,9 +2038,7 @@ body{ word-break:keep-all; overflow-wrap:break-word; }
 .seg{ font-family:inherit; cursor:pointer; font-size:1.05rem; font-weight:800; padding:.45rem 1rem; border-radius:999px; border:2px solid var(--line); background:#fff; color:var(--ink); }
 .seg.sel{ background:var(--accent-strong); border-color:var(--accent-strong); color:#fff; }
 .stratset > div.wide b{ flex:0 0 auto; margin-right:.6rem; }
-.tmanage{ display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; margin:.6rem 0 .4rem; }
 .tmanage label{ margin:0; }
-.tdel{ margin-left:auto; background:#fff; color:var(--no); box-shadow:inset 0 0 0 2px #F0C9C9; }
 
 /* ===== 추천 설정 (ver 188) — 「지금 단계 추천」 줄 · 「추천」 꼬리표 · 이 단계에서 안 쓰이는 흐린 칸 · 「선생님이 정함」 ===== */
 .trec{ font-size:1rem; line-height:1.5; color:var(--ink-soft); margin:.35rem 0 .1rem; }
@@ -2059,6 +2050,32 @@ body{ word-break:keep-all; overflow-wrap:break-word; }
 .tmine.hidden{ display:none; }
 .tmine .tag{ font-size:.8rem; padding:.1rem .55rem; }
 #d-rec{ text-align:left; font-size:.95rem; }
+
+/* ===== 학생 상세 타일 격자 (ver 189, 사용자 지시 — 옆으로 긴 상자를 줄임. 매일국어 학생 상세의 6칸 격자와 같은 짜임) =====
+   .tgrid = 6칸, .tile = 한 칸(.s2 두 칸 · .s3 세 칸 · .s6 한 줄 전체). 한 줄의 타일은 높이가 같다. 제목 .k 작게 위, 값 .v 크게 아래 */
+.tgrid{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.6rem; margin-bottom:.7rem; }
+.tile{ background:var(--choice-bg); border:2px solid var(--choice-border); border-radius:1rem; padding:.55rem .8rem .6rem; text-align:left; min-width:0; }
+.tile.s2{ grid-column:span 2; } .tile.s3{ grid-column:span 3; } .tile.s6{ grid-column:1 / -1; }
+.tile > .k, .tile > summary{ font-size:.9rem; color:var(--ink-soft); font-weight:800; }
+.tile > summary{ cursor:pointer; }
+.tile .v{ font-size:1.5rem; font-weight:800; color:var(--accent-strong); line-height:1.25; margin-top:.25rem; }
+.tile .v.lv{ font-size:1.3rem; }
+.tile .v.sm{ font-size:1.15rem; margin-top:.45rem; }
+.tile.errstat.warn .v{ color:#C62828; }
+.tile > select{ display:block; width:100%; font-size:1.05rem; padding:.3rem .4rem; margin-top:.3rem; }
+.tile .tsub{ display:block; margin-top:.35rem; font-size:.85rem; line-height:1.35; }
+.tile button.tsub{ font-size:.9rem; }
+.tact{ display:flex; align-items:flex-start; gap:.7rem; flex-wrap:wrap; margin-top:.4rem; }
+.tact .tinfo{ margin-top:.15rem; flex:1 1 9em; }
+.tmanage{ display:flex; gap:.4rem; align-items:center; flex-wrap:wrap; margin-top:.4rem; }
+.tmanage label{ margin:0; }
+.tdel{ margin-left:auto; background:#fff; color:var(--no); box-shadow:inset 0 0 0 2px #F0C9C9; }
+.tsec{ font-size:1.1rem; font-weight:800; margin:.9rem 0 .3rem; } .tsec .dim{ font-size:.85rem; font-weight:400; margin-left:.4rem; }
+/* 큐브·시계 줄은 한 줄로(지금 칸 · 앞의 수 · ⓘ 설명) — 체크박스 줄은 한 줄 전체, 설명이 줄의 남은 폭을 채워 다음 큐브는 새 줄에서 시작 */
+.tile .stratset{ display:flex; flex-wrap:wrap; align-items:baseline; column-gap:1.6rem; }
+.tile .stratset > *{ flex:0 0 100%; min-width:0; }
+.tile .stratset > div.wide{ flex:0 1 auto; }
+.tile .stratset > .tinfo{ flex:1 1 22em; margin-top:0; }   /* 22em = 다음 큐브 제목이 같은 줄에 못 들어올 만큼 */
 
 </style>
 </head>
@@ -2076,7 +2093,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 188';   // v188(사용자 지시): 추천 설정 — 학생 추가 창에서 시작 단계를 고르면 그 영역의 추천 하루 문제 수가 들어감(09_teacher `recDaily`·`recFillT`), 요약 탭 「추천 N문제로」 단추(앱이 스스로 바꾸지 않음), 맞춤 설정의 전략 줄에 「지금 단계 추천」 한 줄·「추천」 꼬리표·이 단계가 읽지 않는 칸은 흐리게·「선생님이 정함/추천으로 되돌리기」(`STRAT_AUTO`·`recStrat`·`resetStratT`). 전략은 보여 주기만(저장 안 함) — 학생이 받는 힌트·저장 구조는 그대로. ← v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
+const APP_VERSION = 'ver 189';   // v189(사용자 지시 — 「박스들이 옆으로 길어서 공간이 낭비」): 학생 상세를 6칸 타일 격자로(매일국어 학생 상세와 같은 짜임, `style.css` `.tgrid`·`.tile`) — 요약 = 지금 단계·하루 문제 수·누적 학습일·정답률·오류 분석 한 줄, 맞춤 설정 = 힌트 지원·보이는 단계·학생 관리 한 줄 + 지금 단계 설정. 기능·저장은 그대로. ← v188(사용자 지시): 추천 설정 — 학생 추가 창에서 시작 단계를 고르면 그 영역의 추천 하루 문제 수가 들어감(09_teacher `recDaily`·`recFillT`), 요약 탭 「추천 N문제로」 단추(앱이 스스로 바꾸지 않음), 맞춤 설정의 전략 줄에 「지금 단계 추천」 한 줄·「추천」 꼬리표·이 단계가 읽지 않는 칸은 흐리게·「선생님이 정함/추천으로 되돌리기」(`STRAT_AUTO`·`recStrat`·`resetStratT`). 전략은 보여 주기만(저장 안 함) — 학생이 받는 힌트·저장 구조는 그대로. ← v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
 // v184(사용자 지시): 받아내림 큐브 앞의 수(몇십)를 교사가 학생 상세에서 「○부터 ○까지」로 정함(strat.borrowLo·borrowHi, 16_borrow `borrowT` — 기본 20~90 무작위, 같게 두면 그 수만 · 241·242·243 공통)
 // v183(사용자 지시): 큐브 여덟 단계(받아올림 181~184·받아내림 241~244)는 한 회차 5문제 고정(01_levels `count: 5`) — 몇십 − 9 회차가 하루 문제 수 20이면 약 180번 누르기라서
 // v182(사용자 지시): 받아내림 큐브 빼는 수 순서를 몇십 − 9 → 8 → 7 → 6 → 무작위로(옛 1 → … → 9 → 무작위, 옛 1~5 저장값은 처음(9)으로 읽음 — 교사 고르기도 다섯 칸), ④ 덜어 내기에서 위 일 칸 어디를 눌러도 낱개 하나가 내려감
@@ -7526,51 +7543,58 @@ async function renderStudentDetail(id, tab) {
     </div>
 
     <div id="dp-sum" class="${detTab === 'sum' ? '' : 'hidden'}">
-      <div class="statrow">
-        <div class="stat"><div class="k">누적 학습일</div><div class="v">${(s.completedDates || []).length}일</div></div>
-        <div class="stat"><div class="k">정답률(7일)</div><div class="v">${rate7 === null ? '—' : rate7 + '%'}</div></div>
-        <div class="stat grow errstat ${fr ? 'warn' : ''}" onclick="renderErrDetail('${s.id}')" title="상세 오류 분석 보기">
-          <div class="k">오류 분석</div><div class="v">${fr ? '단계 조정 검토 ▸' : e ? ERR_NAME[e.key] + ' 오류 ▸' : '기록 쌓는 중 ▸'}</div></div>
+      <div class="tgrid">
+        <div class="tile s2">
+          <div class="k">지금 단계</div>
+          <div class="v lv">${lvlNo(lv.id)}. ${esc(lv.name + clockRungName(s, s.level))}</div>
+          <div class="tact"><button class="btn btn--orange btn-sm" onclick="openLevelPickerT('${s.id}')">단계 바꾸기</button>
+            <details class="tinfo"><summary>ⓘ 언제 올라가나요?</summary>같은 단계를 <b>연속 2회 스스로(힌트 없이) 80% 이상</b> 맞히면 다음 단계로 자동으로 올라갑니다. 「맞춤 설정」에서 학생에게 보이는 단계를 골라 두었으면 그 안에서만 올라가요. 내리는 것은 선생님만 합니다.</details></div>
+        </div>
+        <div class="tile">
+          <div class="k">하루 문제 수</div>
+          <select onchange="setDailyT('${s.id}',this.value)">${numOpts(dNow)}</select>
+          ${lv.count ? `<div class="dim tsub">이 단계는 한 회차 ${lv.count}문제로 고정</div>` : lv.group !== 'day' && dNow !== dRec && !fr ? `<button class="btn btn--gray btn-sm tsub" title="이 단계 영역의 추천 문제 수로 맞춤 — 앱이 스스로 바꾸지는 않아요" onclick="setDailyT('${s.id}',${dRec}).then(()=>renderStudentDetail('${s.id}'))">추천 ${dRec}문제로</button>` : ''}
+        </div>
+        <div class="tile"><div class="k">누적 학습일</div><div class="v">${(s.completedDates || []).length}일</div></div>
+        <div class="tile"><div class="k">정답률(7일)</div><div class="v">${rate7 === null ? '—' : rate7 + '%'}</div></div>
+        <div class="tile errstat ${fr ? 'warn' : ''}" onclick="renderErrDetail('${s.id}')" title="상세 오류 분석 보기">
+          <div class="k">오류 분석 ▸</div><div class="v sm">${fr ? '단계 조정 검토' : e ? ERR_NAME[e.key] + ' 오류' : '기록 쌓는 중'}</div></div>
       </div>
       ${fr ? `<div class="frustsig tfr">⚠ 최근 2회 학습의 첫 시도 정답률이 40% 미만이에요. <b>단계 낮추기</b>를 검토해 보세요.
         ${fr.prev ? `<button class="btn btn--orange btn-sm" onclick="lowerLevelT('${s.id}',${fr.prev.id})">한 단계 낮추기 → ${lvlNo(fr.prev.id)}. ${esc(fr.prev.name)}</button>` : ''}
         <span class="dim">앱이 스스로 낮추지는 않아요.</span></div>` : ''}
-      <div class="tbox">
-        <div class="k">지금 단계</div>
-        <div class="tnow"><span class="v">${lvlNo(lv.id)}. ${esc(lv.name + clockRungName(s, s.level))}</span>
-          <button class="btn btn--orange btn-sm" onclick="openLevelPickerT('${s.id}')">단계 바꾸기</button>
-          <span class="tdaily">하루 <select onchange="setDailyT('${s.id}',this.value)">${numOpts(dNow)}</select>${lv.count ? ` <span class="dim">이 단계는 한 회차 ${lv.count}문제로 고정</span>` : lv.group !== 'day' && dNow !== dRec && !fr ? ` <button class="btn btn--gray btn-sm" title="이 단계 영역의 추천 문제 수로 맞춤 — 앱이 스스로 바꾸지는 않아요" onclick="setDailyT('${s.id}',${dRec}).then(()=>renderStudentDetail('${s.id}'))">추천 ${dRec}문제로</button>` : ''}</span></div>
-        <details class="tinfo"><summary>ⓘ 단계는 언제 올라가나요?</summary>같은 단계를 <b>연속 2회 스스로(힌트 없이) 80% 이상</b> 맞히면 다음 단계로 자동으로 올라갑니다. 「맞춤 설정」에서 학생에게 보이는 단계를 골라 두었으면 그 안에서만 올라가요. 내리는 것은 선생님만 합니다.</details>
-      </div>
-      <div class="read-sentence" style="font-size:1.15rem;margin-top:1rem">최근 학습 <span class="dim">(누르면 문제별로 펼쳐져요 · 🐢 = 첫 시도 정답인데 ${SLOW_MS / 1000}초 이상 — 정확하지만 유창성 연습이 필요한 문제)</span></div>
+      <div class="tsec">최근 학습 <span class="dim">누르면 문제별로 펼쳐져요 · 🐢 = 첫 시도 정답인데 ${SLOW_MS / 1000}초 이상(정확하지만 유창성 연습이 필요한 문제)</span></div>
       ${rows}
     </div>
 
     <div id="dp-set" class="${detTab === 'set' ? '' : 'hidden'}">
-      <div class="tbox">
-        <div class="k">힌트 지원</div>
-        <div class="segs">${HINT_LV.map(([v, l]) => `<button class="seg ${v === hv ? 'sel' : ''}" onclick="pickHintT('${s.id}','${v}',this)">${l}</button>`).join('')}</div>
-        <div id="hintdesc" class="dim">${HINT_LV.find(h => h[0] === hv)[2]}</div>
-      </div>
-      <div class="tbox">
-        <div class="k">지금 단계에 쓰는 설정 <span class="dim">— ${lvlNo(lv.id)}. ${esc(lv.name)}</span></div>
-        <div class="stratset">${now.length ? now.map(k => row[k]).join('') + (hasBox(now) ? nowNote : '') : '<div class="dim" style="font-size:1rem">이 단계는 힌트가 정해져 있어요. 고를 것이 없습니다.</div>'}</div>
-      </div>
-      <div class="tbox trow errstat" onclick="openLvSetPicker('${s.id}')" title="학생 단계 선택 화면에 보여줄 단계 고르기">
-        <div class="k">학생에게 보이는 단계</div><div class="v">${s.lvSet && s.lvSet.length ? s.lvSet.length + '개' : '전체'} ▸</div>
-      </div>
-      <details class="tbox tfold"><summary>다른 설정 모두 보기 <span class="dim">— 지금 단계에서는 쓰이지 않는 것</span></summary>
-        <div class="stratset">${rest.map(k => row[k]).join('')}<div class="wide"><b>시계</b> ${restClock.map(clockSel).join(' ')}</div>${hasBox(rest) ? auto : ''}</div>
-      </details>
-      <details class="tbox tfold"><summary>학생 관리 <span class="dim">— 이름 · 사진 · 삭제</span></summary>
-        <div class="tmanage">
-          <button class="btn btn--gray btn-sm" onclick="renameStudentT('${s.id}')">✏️ 이름 바꾸기</button>
-          <label class="btn btn--gray btn-sm" title="문장제 접시 이름표에 쓰는 얼굴 사진">📷 사진 ${okPhoto(s.photo) ? '바꾸기' : '등록'}<input type="file" accept="image/*" hidden onchange="pickPhotoT('${s.id}',this)"></label>
-          ${okPhoto(s.photo) ? `<button class="btn btn--gray btn-sm" onclick="setPhotoT('${s.id}','')">사진 지우기</button>` : ''}
-          <button class="btn btn-sm tdel" onclick="delStudentT('${s.id}')">학생 삭제</button>
+      <div class="tgrid">
+        <div class="tile s3">
+          <div class="k">힌트 지원</div>
+          <div class="segs">${HINT_LV.map(([v, l]) => `<button class="seg ${v === hv ? 'sel' : ''}" onclick="pickHintT('${s.id}','${v}',this)">${l}</button>`).join('')}</div>
+          <div id="hintdesc" class="dim tsub">${HINT_LV.find(h => h[0] === hv)[2]}</div>
         </div>
-        <div class="dim" style="font-size:.9rem">사진은 우리 반 카드와 문장제의 「내 접시」·「친구 접시」 이름표에 나와요. ${remote ? '같은 교실 코드를 쓰는 모든 기기(가정 포함)에 함께 보이므로 <b>보호자 동의를 받은 학생만</b> 등록해 주세요.' : '이 기기에만 저장돼요.'}</div>
-      </details>
+        <div class="tile errstat" onclick="openLvSetPicker('${s.id}')" title="학생 단계 선택 화면에 보여줄 단계 고르기">
+          <div class="k">학생에게 보이는 단계 ▸</div><div class="v">${s.lvSet && s.lvSet.length ? s.lvSet.length + '개' : '전체'}</div>
+        </div>
+        <div class="tile s2">
+          <div class="k">학생 관리</div>
+          <div class="tmanage">
+            <button class="btn btn--gray btn-sm" onclick="renameStudentT('${s.id}')">✏️ 이름</button>
+            <label class="btn btn--gray btn-sm" title="문장제 접시 이름표에 쓰는 얼굴 사진">📷 사진 ${okPhoto(s.photo) ? '바꾸기' : '등록'}<input type="file" accept="image/*" hidden onchange="pickPhotoT('${s.id}',this)"></label>
+            ${okPhoto(s.photo) ? `<button class="btn btn--gray btn-sm" onclick="setPhotoT('${s.id}','')">사진 지우기</button>` : ''}
+            <button class="btn btn-sm tdel" onclick="delStudentT('${s.id}')">학생 삭제</button>
+          </div>
+          <details class="tinfo"><summary>ⓘ 사진은 어디에 보이나요?</summary>우리 반 카드와 문장제의 「내 접시」·「친구 접시」 이름표에 나와요. ${remote ? '같은 교실 코드를 쓰는 모든 기기(가정 포함)에 함께 보이므로 <b>보호자 동의를 받은 학생만</b> 등록해 주세요.' : '이 기기에만 저장돼요.'}</details>
+        </div>
+        <div class="tile s6">
+          <div class="k">지금 단계에 쓰는 설정 <span class="dim">— ${lvlNo(lv.id)}. ${esc(lv.name)}</span></div>
+          <div class="stratset">${now.length ? now.map(k => row[k]).join('') + (hasBox(now) ? nowNote : '') : '<div class="dim" style="font-size:1rem">이 단계는 힌트가 정해져 있어요. 고를 것이 없습니다.</div>'}</div>
+        </div>
+        <details class="tile s6 tfold"><summary>다른 설정 모두 보기 <span class="dim">— 지금 단계에서는 쓰이지 않는 것</span></summary>
+          <div class="stratset">${rest.map(k => row[k]).join('')}<div class="wide"><b>시계</b> ${restClock.map(clockSel).join(' ')}</div>${hasBox(rest) ? auto : ''}</div>
+        </details>
+      </div>
       ${sql(PHOTO_OK, '사진을', 'migration_photo.sql')}
       ${sql(typeof HINTLV_OK === 'undefined' || HINTLV_OK, '힌트 지원 설정을', 'migration_hint.sql')}
       ${sql(typeof STRAT_OK === 'undefined' || STRAT_OK, '연산 전략 설정을', 'migration_strat.sql')}
