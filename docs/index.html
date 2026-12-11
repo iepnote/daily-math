@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 185 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 186 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -55,6 +55,9 @@ body{ font-family:var(--font-main); color:var(--ink); background:var(--page-bg);
 /* 학습 화면: 왼쪽 학생 이름, 오른쪽 버튼 (margin-right:auto가 뒤 버튼들을 오른쪽으로 밀어냄) */
 .nav-student{ display:flex; align-items:center; gap:.35rem; margin-right:auto; padding-left:.5rem;
   font-size:1.3rem; font-weight:800; color:var(--accent-strong); white-space:nowrap; }
+/* ver 186: 학생 이름이 교사 지름길 단추가 됨 — 겉모습은 글자 그대로(단추 색·그림자 없음) */
+.nav button.nav-student, .nav button.nav-student:active{ background:none; box-shadow:none; color:var(--accent-strong); font-size:1.3rem; padding:0 0 0 .5rem; transform:none; }
+.calband .tqname{ cursor:pointer; }
 
 /* 세로 가운데는 justify-content:center 대신 auto 마진 — center는 내용이 720을 넘치면
    위쪽이 스크롤 불가 영역으로 잘림(교사 화면 상단 잘림의 원인, v73) */
@@ -2013,7 +2016,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 185';   // v185(사용자 지시): 받아올림 큐브에도 앞의 수 범위 — 학생 상세 「○부터 ○까지」(10~80, strat.carryLo·carryHi, 14_carry `carryT` — 기본 10~80 무작위 · 181·182·183 공통), 설정 함수는 `setCubeTT`로 합침 · 큐브 여덟 단계 한 회차 5문제 → 10문제(01_levels `count: 10`, 사용자 지시)
+const APP_VERSION = 'ver 186';   // v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
 // v184(사용자 지시): 받아내림 큐브 앞의 수(몇십)를 교사가 학생 상세에서 「○부터 ○까지」로 정함(strat.borrowLo·borrowHi, 16_borrow `borrowT` — 기본 20~90 무작위, 같게 두면 그 수만 · 241·242·243 공통)
 // v183(사용자 지시): 큐브 여덟 단계(받아올림 181~184·받아내림 241~244)는 한 회차 5문제 고정(01_levels `count: 5`) — 몇십 − 9 회차가 하루 문제 수 20이면 약 180번 누르기라서
 // v182(사용자 지시): 받아내림 큐브 빼는 수 순서를 몇십 − 9 → 8 → 7 → 6 → 무작위로(옛 1 → … → 9 → 무작위, 옛 1~5 저장값은 처음(9)으로 읽음 — 교사 고르기도 다섯 칸), ④ 덜어 내기에서 위 일 칸 어디를 눌러도 낱개 하나가 내려감
@@ -3733,7 +3736,8 @@ function studyNav() {
   const who = rt ? '💪 아까 문제, 한 번 더!'                      // 재도전 화면도 같은 네비(v107, 사용자 지시) — 이전·다시·다음은 rt 분기
     : current && current.guest ? '🎈 손님 · 기록 저장 안 함'
     : current ? `${schoolShort(klass && klass.school)} ${esc(current.name)}`.trim() : '';
-  return `<span class="nav-student">${rt ? '' : '🧑‍🎓 '}${who}</span>
+  /* ver 186: 학생 이름 = 교사 지름길(09_teacher teacherQuick — 비밀번호 뒤 이 학생 상세). 손님·재도전 화면은 글자 그대로 */
+  return `${!rt && current && !current.guest ? `<button class="nav-student" onclick="teacherQuick()" title="선생님 — 이 학생 설정 열기">🧑‍🎓 ${who}</button>` : `<span class="nav-student">${rt ? '' : '🧑‍🎓 '}${who}</span>`}
     <button class="home" onclick="goHome()">🏠 홈</button>
     <button class="prev" onclick="prevProblem()">◀ 이전</button>
     <button class="next" onclick="nextProblem()">건너뛰기 ▶</button>
@@ -6684,7 +6688,7 @@ function renderCalendar(justFinished, keepMonth) {
   }
   const monthCount = current.completedDates.filter(d => d.startsWith(`${y}-${String(m + 1).padStart(2, "0")}`)).length;
   $('wrap').innerHTML = `<div class="card card--accent ${justFinished ? 'fin' : ''}" style="max-width:720px;margin:0 auto;position:relative;">
-    <div class="calband">매일매일 수학 · ${esc(current.name)} 어린이, 반가워요!</div>
+    <div class="calband">매일매일 수학 · <span class="tqname" onclick="teacherQuick()" title="선생님 — 이 학생 설정 열기">${esc(current.name)}</span> 어린이, 반가워요!</div>
     ${justFinished ? `<img class="praiseimg" src="${IMG_PRAISE}" alt="참 잘했어요"><img class="cheerstamp" src="${IMG_STAMP}" alt="참 잘했어요">` : ''}
     <div class="read-sentence">${justFinished ? '오늘 학습 완료!' : '나의 달력'}</div>
     <div class="sub">${monthCount}일 학습했어요${(() => { const k = streakDays(current.completedDates); return k >= 2 ? ` · <b class="streakpill">${ICON_STAR('#F5B301', 16)} 연속 ${k}일째</b>` : ''; })()}</div>
@@ -7223,6 +7227,46 @@ async function renameStudentT(id) {
   renderStudentDetail(id);
 }
 
+/* ---- 이름 지름길 (ver 186, 사용자 지시) — 학생 화면의 학생 이름 → 교사 비밀번호 → 그 학생 상세 → 「▶ 학습으로 돌아가기」.
+   학생 기기에서 여는 길이라 비밀번호는 매번 묻고, 돌아갈 때 teacherOK를 비운다(안 비우면 학생이 이름만 눌러 들어온다).
+   돌아갈 때 current를 교사가 고친 객체로 바꾼다 — 학생 화면은 current를 통째로 저장하므로(회차 끝·진급·큐브 칸) 옛 객체를 두면 방금 바꾼 설정을 되돌린다.
+   tq = { id, key } — key는 들어올 때의 tqKey. 나갈 때 달라졌으면 풀던 회차를 버리고 새 회차(학생용 「📚 단계」와 같음), 같으면 이어하기.
+   tqKey에 든 것 = 문제를 만들 때 읽히는 값(단계·하루 문제 수·큐브 칸과 앞의 수·시계 칸). 힌트 지원·연산 전략·보이는 단계는 힌트가 나올 때 읽혀 이어하기로 충분. 검사 tests/v186_check.js */
+let tq = null;
+const tqKey = s => JSON.stringify([migrateLv(s.level), s.daily || DAILY_DEFAULT, carryU(s), carryT(s), borrowB(s), borrowT(s), Object.entries((s.strat || {}).clock || {}).sort()]);
+function teacherQuick() {
+  if (!current || current.guest || !klass) return;
+  openModal(`<div class="read-sentence">선생님 비밀번호</div>
+    <input id="tq-pin" type="password" inputmode="numeric" placeholder="••••" autocomplete="off" style="text-align:center" onkeydown="if(event.key==='Enter')teacherQuickTry()">
+    <div id="tq-msg" class="dim" style="min-height:1.4em;margin-top:.3rem"></div>
+    <div style="display:flex;gap:.8rem;justify-content:center;margin-top:.6rem">
+      <button class="btn btn--teal" style="font-size:1.15rem;padding:.6rem 1.3rem" onclick="teacherQuickTry()">들어가기</button>
+      <button class="btn btn--gray" style="font-size:1.15rem;padding:.6rem 1.3rem" onclick="closeModal()">취소</button>
+    </div>`, '400px');
+  $('tq-pin').focus();
+}
+async function teacherQuickTry() {
+  const pin = val('tq-pin'); if (!pin || !current) return;
+  if (await sha256(pin) !== klass.pinHash) { const i = $('tq-pin'); if (i) { i.value = ''; wiggle(i); $('tq-msg').textContent = '비밀번호가 달라요.'; } return; }
+  closeModal();
+  for (let n = 0; advancing && n < 60; n++) await new Promise(r => setTimeout(r, 100));   // 정답 뒤 다음 문제로 넘어가는 중이면 끝나길 기다림 — 늦은 타이머가 교사 화면 위에 문제를 그리지 않게
+  if (!current) return;
+  cadd = null; guide = null; mguide = null; rt = null; speechSynthesis.cancel();   // goHome과 같은 힌트 상태 해제 + 말 멈춤
+  const id = current.id;
+  dash = { students: await Store.listStudents(klass.code), sessions: [] };   // current를 먼저 저장하지 않는다 — 다른 기기에서 교사가 바꿔 둔 설정을 옛 값으로 덮지 않게
+  const s = dash.students.find(x => x.id === id); if (!s) { renderStudentPick(); return; }
+  tq = { id, key: tqKey(s) }; teacherOK = klass.code;
+  renderStudentDetail(id);
+}
+function teacherQuickBack() {
+  const q = tq; tq = null; teacherOK = '';
+  const s = q && dash.students.find(x => x.id === q.id); if (!s) { renderStudentPick(); return; }
+  current = s;
+  if (tqKey(s) !== q.key) clearResume();
+  if (tryResume()) return;   // 이하 pickStudent의 끝부분과 같음
+  if ((current.completedDates || []).includes(todayStr())) renderCalendar(false); else startSession();
+}
+
 /* ---- 학생 상세 ---- */
 async function renderStudentDetail(id) {
   if (teacherOK !== klass.code) { renderTeacherLogin(); return; }
@@ -7256,6 +7300,7 @@ async function renderStudentDetail(id) {
     : `<div class="note" style="padding:1.5rem">아직 학습 기록이 없어요.</div>`;
   $('wrap').innerHTML = `<div class="card" style="text-align:left">
     <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+      ${tq && tq.id === s.id ? `<button class="btn btn--orange btn-sm" style="font-weight:800" onclick="teacherQuickBack()">▶ 학습으로 돌아가기</button>` : ''}
       <button class="btn btn--gray btn-sm" onclick="renderDashboard()">← 대시보드</button>
       <span class="read-sentence" style="font-size:1.4rem;margin:0">${esc(s.name)}${s.tag ? ` <span class="dim">(${esc(s.tag)})</span>` : ''}</span>
       <button class="btn btn--gray btn-sm" onclick="renameStudentT('${s.id}')" title="이름 바꾸기">✏️ 이름 바꾸기</button>
