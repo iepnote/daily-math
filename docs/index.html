@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 190 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 192 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1329,6 +1329,11 @@ button, .nav button, .btn, .btn-choice, .btn-name, .opt, .lvtab, .mbtn, .cmp{ fo
 .bw-add{ position:absolute; right:8px; top:50%; margin-top:-22px; width:40px; height:44px; line-height:36px; text-align:center; box-sizing:border-box; border:3px dashed var(--cbred); border-radius:10px; background:#fff; color:var(--cbred); font-size:30px; font-weight:800; }
 .bw-add.pulse{ animation:cbTapPulse .8s ease-in-out infinite; }
 .cb-fcell.pop{ animation:cbPop .25s ease-out; }
+/* ===== ver 192 두 자리 수끼리 큐브(251·252) — 아래 십 칸에 둘째 수의 십 막대(덧셈: 놓은 막대 · 뺄셈: 막대 「뺄 자리」 점선) ===== */
+.cb-rod.cb-up{ position:relative; z-index:3; }   /* 칸을 건너가는 막대가 다른 칸 밑에 깔리지 않게 */
+.bw-rodsB{ padding-right:62px; }   /* 뺄셈: 오른쪽의 연한 「−」 자리를 비움 */
+.bw-rslot{ width:var(--cw); height:var(--rh); flex:none; box-sizing:border-box; border:2px dashed var(--cbblue); border-radius:4px; opacity:.9; }
+.carryq.take .bw-rslot.next{ background:#FFF3C4; }   /* 다음에 채울 막대 자리 */
 
 /* ===== 시계놀이(15_clock, ver 130) — tools/port_clock.py가 시계놀이/index.html(v69)의 학습 화면 CSS를 .clockq로 스코프해 생성. 직접 고치지 말 것 ===== */
 .ck-wrap{ position:relative; }
@@ -2094,7 +2099,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 190';   // v190(사용자 승인 — 설계_교사화면_개편 4장 「빠진 계단」 첫 묶음 ㉮): 새 일반 단계 셋 — 245 「몇십몇 + 몇」(23 + 4, 129 바로 뒤) · 246 「몇십몇 + 몇 받아올림」(28 + 5, 148 바로 앞) · 247 「몇십몇 − 몇 받아내림」(32 − 7, 149 바로 앞). 기존 `binary` 문제·기존 힌트 그대로(01_levels 생성기 한 줄씩, 인쇄됨), 09_teacher `STRAT_ROWS`·`STRAT_AUTO`에 추가, `tests/v190_check.js`. 화면 번호는 245 뒤부터 밀림(id는 그대로) · 보이는 단계(lvSet)를 정해 둔 학생은 교사가 넣어야 보임 ← v189(사용자 지시 — 「박스들이 옆으로 길어서 공간이 낭비」): 학생 상세를 6칸 타일 격자로(매일국어 학생 상세와 같은 짜임, `style.css` `.tgrid`·`.tile`) — 요약 = 지금 단계·하루 문제 수·누적 학습일·정답률·오류 분석 한 줄, 맞춤 설정 = 힌트 지원·보이는 단계·학생 관리 한 줄 + 지금 단계 설정. 기능·저장은 그대로. ← v188(사용자 지시): 추천 설정 — 학생 추가 창에서 시작 단계를 고르면 그 영역의 추천 하루 문제 수가 들어감(09_teacher `recDaily`·`recFillT`), 요약 탭 「추천 N문제로」 단추(앱이 스스로 바꾸지 않음), 맞춤 설정의 전략 줄에 「지금 단계 추천」 한 줄·「추천」 꼬리표·이 단계가 읽지 않는 칸은 흐리게·「선생님이 정함/추천으로 되돌리기」(`STRAT_AUTO`·`recStrat`·`resetStratT`). 전략은 보여 주기만(저장 안 함) — 학생이 받는 힌트·저장 구조는 그대로. ← v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
+const APP_VERSION = 'ver 192';   // v192(사용자 지시 「두 자리 수 덧셈과 뺄셈도 처음 시작할 때 수블럭을 이용하는 걸 추가」 · 「받아올림·받아내림 앞에만」): 두 자리 수끼리 큐브 단계 둘 — 251 「받아올림 · 두 자리 수끼리 놓기」(27 + 35 · 148 바로 앞: 십 막대 놓기 → 낱개 놓기 → 10 만들기 → 낱개 답 → 막대 모으기 → 십 답) · 252 「받아내림 · 두 자리 수끼리 빼기」(52 − 27 · 149 바로 앞: 막대 풀기 → 낱개 빼기 → 낱개 답 → 막대 빼기 → 십 답). 옛 큐브 181~184·241~244는 그대로(둘째 수 낱개를 cbB로 읽게만 바꿈). 큐브 화면 아래 십 칸에 막대 자리(#cbRodsB)·식 둘째 줄 십 자리(#cbRbT) 추가. 인쇄 안 함 목록·승급 계산의 큐브 목록에 251·252 추가. 검사 tests/v192_check.js / v191(사용자 지시 「다음 작업 진행해」 — 설계_교사화면_개편 4장 「빠진 계단」 둘째 묶음 ㉯): 새 일반 단계 셋 — 248 「합이 100을 넘는 덧셈」(70 + 50, 67 + 58 · 149 바로 뒤) · 249 「(세 자리)+(세 자리) 받아올림 2번」(151 바로 뒤) · 250 「(세 자리)−(세 자리) 받아내림 2번」(402 − 156 같은 가운데 0 포함 · 153 바로 뒤). 기존 `binary` 문제(인쇄됨). 248의 힌트는 세 자리 단계와 같은 길(색 띠 → 자리별 계산) — 십 막대가 열 개를 넘으면 막대 모형으로 백의 자리를 못 그려서(06_study `routeHint`·`startColumn`), 그래서 교사 화면 전략 줄(`STRAT_ROWS`)에는 넣지 않음. 06_study `renderColStep`: 윗수가 0인 자리가 아랫자리에 이미 빌려줘 9가 된 경우(402 − 156의 십의 자리) 안내 말이 「-1에서 5을 뺄 수 없어요」로 나오던 것을 「십의 자리. 9 빼기 5는?」으로(164 종합에도 있던 문제). `tests/v191_check.js`. 화면 번호는 248 뒤부터 밀림(id는 그대로) ← v190(사용자 승인 — 설계_교사화면_개편 4장 「빠진 계단」 첫 묶음 ㉮): 새 일반 단계 셋 — 245 「몇십몇 + 몇」(23 + 4, 129 바로 뒤) · 246 「몇십몇 + 몇 받아올림」(28 + 5, 148 바로 앞) · 247 「몇십몇 − 몇 받아내림」(32 − 7, 149 바로 앞). 기존 `binary` 문제·기존 힌트 그대로(01_levels 생성기 한 줄씩, 인쇄됨), 09_teacher `STRAT_ROWS`·`STRAT_AUTO`에 추가, `tests/v190_check.js`. 화면 번호는 245 뒤부터 밀림(id는 그대로) · 보이는 단계(lvSet)를 정해 둔 학생은 교사가 넣어야 보임 ← v189(사용자 지시 — 「박스들이 옆으로 길어서 공간이 낭비」): 학생 상세를 6칸 타일 격자로(매일국어 학생 상세와 같은 짜임, `style.css` `.tgrid`·`.tile`) — 요약 = 지금 단계·하루 문제 수·누적 학습일·정답률·오류 분석 한 줄, 맞춤 설정 = 힌트 지원·보이는 단계·학생 관리 한 줄 + 지금 단계 설정. 기능·저장은 그대로. ← v188(사용자 지시): 추천 설정 — 학생 추가 창에서 시작 단계를 고르면 그 영역의 추천 하루 문제 수가 들어감(09_teacher `recDaily`·`recFillT`), 요약 탭 「추천 N문제로」 단추(앱이 스스로 바꾸지 않음), 맞춤 설정의 전략 줄에 「지금 단계 추천」 한 줄·「추천」 꼬리표·이 단계가 읽지 않는 칸은 흐리게·「선생님이 정함/추천으로 되돌리기」(`STRAT_AUTO`·`recStrat`·`resetStratT`). 전략은 보여 주기만(저장 안 함) — 학생이 받는 힌트·저장 구조는 그대로. ← v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
 // v184(사용자 지시): 받아내림 큐브 앞의 수(몇십)를 교사가 학생 상세에서 「○부터 ○까지」로 정함(strat.borrowLo·borrowHi, 16_borrow `borrowT` — 기본 20~90 무작위, 같게 두면 그 수만 · 241·242·243 공통)
 // v183(사용자 지시): 큐브 여덟 단계(받아올림 181~184·받아내림 241~244)는 한 회차 5문제 고정(01_levels `count: 5`) — 몇십 − 9 회차가 하루 문제 수 20이면 약 180번 누르기라서
 // v182(사용자 지시): 받아내림 큐브 빼는 수 순서를 몇십 − 9 → 8 → 7 → 6 → 무작위로(옛 1 → … → 9 → 무작위, 옛 1~5 저장값은 처음(9)으로 읽음 — 교사 고르기도 다섯 칸), ④ 덜어 내기에서 위 일 칸 어디를 눌러도 낱개 하나가 내려감
@@ -2159,6 +2164,27 @@ function sub3OneBorrow() {
   if (pos === 0) { ua = R(0, 8); ub = R(ua + 1, 9); ta = R(1, 9); tb = R(0, ta - 1); ha = R(1, 9); hb = R(1, ha); }   // 일의 자리에서만
   else { ua = R(0, 9); ub = R(0, ua); ta = R(0, 8); tb = R(ta + 1, 9); ha = R(2, 9); hb = R(1, ha - 1); }             // 십의 자리에서만
   const a = ha * 100 + ta * 10 + ua, b = hb * 100 + tb * 10 + ub; return { type: 'binary', a, b, op: '-', ans: a - b };
+}
+/* ver 191 — 빠진 계단 ㉯: 받아올림·받아내림 두 번(조건에 맞을 때까지 다시 뽑기) */
+function add3TwoCarry() {
+  for (;;) {
+    const ha = R(1, 9), hb = R(1, 9), ta = R(0, 9), tb = R(0, 9), ua = R(0, 9), ub = R(0, 9);
+    const c1 = ua + ub > 9 ? 1 : 0, c2 = ta + tb + c1 > 9 ? 1 : 0, c3 = ha + hb + c2 > 9 ? 1 : 0;
+    if (c1 + c2 + c3 !== 2) continue;
+    const a = ha * 100 + ta * 10 + ua, b = hb * 100 + tb * 10 + ub; return { type: 'binary', a, b, op: '+', ans: a + b };
+  }
+}
+function sub3TwoBorrow() {   // 일의 자리·십의 자리에서 모두 빌림 — 가운데 0(402 − 156)도 여기서 나온다
+  for (;;) {
+    const ha = R(2, 9), hb = R(1, ha - 1), ta = R(0, 9), tb = R(0, 9), ua = R(0, 8), ub = R(ua + 1, 9);
+    if (ta - 1 >= tb) continue;                       // 십의 자리도 빌려야 함
+    const a = ha * 100 + ta * 10 + ua, b = hb * 100 + tb * 10 + ub; return { type: 'binary', a, b, op: '-', ans: a - b };
+  }
+}
+/* ver 191 — 빠진 계단 ㉯: 두 자리 + 두 자리, 합이 101~198(네 번에 한 번은 70 + 50 같은 몇십 + 몇십) */
+function add2Over100() {
+  if (Math.random() < .25) { const ta = R(2, 9), tb = R(11 - ta, 9); return { type: 'binary', a: ta * 10, b: tb * 10, op: '+', ans: (ta + tb) * 10 }; }
+  for (;;) { const a = R(10, 99), b = R(10, 99); if (a + b < 101 || (a % 10 === 0 && b % 10 === 0)) continue; return { type: 'binary', a, b, op: '+', ans: a + b }; }
 }
 const MUL_ITEMS = [['사과', '🍎'], ['딸기', '🍓'], ['쿠키', '🍪'], ['귤', '🍊'], ['사탕', '🍬'], ['도넛', '🍩']];   // v142 접시에 담기 그림(받침 없는 낱말 + 귤·사탕·도넛은 발문에서 조사 안 붙음)
 /* v142 곱셈식 고르기 — 보기 3개: 정답 a×b, 덧셈 혼동 a+b(symbol), 묶음 수 ±1 a×(b±1)(fact). ans = 섞은 뒤 정답 위치 */
@@ -2361,6 +2387,7 @@ const LEVELS = [
  { id: 223, g: "2학년 · 시계", name: "하루 일과 여행", group: 'day', gen: clockLv('day') },
  { id: 147, g: "1학년 · 받아올림·받아내림", name: "십몇 − (몇) 받아내림", gen: () => { const a = R(11, 18), b = R(a % 10 + 1, 9); return { type: 'binary', a, b, op: '-', ans: a - b }; } },
  { id: 246, g: "1학년 · 받아올림·받아내림", name: "몇십몇 + 몇 받아올림", gen: () => { const ta = R(2, 8), ua = R(1, 9), a = ta * 10 + ua, b = R(10 - ua, 9); return { type: 'binary', a, b, op: '+', ans: a + b }; } },   // ver 190 빠진 계단 ㉮: 28 + 5 — 받아올림 큐브(181~184) 뒤 식만으로, 「받아올림 있는 덧셈」(148) 바로 앞. 답은 두 자리(98까지)
+ { id: 251, g: "1학년 · 받아올림·받아내림", name: "받아올림 · 두 자리 수끼리 놓기", gen: noRep(() => carryGen2()), count: 10 },   // ver 192 두 자리 수끼리 큐브(14_carry) — 27 + 35: 십 막대·낱개를 놓고 10 만들기 → 막대 모으기. 148 바로 앞
  { id: 148, g: "1학년 · 받아올림·받아내림", name: "받아올림 있는 덧셈", gen: () => { const ta = R(1, 7), tb = R(1, 8 - ta), ua = R(1, 9), ub = R(10 - ua, 9); const a = ta * 10 + ua, b = tb * 10 + ub; return { type: 'binary', a, b, op: '+', ans: a + b }; } },
  /* 242~244(ver 181): 받아내림 큐브 나머지 세 유형 — 받아올림 큐브(184 → 183 → 181 → 182)와 같은 차례로 244 → 243 → 242 → 241 */
  { id: 244, g: "1학년 · 받아올림·받아내림", name: "받아내림 · 자유롭게 식 만들기", gen: () => borrowGen('free'), count: 10 },   // 첫째 수와 「뺄 자리」를 마음대로 놓고 ✓ → 앱이 식을 읽고 이어 풂(낱개가 넉넉하면 풀기 없이)
@@ -2368,7 +2395,9 @@ const LEVELS = [
  { id: 242, g: "1학년 · 받아올림·받아내림", name: "받아내림 · 모형 보고 식 쓰기", gen: noRep(() => borrowGen('model')), count: 10 },   // 막대·낱개·「뺄 자리」를 세어 식을 먼저 씀
  { id: 241, g: "1학년 · 받아올림·받아내림", name: "받아내림 · 식 보고 빼기", gen: noRep(() => borrowGen()), count: 10 },   // ver 180 받아내림 연결큐브(16_borrow) — 몇십몇 − 몇, 학생별 적응 strat.borrowB(ver 182: 몇십 − 9 → 8 → 7 → 6 → 무작위). 받아올림 있는 덧셈(148) 뒤·받아내림 있는 뺄셈(149) 앞
  { id: 247, g: "1학년 · 받아올림·받아내림", name: "몇십몇 − 몇 받아내림", gen: () => { const ta = R(2, 9), ua = R(1, 8), a = ta * 10 + ua, b = R(ua + 1, 9); return { type: 'binary', a, b, op: '-', ans: a - b }; } },   // ver 190 빠진 계단 ㉮: 32 − 7 — 받아내림 큐브(241~244) 뒤 식만으로, 「받아내림 있는 뺄셈」(149) 바로 앞
+ { id: 252, g: "1학년 · 받아올림·받아내림", name: "받아내림 · 두 자리 수끼리 빼기", gen: noRep(() => borrowGen2()), count: 10 },   // ver 192 두 자리 수끼리 큐브(16_borrow) — 52 − 27: 막대 풀기 → 낱개 빼기 → 막대 빼기. 149 바로 앞
  { id: 149, g: "1학년 · 받아올림·받아내림", name: "받아내림 있는 뺄셈", gen: () => { const ta = R(2, 9), ua = R(0, 8), tb = R(1, ta - 1), ub = R(ua + 1, 9); const a = ta * 10 + ua, b = tb * 10 + ub; return { type: 'binary', a, b, op: '-', ans: a - b }; } },
+ { id: 248, g: "1학년 · 받아올림·받아내림", name: "합이 100을 넘는 덧셈", gen: add2Over100 },   // ver 191 빠진 계단 ㉯ — 70 + 50, 67 + 58
  /* 58: 십틀 채우기 — 10의 보수(16~18) 진입 전에 십틀 조작 자체를 익힘(수감각도구 이식: 힌트에서만 보던 십틀을 본 활동으로) */
  { id: 138, g: "기초 · 10의 구조", name: "십틀 채우기", gen: () => { const n = R(1, 10); return { type: 'tenfill', n, ans: n }; } },
  /* 60: 십틀 10 만들기(v94, 수감각도구 잔여) — k개가 미리 채워진 십틀을 10이 되게 채움(10의 보수 직전 다리) */
@@ -2386,8 +2415,10 @@ const LEVELS = [
  /* ---- 2학년 (일일수학 진도 참고) ---- */
  { id: 150, g: "2학년 · 세 자리 수", name: "(세 자리)+(세 자리) 받아올림 없음", gen: add3NoCarry },
  { id: 151, g: "2학년 · 세 자리 수", name: "(세 자리)+(세 자리) 받아올림 1번", gen: add3OneCarry },
+ { id: 249, g: "2학년 · 세 자리 수", name: "(세 자리)+(세 자리) 받아올림 2번", gen: add3TwoCarry },   // ver 191 빠진 계단 ㉯
  { id: 152, g: "2학년 · 세 자리 수", name: "(세 자리)−(세 자리) 받아내림 없음", gen: sub3NoBorrow },
  { id: 153, g: "2학년 · 세 자리 수", name: "(세 자리)−(세 자리) 받아내림 1번", gen: sub3OneBorrow },
+ { id: 250, g: "2학년 · 세 자리 수", name: "(세 자리)−(세 자리) 받아내림 2번", gen: sub3TwoBorrow },   // ver 191 빠진 계단 ㉯ — 가운데 0(402 − 156) 포함
  { id: 154, g: "2학년 · 곱셈구구", name: "뛰어세기 (2·5·10씩)", gen: () => seqGen([2, 5, 10]) },
  /* v142 곱셈의 뜻 세우기(사용자 지시) — 뛰어세기와 기호 식 사이: 접시에 담기(조작) → 곱셈 기계(조작) → 곱셈식 고르기(재인). 한 묶음 2~5개 × 묶음 2~5개 */
  { id: 224, g: "2학년 · 곱셈구구", name: "접시에 담기 (몇씩 몇 접시)", gen: () => { const a = R(2, 5), b = R(2, 5), [item, emoji] = MUL_ITEMS[R(0, MUL_ITEMS.length - 1)]; return { type: 'mulput', a, b, item, emoji, ans: a * b }; } },
@@ -2424,7 +2455,7 @@ const migrateLv = v => (CLOCK_OLD2NEW[v] || (v >= 101 ? v : (OLD2NEW[v] || LEVEL
 const levelById = id => LEVELS.find(l => l.id === migrateLv(id)) || LEVELS[0];
 /* v101 재부여 후 id = 101 + 교육과정 순이라 지금은 오름차순과 같다.
    새 단계는 165+ 번호로 만들고 이 배열의 원하는 위치에 삽입한다(기존 id 재부여 금지). */
-const LEVEL_ORDER = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235, 127, 128, 129, 245, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 184, 183, 181, 182, 239, 147, 246, 148, 244, 243, 242, 241, 247, 149, 150, 151, 152, 153, 154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 159, 160, 216, 217, 218, 219, 220, 221, 222, 223, 161, 162, 163, 164];
+const LEVEL_ORDER = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235, 127, 128, 129, 245, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 184, 183, 181, 182, 239, 147, 246, 251, 148, 244, 243, 242, 241, 247, 252, 149, 248, 150, 151, 249, 152, 153, 250, 154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 159, 160, 216, 217, 218, 219, 220, 221, 222, 223, 161, 162, 163, 164];
 /* 표시 번호 = 교육과정 순(LEVEL_ORDER 위치) */
 const lvlNo = id => LEVEL_ORDER.indexOf(id) + 1;
 const orderedLevels = () => LEVEL_ORDER.map(levelById);
@@ -2437,14 +2468,14 @@ const LEVEL_BANDS = [
   { name: '한 자리 수 덧셈·뺄셈', ids: [237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235] },   // ver 177: 그림 보고 식(237·238)
   /* v119: 덧셈 세분(167~173)으로 탭이 27개가 되어 둘로 나눔 — 세 수·10의 보수·덧셈 전략·십몇 */
   { name: '세 수·10 만들기·십몇', ids: [135, 136, 137, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 239, 147] },
-  { name: '두 자리 수 덧셈·뺄셈', ids: [129, 245, 130, 131, 132, 133, 134, 184, 183, 181, 182, 246, 148, 244, 243, 242, 241, 247, 149] },   // ver 190: 빠진 계단 ㉮(245·246·247)
-  { name: '세 자리 수 덧셈·뺄셈', ids: [150, 151, 152, 153, 164] },
+  { name: '두 자리 수 덧셈·뺄셈', ids: [129, 245, 130, 131, 132, 133, 134, 184, 183, 181, 182, 246, 251, 148, 244, 243, 242, 241, 247, 252, 149, 248] },   // ver 190: 빠진 계단 ㉮(245·246·247) · ver 191: ㉯(248) · ver 192: 두 자리 수끼리 큐브(251·252)
+  { name: '세 자리 수 덧셈·뺄셈', ids: [150, 151, 249, 152, 153, 250, 164] },   // ver 191: 빠진 계단 ㉯(249·250)
   { name: '곱셈·나눗셈', ids: [154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 159, 160, 161, 162, 163] },
   { name: '시계', ids: [216, 217, 218, 219, 220, 221, 222, 223] },   /* v127 시계놀이(v129 묶음 216~223) — 진급 순서는 160 뒤·161 앞(5분 단위가 뛰어세기 154에 기댐) */
 ];
 /* 학습지 인쇄 비지원 유형 — 번쩍 보기(105·111)는 잠깐 보여주는 화면 전용 활동이라 지필 불가.
    십틀 10 만들기(139)·자리값 블록 만들기(128)는 조작 활동이라 지면 미지원(v94 규칙: 신규 유형은 NO_PRINT) */
-const NO_PRINT_IDS = new Set([105, 111, 166, 139, 128, 181, 182, 183, 184, 241, 242, 243, 244, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 216, 217, 218, 219, 220, 221, 222, 223, 237, 238]);   // v129 시계놀이 216~223도 화면 조작 활동(옛 185~215 삭제)   // 181~184 받아올림 큐브(v124·125)도 조작 활동   // ver 177: 그림 보고 식(237·238)도 눌러 여는 조작 활동
+const NO_PRINT_IDS = new Set([105, 111, 166, 139, 128, 181, 182, 183, 184, 241, 242, 243, 244, 251, 252, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 216, 217, 218, 219, 220, 221, 222, 223, 237, 238]);   // v129 시계놀이 216~223도 화면 조작 활동(옛 185~215 삭제)   // 181~184 받아올림 큐브(v124·125)도 조작 활동   // ver 177: 그림 보고 식(237·238)도 눌러 여는 조작 활동
 /* 같은 수 더하기 계열 단계(v112 사용자 지시, v114에 144 합류): 받아올림 단원이 아니므로 정답칸은 자릿값 칸 없이 **한 칸**,
    전략은 항상 double/near(10 만들기는 자리칸이 필요) */
 const DBL_LEVELS = new Set([143, 165, 144]);
@@ -4467,7 +4498,8 @@ function routeHint(stage) {
   if (p.op === '+') {
     if (p.ans <= 20) { addStratHint(p, h, stage); return; }      // 한 자리: 학생별 전략(이어 세기/10 만들기)
     /* 다자릿수 덧셈 공통(두·세·네 자리…): 1차=자릿값 단서 → 2차=자리별 직접 입력(일→십→…) */
-    if (twoDig) {                                               // 두 자리: 학생별 전략(이어 세기·10 만들기)이 있으면 그 쪽으로
+    /* ver 191: 합이 100 이상인 두 자리 덧셈(248 — 70 + 50, 67 + 58)은 십 막대가 열 개를 넘어 막대 모형으로는 백의 자리를 못 그린다 → 세 자리와 같은 길(색 띠 → 자리별 계산) */
+    if (twoDig && p.ans < 100) {                                // 두 자리: 학생별 전략(이어 세기·10 만들기)이 있으면 그 쪽으로
       const k = stage <= 2 ? pickTwoAddStrat(p) : null;
       if (k === 'on') { twoCountOnHint(p, h, stage); return; }
       if (k === 'ten' && stage <= 1) { twoMake10Hint(p, h); return; }
@@ -4685,7 +4717,7 @@ let cadd = null;
 function startColumn(p) {
   cadd = { p, places: Math.max(String(p.a).length, String(p.b).length), pl: 0, carry: 0, replay: new Map() };
   paintFace(false);                                  // 현재 모드 유지 + 정답 자리칸(빈 상자) 확보
-  if (p.a < 100 && p.b < 100 && prefs.mode !== 'v') {   // 가로 두 자리: 모형 유지(단서 연속성) + 자리별 애니메이션에 사용
+  if (p.a < 100 && p.b < 100 && prefs.mode !== 'v' && !(p.op === '+' && p.ans >= 100)) {   // 가로 두 자리(ver 191: 합이 100 이상이면 모형 없이 숫자만 — routeHint 참고): 모형 유지(단서 연속성) + 자리별 애니메이션에 사용
     const m = hangTwoModels(p); cadd.ma = m.ma; cadd.mb = m.mb; cadd.fit = m.fit;
     if (p.op === '+') cadd.g = pvDrops();            // 덧셈: 모형이 정답 자리칸 아래로 모인다(사용자 지시)
   }
@@ -4814,7 +4846,11 @@ function renderColStep(silent) {
   } else {
     const d = da - carry;                             // 아래 자리에 빌려줬으면 1 적음
     cadd.borrow = d < db ? 1 : 0;
-    if (cadd.borrow) {
+    if (d < 0) {                                      // ver 191: 윗수 0이 아랫자리에 이미 빌려줘 9가 된 자리(402 − 156의 십의 자리) — 빗금·9는 아랫자리 때 이미 그렸다
+      eq = `<span class="c-num">${d + 10}</span> − <span class="c-num">${db}</span>`;
+      say = `${nm}의 자리. ${d + 10} 빼기 ${db}${josaEun(db)}?`;
+      cadd.expect = d + 10 - db;
+    } else if (cadd.borrow) {
       colShow('borrow' + pl, () => { markCol(pl, 'bmark'); markBorrowUpper(p, pl); });   // 빌려온 10 + 윗자리 빗금
       if (!silent) animBorrow();                      // 모형: 막대 1개 → 낱개 10개 변신(가로 두 자리만)
       eq = `<span class="c-num">${d + 10}</span> − <span class="c-num">${db}</span>`;
@@ -4901,7 +4937,7 @@ function colSubmit() {
     /* SEM 오류 유형 판정(v86): 받아올림 미반영·큰수빼기(자리 내 역전) 특정 피드백 */
     const d0 = da - carry;
     if (!minus && carry === 1 && v === da + db) speak('위에 작은 1도 잊지 말고 함께 더해요.');
-    else if (minus && cadd.borrow && v === db - d0) speak('큰 수에서 작은 수를 뺐네요. 윗자리에서 10을 빌려와서 빼요.');
+    else if (minus && cadd.borrow && d0 >= 0 && v === db - d0) speak('큰 수에서 작은 수를 뺐네요. 윗자리에서 10을 빌려와서 빼요.');
     else speak(!minus && expect >= 10 ? `${da} 더하기 ${db}${carry ? ' 하고 1' : ''}, 십이 넘어요. 다시 세어 볼까요?` : '다시 한 번 세어 볼까요?');
   }
 }
@@ -6556,7 +6592,7 @@ async function checkPromotion() {
     .sort((a, b) => (b.finishedAt || '').localeCompare(a.finishedAt || ''));
   /* ver 175: 「도와줘」 2차까지 받고 오답 없이 푼 문제는 진급의 첫 시도 정답에서 뺌(시계 칸 승급과 같은 규칙, 점수 화면은 그대로).
      받아올림 큐브(181~184)·받아내림 큐브(241~244, ver 180·181)는 결정대로 빼지 않음. 문항 기록이 없는 옛 세션은 저장된 firstTry 그대로 */
-  const indep = s => ![181, 182, 183, 184, 241, 242, 243, 244].includes(s.levelId) && Array.isArray(s.items) && s.items.length
+  const indep = s => ![181, 182, 183, 184, 241, 242, 243, 244, 251, 252].includes(s.levelId) && Array.isArray(s.items) && s.items.length
     ? s.items.filter(it => it && it.wrongs === 0 && !(it.hint >= 2)).length : s.firstTry;
   const ok = s => s && (indep(s) / s.total) >= .8;
   if (ok(ss[0]) && ok(ss[1])) { current.level = nx; await Store.updateStudent(current); return 2; }
@@ -10037,6 +10073,12 @@ function carryGen(kind, uFixed) {
   const u = cu || R(1, 9), b = cu ? 10 - cu : R(10 - u, 9), a = t * 10 + u;
   return { type: 'carry', kind, a, b, t, u, ans: a + b };
 }
+/* ver 192 두 자리 수끼리(251 「받아올림 · 두 자리 수끼리 놓기」 — 사용자 지시): 몇십몇 + 몇십몇, 범위는 「받아올림 있는 덧셈」(148)과 같다(받아올림 꼭 있음 · 답 99 이하).
+   둘째 수의 십 막대 tb·낱개 ub를 따로 가진다 — b는 수 전체(읽기·기록용), 낱개를 놓고 세는 곳은 ub(아래 cbB). 학생별 칸(carryU)·앞의 수 범위(carryT)는 쓰지 않음 */
+function carryGen2() {
+  const t = R(1, 7), tb = R(1, 8 - t), u = R(1, 9), ub = R(10 - u, 9), a = t * 10 + u, b = tb * 10 + ub;
+  return { type: 'carry', kind: 'expr', a, b, t, u, tb, ub, ans: a + b };
+}
 /* 오류 진단(설계 §5.2) — 우선순위 no_regroup > count > other. 식 읽기 칸(rt·ro·rb)은 ±1=count */
 const CARRY_READ = { rt: 't', ro: 'u', rb: 'b' };
 function carryDiag(slot, v, p) {
@@ -10051,6 +10093,7 @@ function carryDiag(slot, v, p) {
     if (Math.abs(v - ones) === 1) return 'count';
     return 'other';
   }
+  if (p.tb != null) return v === tens ? null : v === p.t + p.tb ? 'carry_missed' : v === tens + 1 ? 'carry_over' : 'other';   // ver 192 두 자리 수끼리: 위 막대 + 아래 막대 + 올라온 하나
   if (v === tens) return null;
   if (v === p.t) return 'carry_missed';                 // 올라간 막대를 안 셈
   if (v >= p.t + 2) return 'carry_over';
@@ -10068,7 +10111,7 @@ function carryFace(p) {
       <div class="cb-th t">십</div><div class="cb-th o">일</div>
       <div class="cb-cell t top" id="cbTT" onclick="carryCellTap('tt')"><div class="cb-rods" id="cbRods"></div></div>
       <div class="cb-cell o top" id="cbOT" onclick="carryCellTap('ot')"><div class="cb-frame" id="cbFrameT"></div></div>
-      <div class="cb-cell t bot" id="cbTB"></div>
+      <div class="cb-cell t bot" id="cbTB" onclick="carryCellTap('tb')"><div class="cb-rods" id="cbRodsB"></div></div>
       <div class="cb-cell o bot" id="cbOB" onclick="carryCellTap('ob')"><div class="cb-frame plain" id="cbFrameB"></div></div>
       <div class="cb-cell t ansrow"></div><div class="cb-cell o ansrow"></div>
     </div>
@@ -10076,7 +10119,7 @@ function carryFace(p) {
     <div class="cb-valg">
       <div class="cb-vrow cb-vcarry" id="cbVCarry"><span></span><span class="dt">1</span><span></span></div>
       <div class="cb-vrow"><span></span><span class="dt" id="cbRt"></span><span class="do" id="cbRo"></span></div>
-      <div class="cb-vrow"><span class="op">+</span><span class="dt"></span><span class="do" id="cbRb"></span></div>
+      <div class="cb-vrow"><span class="op">+</span><span class="dt" id="cbRbT"></span><span class="do" id="cbRb"></span></div>
       <div class="cb-vline"></div>
       <div class="cb-vrow"><span></span><span class="dt" id="cbVAnsT"></span><span class="do" id="cbVAnsO"></span></div>
     </div>
@@ -10090,6 +10133,8 @@ let carry = null;   // {p, phase, placed, wrong{slot}, cnt{slot}, revealed, tok,
 let carryDemoOn = false, carryDemoReq = null;   // 시연 중 / 시연을 요청한 문항 인덱스(바로 다음 renderProblem에서만 켜짐 — 네비·다른 문제 전환은 자동 해제)
 const cbRod = () => { const i = document.createElement('img'); i.src = IMG_CUBE_ROD; i.className = 'cb-rod'; i.draggable = false; return i; };
 const cbCube = () => { const d = document.createElement('div'); d.className = 'cb-cube'; return d; };
+const cbB = p => p.tb != null ? p.ub : p.b;   // ver 192: 둘째 수의 낱개 수 — 두 자리 수끼리(251·252)는 ub, 옛 큐브는 b 그대로
+const cbHole = cls => { const d = document.createElement('div'); d.className = 'cb-rodslot' + (cls ? ' ' + cls : ''); return d; };   // 보이지 않는 막대 자리(막대가 빠져도 옆 막대가 밀리지 않게)
 /* 십틀 2열×5행 세로(열 우선) — n개 채우고 나머지는 빈 칸(점선). plain 틀은 점선 없음 */
 function cbFrame(frame, n, cells) {   // cells: 칸 수(기본 10 — 받아내림의 「뺄 자리」는 빼는 수만큼)
   frame.innerHTML = '';
@@ -10102,11 +10147,12 @@ function initCarry() {
   carryDemoOn = carryDemoReq === session.idx; carryDemoReq = null;
   q.style.setProperty('--img-cube', `url("${IMG_CUBE_ONE}")`);
   if (p.op === '-') { borrowInit(p); carryFit(); return; }   // ver 180 받아내림 큐브
-  const build = p.kind === 'build' || p.kind === 'free', rods = $('cbRods'); rods.innerHTML = '';
+  const build = p.kind === 'build' || p.kind === 'free', rods = $('cbRods'); rods.innerHTML = ''; $('cbRodsB').innerHTML = '';
+  for (let i = 0; i < (p.tb || 0); i++) rods.appendChild(cbHole('g'));   // ver 192 두 자리 수끼리: 아래 막대가 올라와 모일 자리(왼쪽, 보이지 않음) — 모을 때 위 막대가 밀리지 않게 미리 비움
   for (let i = 0; i < (build ? 0 : p.t); i++) rods.appendChild(cbRod());
   if (!build) { const slot = document.createElement('div'); slot.className = 'cb-rodslot'; rods.appendChild(slot); }   // 받아올림 막대 자리(보이지 않게 비움) — build는 완성 뒤 붙임
   cbFrame($('cbFrameT'), build ? 0 : p.u); cbFrame($('cbFrameB'), p.kind === 'model' ? p.b : 0);
-  if (p.kind === 'expr') { $('cbRt').textContent = p.t; $('cbRo').textContent = p.u; $('cbRb').textContent = p.b; }   // B: 식을 처음부터
+  if (p.kind === 'expr') { $('cbRt').textContent = p.t; $('cbRo').textContent = p.u; $('cbRb').textContent = cbB(p); if (p.tb != null) $('cbRbT').textContent = p.tb; }   // B: 식을 처음부터
   $('cbTray').classList.toggle('hidden', !build);
   if (p.kind === 'build') { $('cbRt').dataset.tg = p.t; $('cbRo').dataset.tg = p.u; $('cbRb').dataset.tg = p.b; }   // 목표 숫자는 연한 자리표시(놓으면 실제 숫자로)
   if (build) cbDragInit();
@@ -10188,14 +10234,35 @@ function carryAskRead(slot) {
 }
 /* ---- B ② 낱개 놓기: 아래 일 칸을 탭할 때마다 빨간 낱개가 십틀 칸에 차례로 ---- */
 function carryStartPlace() {
+  const two = carry.p.tb != null;
+  if (two && !carry.placedT) { carryStartPlaceT(); return; }   // ver 192 두 자리 수끼리: 십 막대부터 놓고 돌아옴
   carry.phase = 'place'; $('cbOB').classList.add('cb-blink');
-  cbAsk(`${koCnt(carry.p.b)} 개 놓아요.`, () => { cbUnlock(); if (carryDemoOn) cbDemoPlace(); });
+  cbAsk(`${two ? '낱개 ' : ''}${koCnt(cbB(carry.p))} 개 놓아요.`, () => { cbUnlock(); if (carryDemoOn) cbDemoPlace(); });
+}
+/* ---- ver 192 두 자리 수끼리(251) ②-1 십 막대 놓기: 아래 십 칸을 탭할 때마다 파란 막대가 하나씩(tb개면 잠기고 낱개 놓기로) ---- */
+function carryStartPlaceT() {
+  carry.phase = 'placeT'; carry.placedT = 0; $('cbTB').classList.add('cb-blink');
+  cbAsk(`십 막대 ${koCnt(carry.p.tb)} 개 놓아요.`, () => { cbUnlock(); if (carryDemoOn) cbDemoPlaceT(); });
+}
+function cbPlaceRod() {
+  const p = carry.p, rb = $('cbRodsB');
+  if (carry.placedT >= p.tb) { tick(); return; }
+  carry.placedT++;
+  const r = cbRod(); r.classList.add('new'); rb.appendChild(r);
+  if (carry.placedT < p.tb) { speakFast(KO_NUM[carry.placedT]); return; }   // tick + 즉시 음성
+  locked = true; $('cbTB').classList.remove('cb-blink'); tick();
+  cbSay(KO_NUM[carry.placedT], () => cbTimer(() => { rb.querySelectorAll('.cb-rod').forEach(x => x.classList.remove('new')); carryStartPlace(); }, 300));
 }
 function carryCellTap(cell) {
   if (!carry || carryDemoOn) return;
   if (carry.phase === 'build') { if (!locked && (cell === 'ot' || cell === 'ob')) cbSetDest(cell === 'ot' ? 'cbOT' : 'cbOB'); return; }   // 놓을 칸 고르기(사용자 지시): 누른 일 칸이 쟁반 탭의 목적지
   const ph = carry.phase;
-  if (locked) { if (cell === 'ob' && ph === 'place' && carry.placed >= carry.p.b) tick(); return; }   // 초과 탭: 딱 소리만(설계 §5.3)
+  if (cell === 'tb') {   // ver 192 아래 십 칸: 십 막대 놓기 · 막대 모으기(두 자리 수끼리에서만 쓰임)
+    if (locked) { if (ph === 'placeT' && carry.placedT >= carry.p.tb) tick(); return; }
+    if (ph === 'placeT') cbPlaceRod(); else if (ph === 'gather') cbGatherOne();
+    return;
+  }
+  if (locked) { if (cell === 'ob' && ph === 'place' && carry.placed >= cbB(carry.p)) tick(); return; }   // 초과 탭: 딱 소리만(설계 §5.3)
   if (cell === 'ob') {
     if (ph === 'place') cbPlaceOne(); else if (ph === 'raise') cbRaiseOne();
     else if (ph === 'ones' || ph === 'tens') cbCountTap('ones'); else if (cbIsRead(ph)) cbCountTap('rb');
@@ -10204,13 +10271,13 @@ function carryCellTap(cell) {
   } else if (cell === 'ot' && cbIsRead(ph)) cbCountTap('ro');
 }
 function cbPlaceOne() {
-  const p = carry.p;
-  if (carry.placed >= p.b) { tick(); return; }
+  const p = carry.p, nb = cbB(p);
+  if (carry.placed >= nb) { tick(); return; }
   carry.placed++;
   const c = cbCube(); c.classList.add('pop');
   const cell = [...$('cbFrameB').querySelectorAll('.cb-fcell')].find(f => !f.querySelector('.cb-cube'));
   (cell || $('cbFrameB')).appendChild(c);
-  if (carry.placed < p.b) { speakFast(KO_NUM[carry.placed]); return; }   // tick + 즉시 음성
+  if (carry.placed < nb) { speakFast(KO_NUM[carry.placed]); return; }   // tick + 즉시 음성
   locked = true; $('cbOB').classList.remove('cb-blink'); tick();
   cbSay(KO_NUM[carry.placed], () => cbTimer(carryStartRaise, 300));     // 마지막 세기 단어가 끝난 뒤 ③(잘림 방지)
 }
@@ -10248,7 +10315,7 @@ function carryFuse() {
   ot.classList.add('fuse');
   cbTimer(() => {
     const from = cbRect(ot); ot.innerHTML = ''; ot.classList.remove('fuse');   // 받아올림 뒤에는 십틀 빈 칸도 지운다
-    const r = cbRod(); r.classList.add('new', 'red'); const slot = rods.querySelector('.cb-rodslot');
+    const r = cbRod(); r.classList.add('new', 'red'); const slot = rods.querySelector('.cb-rodslot:not(.g)');   // ver 192: 「모을 자리」(.g)는 건너뜀
     if (slot) rods.replaceChild(r, slot); else rods.appendChild(r);            // 빈 자리에 들어간다(아직 빨간 막대)
     const to = cbRect(r);
     r.style.transition = 'none'; r.style.transform = `translate(${from.x + from.w / 2 - to.x - to.w / 2}px,${from.y + from.h - to.y - to.h}px)`;
@@ -10269,7 +10336,8 @@ function carryFuse() {
 function carryAskSlot(slot) {
   carry.phase = slot; locked = true; carry.cnt[slot] = 0;
   cbAnsBox(slot).classList.add('cb-blink'); if (!carryDemoOn) $('cbPad').classList.remove('hidden');
-  cbAsk(slot === 'ones' ? (carry.p.noCarry ? '낱개는?' : cbAns('ones') === 0 ? '남은 낱개는? 없으면 영.' : '남은 낱개는?') : '십 막대는?', () => { cbUnlock(); if (carryDemoOn) cbDemoAnswer(slot); });
+  const tq = carry.p.tb != null && carry.p.op === '-' ? (cbAns('tens') === 0 ? '남은 십 막대는? 없으면 영.' : '남은 십 막대는?') : '십 막대는?';   // ver 192 두 자리 수끼리 빼기: 막대도 덜어 냈으므로 「남은」
+  cbAsk(slot === 'ones' ? (carry.p.noCarry ? '낱개는?' : cbAns('ones') === 0 ? '남은 낱개는? 없으면 영.' : '남은 낱개는?') : tq, () => { cbUnlock(); if (carryDemoOn) cbDemoAnswer(slot); });
 }
 /* 세기 숫자 라벨 — 낱개는 한가운데, 막대는 위. 칸(cell) 좌표계 절대배치 */
 const cbTensSlot = s => s === 'tens' || s === 'rt';
@@ -10325,7 +10393,23 @@ function carryPad(d) {
 function carryAfterSlot(slot) {
   if (slot === 'rt') carryAskRead('ro'); else if (slot === 'ro') carryAskRead('rb');
   else if (slot === 'rb') { if (carry.p.op === '-') borrowStart(); else carryStartRaise(); }
-  else if (slot === 'ones') carryAskSlot('tens'); else carryFinish();
+  else if (slot === 'ones') { if (carry.p.tb != null) (carry.p.op === '-' ? borrowTakeT : carryGather)(); else carryAskSlot('tens'); }   // ver 192 두 자리 수끼리: 십 답 앞에 막대 모으기(덧셈)·막대 빼기(뺄셈)
+  else carryFinish();
+}
+/* ---- ver 192 두 자리 수끼리(251) ⑤와 ⑥ 사이 — 십 막대 모으기: 아래 십 칸을 탭하면 아래 막대가 하나씩 위 십 칸의 빈 자리로 올라감(③ 10 만들기와 같은 문법), 다 올라가면 ⑥ ---- */
+function carryGather() {
+  carry.phase = 'gather'; locked = true; $('cbPad').classList.add('hidden');
+  $('cbRodsB').querySelectorAll('.cb-rod').forEach(e => e.classList.add('tap'));   // 눌러야 할 막대 강조
+  cbAsk('눌러서 십 막대를 모아요.', () => { cbUnlock(); if (carryDemoOn) cbDemoGather(); });
+}
+function cbGatherOne() {
+  const rb = $('cbRodsB'), rods = $('cbRods');
+  const r = [...rb.querySelectorAll('.cb-rod')].pop(); if (!r) return;
+  const slot = [...rods.querySelectorAll('.cb-rodslot.g')].pop(); if (!slot) return;
+  r.classList.remove('tap', 'new'); r.classList.add('cb-up'); locked = true;
+  const from = cbRect(r); r.replaceWith(cbHole()); slot.replaceWith(r); cbFlip(r, from);
+  speakFast(KO_NUM[rods.querySelectorAll('.cb-rod').length]);   // 위 십 칸의 막대 수를 이어 셈
+  cbTimer(() => { if (rb.querySelector('.cb-rod')) cbUnlock(); else carryAskSlot('tens'); }, 380);
 }
 /* 힌트 3단계(설계 §5.1). 시연 중 입력 잠금, 끝나면 해제 */
 function carryHint(slot, n) {
@@ -10375,6 +10459,8 @@ function carryHelp() {
   const say = (t, el) => { cbHot(el); buddySay(t); cbSay(t, cbUnlock); };
   if (ph === 'ones' || ph === 'tens' || cbIsRead(ph)) { buddySay('같이 세어 봐요'); carryHint(ph, carry.wrong[ph] ? 2 : 1); return; }   // 답 칸: 모형을 세어 줌(이미 틀린 적이 있으면 소리 내어 하나씩)
   if (ph === 'place' || ph === 'raise') { say('여기를 눌러요.', $('cbOB')); return; }
+  if (ph === 'placeT' || ph === 'gather') { say('여기를 눌러요.', $('cbTB')); return; }   // ver 192 두 자리 수끼리: 십 막대 놓기·모으기
+  if (ph === 'takeT') { say('십 막대를 눌러서 빼요.', $('cbTT')); return; }             // ver 192 두 자리 수끼리 빼기: 막대 덜어 내기
   if (ph === 'short') { say('십 막대를 눌러요.', carry.rod); return; }           // ver 180 받아내림 ②: 풀 막대를 짚음
   if (ph === 'take') { say('눌러서 빼요.', $(carry.p.noBorrow ? 'cbFrameT' : 'cbFrameL')); return; }   // ④: 풀린 열 개 쪽을 짚음(받아내림 없는 자유 식은 처음 낱개)
   if (ph === 'build') {
@@ -10408,7 +10494,15 @@ function carryDemoEnd() { carryDemoOn = false; cbSay('직접 해 봐요.', () =>
 const cbSleep = ms => new Promise(r => setTimeout(r, ms));
 async function cbDemoPlace() {
   const tok = itemStart;
-  while (carryDemoOn && cbAlive(tok) && carry.phase === 'place' && carry.placed < carry.p.b) { cbPlaceOne(); await cbSleep(600); }
+  while (carryDemoOn && cbAlive(tok) && carry.phase === 'place' && carry.placed < cbB(carry.p)) { cbPlaceOne(); await cbSleep(600); }
+}
+async function cbDemoPlaceT() {   // ver 192
+  const tok = itemStart;
+  while (carryDemoOn && cbAlive(tok) && carry.phase === 'placeT' && carry.placedT < carry.p.tb) { cbPlaceRod(); await cbSleep(600); }
+}
+async function cbDemoGather() {   // ver 192
+  const tok = itemStart;
+  while (carryDemoOn && cbAlive(tok) && carry.phase === 'gather' && $('cbRodsB').querySelector('.cb-rod')) { cbGatherOne(); await cbSleep(650); }
 }
 async function cbDemoRaise() {
   const tok = itemStart;
@@ -11846,6 +11940,12 @@ function borrowGen(kind, bFixed) {
   const u = cb ? 0 : R(0, 8), b = cb || R(u + 1, 9), a = t * 10 + u;
   return { type: 'carry', kind, op: '-', a, b, t, u, ans: a - b };
 }
+/* ver 192 두 자리 수끼리(252 「받아내림 · 두 자리 수끼리 빼기」 — 사용자 지시): 몇십몇 − 몇십몇, 범위는 「받아내림 있는 뺄셈」(149)과 같다(받아내림 꼭 있음 · 십 답 0도 나옴, 52 − 47).
+   빼는 수의 십 막대 tb·낱개 ub를 따로 가진다 — b는 수 전체, 낱개를 덜어 내는 곳은 ub. 학생별 칸(borrowB)·앞의 수 범위(borrowT)는 쓰지 않음 */
+function borrowGen2() {
+  const t = R(2, 9), u = R(0, 8), tb = R(1, t - 1), ub = R(u + 1, 9), a = t * 10 + u, b = tb * 10 + ub;
+  return { type: 'carry', kind: 'expr', op: '-', a, b, t, u, tb, ub, ans: a - b };
+}
 /* 자유롭게 빼기의 식 성립 조건(c = 놓은 개수 {t 막대, u 낱개, b 뺄 자리}) — 뺄 자리 1칸 이상이고, 낱개가 넉넉하거나(u ≥ b) 풀 막대가 있음. 그러면 a ≥ b */
 const bwFreeValid = c => c.b >= 1 && (c.u >= c.b || c.t >= 1);
 /* 오류 진단(설계 §5) — 일: reverse(b − u, 큰 수에서 작은 수를 뺌) > count(±1) > other · 십: 처음 막대 수 그대로 = 받아내림 누락, t − 2 이하 = 과잉.
@@ -11855,9 +11955,10 @@ function borrowDiag(slot, v, p) {
   if (p.noBorrow) { const ans = slot === 'ones' ? ones : tens; return v === ans ? null : Math.abs(v - ans) === 1 ? 'count' : 'other'; }
   if (slot === 'ones') {
     if (v === ones) return null;
-    if (v === p.b - p.u) return 'reverse';
+    if (v === (p.tb != null ? p.ub : p.b) - p.u) return 'reverse';   // ver 192: 두 자리 수끼리는 빼는 수의 낱개(ub)
     return Math.abs(v - ones) === 1 ? 'count' : 'other';
   }
+  if (p.tb != null) return v === tens ? null : v === p.t - p.tb ? 'borrow_missed' : v === tens - 1 ? 'borrow_over' : 'other';   // ver 192 두 자리 수끼리: 위 막대 − 빌려준 하나 − 빼는 막대
   if (v === tens) return null;
   if (v === p.t) return 'borrow_missed';
   if (v <= p.t - 2) return 'borrow_over';
@@ -11874,7 +11975,7 @@ function borrowFace(p) {
       <div class="cb-th t">십</div><div class="cb-th o">일</div>
       <div class="cb-cell t top" id="cbTT" onclick="borrowTap('tt',event)"><div class="cb-rods" id="cbRods"></div></div>
       <div class="cb-cell o top" id="cbOT" onclick="borrowTap('ot',event)"><div class="bw-frames"><div class="cb-frame hid" id="cbFrameL"></div><div class="cb-frame plain" id="cbFrameT"></div></div></div>
-      <div class="cb-cell t bot" id="cbTB"><div class="bw-minus">−</div></div>
+      <div class="cb-cell t bot" id="cbTB" onclick="borrowTap('tb',event)"><div class="cb-rods bw-rodsB" id="cbRodsB"></div><div class="bw-minus">−</div></div>
       <div class="cb-cell o bot" id="cbOB" onclick="borrowTap('ob',event)"><div class="cb-frame" id="cbFrameB"></div><div class="bw-add hidden" id="bwAdd">+</div></div>
       <div class="cb-cell t ansrow"></div><div class="cb-cell o ansrow"></div>
     </div>
@@ -11882,7 +11983,7 @@ function borrowFace(p) {
     <div class="cb-valg">
       <div class="cb-vrow cb-vcarry" id="cbVCarry"><span></span><span class="dt"></span><span class="do">10</span></div>
       <div class="cb-vrow"><span></span><span class="dt" id="cbRt"></span><span class="do" id="cbRo"></span></div>
-      <div class="cb-vrow"><span class="op">−</span><span class="dt"></span><span class="do" id="cbRb"></span></div>
+      <div class="cb-vrow"><span class="op">−</span><span class="dt" id="cbRbT"></span><span class="do" id="cbRb"></span></div>
       <div class="cb-vline"></div>
       <div class="cb-vrow"><span></span><span class="dt" id="cbVAnsT"></span><span class="do" id="cbVAnsO"></span></div>
     </div>
@@ -11896,9 +11997,11 @@ function borrowInit(p) {
   const build = p.kind === 'build' || p.kind === 'free', rods = $('cbRods'); rods.innerHTML = '';
   for (let i = 0; i < (build ? 0 : p.t); i++) rods.appendChild(cbRod());
   cbFrame($('cbFrameL'), 0); cbFrame($('cbFrameT'), build ? 0 : p.u);
-  if (p.kind === 'free') $('cbFrameB').innerHTML = ''; else cbFrame($('cbFrameB'), 0, p.b);
+  if (p.kind === 'free') $('cbFrameB').innerHTML = ''; else cbFrame($('cbFrameB'), 0, cbB(p));
   if (p.kind === 'expr') { $('cbRt').textContent = p.t; $('cbRo').textContent = p.u; }
-  if (p.kind === 'expr' || p.kind === 'build') $('cbRb').textContent = p.b;
+  if (p.kind === 'expr' || p.kind === 'build') $('cbRb').textContent = cbB(p);
+  const rb = $('cbRodsB'); rb.innerHTML = '';   // ver 192 두 자리 수끼리: 아래 십 칸에 막대 「뺄 자리」(점선) tb개 + 식의 빼는 수 십 자리
+  if (p.tb != null) { $('cbRbT').textContent = p.tb; for (let i = 0; i < p.tb; i++) { const s = document.createElement('div'); s.className = 'bw-rslot'; rb.appendChild(s); } }
   if (p.kind === 'build') { $('cbRt').dataset.tg = p.t; $('cbRo').dataset.tg = p.u; }   // 목표 숫자는 연한 자리표시(놓으면 실제 숫자로)
   $('cbTray').classList.toggle('hidden', !build); if (build) cbDragInit();
   $('cbOk').classList.toggle('hidden', p.kind !== 'free'); $('cbOk').classList.remove('on');
@@ -11912,12 +12015,18 @@ const bwPos = el => { const r = cbRect(el), o = cbRect($('carryq')); return { x:
 function borrowTap(cell, e) {
   if (!carry || carryDemoOn) return;
   const ph = carry.phase;
+  if (cell === 'tb') return;   // ver 192 아래 십 칸(막대 「뺄 자리」)은 누르는 곳이 아님
+  if (ph === 'takeT') {   // ver 192 두 자리 수끼리: 위 십 칸 어디를 눌러도 막대 하나가 내려감
+    if (cell !== 'tt') return;
+    if (locked) { if (carry.placedT >= carry.p.tb) tick(); return; }
+    borrowTakeRod(); return;
+  }
   if (ph === 'build') { if (!locked && cell === 'ob' && carry.p.kind === 'free') bwSlotTap(e); return; }
   if (cbIsRead(ph)) { if (!locked) cbCountTap(cell === 'tt' ? 'rt' : cell === 'ot' ? 'ro' : 'rb'); return; }
   if (ph === 'short') { if (!locked) { if (cell === 'tt') borrowBreak(); else tick(); } return; }
   if (ph === 'take') {   // ver 182(사용자 지시): 위 일 칸 어디를 눌러도 하나 내려감 — 낱개가 작아(약 20px) 빗나간 누름이 아무 반응 없던 것
     if (cell !== 'ot') return;
-    if (locked) { if (carry.placed >= carry.p.b) tick(); return; }   // 초과 탭: 딱 소리만
+    if (locked) { if (carry.placed >= cbB(carry.p)) tick(); return; }   // 초과 탭: 딱 소리만
     const c = bwPick(e && e.target); if (c) borrowTakeOne(c); return;
   }
   if (locked || (ph !== 'ones' && ph !== 'tens')) return;
@@ -11946,7 +12055,7 @@ function borrowShort() {
   const p = carry.p, q = $('carryq'); locked = true; carry.phase = 'present';
   $('cbVCarry').querySelector('.dt').textContent = p.t - 1;   // 받아내림 줄의 작은 십 숫자(자유 식은 여기서야 수가 정해짐)
   q.classList.add('short'); q.classList.toggle('empty', !p.u);
-  cbAsk(`${koCnt(p.b)} 개 빼요.`, () => {
+  cbAsk(`${p.tb != null ? '낱개 ' : ''}${koCnt(cbB(p))} 개 빼요.`, () => {
     const rods = $('cbRods').querySelectorAll('.cb-rod'); carry.rod = rods[rods.length - 1]; carry.rod.classList.add('tap');
     cbAsk(`낱개가 ${p.u ? '모자라요' : '없어요'}. 십의 자리에서 받아내림해요.`, () => { carry.phase = 'short'; cbUnlock(); if (carryDemoOn) cbTimer(borrowBreak, 800); });
   });
@@ -11980,26 +12089,50 @@ function borrowTake() {
   $('carryq').classList.add('take');
   $('cbOT').querySelectorAll('.cb-cube').forEach(c => c.classList.add('tap'));
   $('cbFrameB').children[0].classList.add('next');
-  cbAsk(`${koCnt(carry.p.b)} 개 빼요.`, () => { cbUnlock(); if (carryDemoOn) bwDemoTake(); });
+  cbAsk(`${carry.p.tb != null ? '낱개 ' : ''}${koCnt(cbB(carry.p))} 개 빼요.`, () => { cbUnlock(); if (carryDemoOn) bwDemoTake(); });
 }
 function borrowTakeOne(c) {
-  const p = carry.p, fb = $('cbFrameB');
-  if (carry.phase !== 'take' || carry.placed >= p.b) { tick(); return; }
+  const p = carry.p, fb = $('cbFrameB'), nb = cbB(p);
+  if (carry.phase !== 'take' || carry.placed >= nb) { tick(); return; }
   const slot = fb.children[carry.placed];
   c.classList.remove('tap', 'pop'); const from = cbRect(c);
   slot.classList.remove('next'); slot.appendChild(c); cbFlip(c, from);
   const n = ++carry.placed;
-  if (n < p.b) { fb.children[n].classList.add('next'); speakFast(KO_NUM[n]); return; }   // tick + 즉시 음성
+  if (n < nb) { fb.children[n].classList.add('next'); speakFast(KO_NUM[n]); return; }   // tick + 즉시 음성
   locked = true; $('cbOT').querySelectorAll('.cb-cube').forEach(x => x.classList.remove('tap')); $('carryq').classList.remove('take'); tick();
   cbSay(KO_NUM[n], () => cbTimer(() => carryAskSlot('ones'), 300));   // 마지막 세기 단어가 끝난 뒤 ⑤(잘림 방지)
 }
 /* 자동 실행(도와줘 2차)의 ④ — 풀린 열 개 쪽 끝에서부터 뺌(10에서 빼기와 같은 그림), 풀지 않은 식(noBorrow)은 처음 낱개에서. ②는 borrowShort가, ⑤⑥은 14_carry cbDemoAnswer가 맡음 */
 async function bwDemoTake() {
   const tok = itemStart;
-  while (carryDemoOn && cbAlive(tok) && carry.phase === 'take' && carry.placed < carry.p.b) {
+  while (carryDemoOn && cbAlive(tok) && carry.phase === 'take' && carry.placed < cbB(carry.p)) {
     const c = bwLast(); if (!c) return;
     borrowTakeOne(c); await cbSleep(650);
   }
+}
+/* ---- ver 192 두 자리 수끼리(252) ⑤와 ⑥ 사이 — 십 막대 덜어 내기: 위 십 칸을 누르면 남은 막대가 오른쪽 끝부터 하나씩 아래 십 칸의 점선 자리(왼쪽부터)로 내려감, tb개면 잠기고 ⑥.
+   빠진 자리는 보이지 않는 자리(cbHole)로 남겨 옆 막대가 밀리지 않고, 내려간 막대는 #cbRods 밖이라 「남은 십 막대」 세기에서 빠진다 ---- */
+function borrowTakeT() {
+  carry.phase = 'takeT'; carry.placedT = 0; locked = true; $('cbPad').classList.add('hidden');
+  $('carryq').classList.add('take');
+  $('cbRods').querySelectorAll('.cb-rod').forEach(r => r.classList.add('tap'));
+  const first = $('cbRodsB').querySelector('.bw-rslot'); if (first) first.classList.add('next');
+  cbAsk(`십 막대 ${koCnt(carry.p.tb)} 개 빼요.`, () => { cbUnlock(); if (carryDemoOn) bwDemoTakeT(); });
+}
+function borrowTakeRod() {
+  const p = carry.p, rb = $('cbRodsB');
+  if (carry.phase !== 'takeT' || carry.placedT >= p.tb) { tick(); return; }
+  const r = [...$('cbRods').querySelectorAll('.cb-rod')].pop(), slot = rb.querySelector('.bw-rslot'); if (!r || !slot) return;
+  r.classList.remove('tap'); r.classList.add('cb-up');
+  const from = cbRect(r); r.replaceWith(cbHole()); slot.replaceWith(r); cbFlip(r, from);
+  const n = ++carry.placedT, nx = rb.querySelector('.bw-rslot');
+  if (n < p.tb) { if (nx) nx.classList.add('next'); speakFast(KO_NUM[n]); return; }   // tick + 즉시 음성
+  locked = true; $('cbRods').querySelectorAll('.cb-rod').forEach(x => x.classList.remove('tap')); $('carryq').classList.remove('take'); tick();
+  cbSay(KO_NUM[n], () => cbTimer(() => carryAskSlot('tens'), 300));   // 마지막 세기 단어가 끝난 뒤 ⑥
+}
+async function bwDemoTakeT() {
+  const tok = itemStart;
+  while (carryDemoOn && cbAlive(tok) && carry.phase === 'takeT' && carry.placedT < carry.p.tb) { borrowTakeRod(); await cbSleep(650); }
 }
 
 /* 내장 이미지 (v3에서 이관) */
