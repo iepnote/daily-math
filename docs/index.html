@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 198 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 202 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -239,6 +239,7 @@ body{ font-family:var(--font-main); color:var(--ink); background:var(--page-bg);
 .tenframe::after{ content:''; position:absolute; left:-5px; right:-5px; top:50%; height:3px; transform:translateY(-50%);
   background:var(--accent); opacity:.55; border-radius:2px; pointer-events:none; }
 .tenframe.tf-sm::after{ height:2px; left:-3px; right:-3px; }
+.tenframe.tf-row1::after{ display:none; }   /* ver 200 □ 찾기(258·259): 다섯 칸 이하는 한 줄이라 가운데 줄이 동그라미를 가로지름 — 감춤 */
 .tf{ aspect-ratio:1; border-radius:50%; border:3px solid var(--accent);
   display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; line-height:1; }
 .tenframe.tf-sm .tf{ border-width:2px; font-size:.9rem; }
@@ -721,6 +722,8 @@ td select{ font-size:1rem; padding:.3rem .4rem; }
   align-items:center; justify-content:center; font-size:14pt; font-weight:800; padding:0 1.5mm; }
 .wsbox.ans{ border-style:dashed; border-color:#999; }
 .wsarr{ font-size:12pt; color:#888; }
+.wseq.wtrain{ gap:.8mm; }   /* ver 201 수 기차(261): 화살표 없이 이어 붙은 여섯 칸 */
+.wbbox.wnb{ height:15mm; font-size:20pt; font-weight:800; }   /* ver 201 두 자리 수 크기 비교(265): 수 상자 */
 .wjudge{ font-size:18pt; font-weight:800; }
 /* 20문제 축소 */
 .ws-page.n20 .wpe{ min-width:66mm; max-width:74mm; gap:1.5mm; }
@@ -2110,6 +2113,148 @@ body{ word-break:keep-all; overflow-wrap:break-word; }
 .tile .stratset > *{ flex:0 0 100%; min-width:0; }
 .tile .stratset > div.wide{ flex:0 1 auto; }
 .tile .stratset > .tinfo{ flex:1 1 22em; margin-top:0; }   /* 22em = 다음 큐브 제목이 같은 줄에 못 들어올 만큼 */
+/* ver 199 곱셈과 나눗셈의 관계(257) 힌트 1차 — 곱셈식 아래에 짝 나눗셈식(? × 3 = 12 ↓ 12 ÷ 3 = ?). 숫자 색은 나눗셈 화면(255·256)과 같게: 나뉘는 수 주황(.ca)·나누는 수 파랑(.cb) */
+.hint .releq{ display:flex; flex-direction:column; align-items:center; gap:.1rem; margin:.2rem 0 .3rem; font-weight:700; font-size:1.9rem; line-height:1.3; color:var(--ink); }
+.hint .releq .rl{ display:flex; align-items:center; justify-content:center; gap:.45em; }
+.hint .releq .rl i{ font-style:normal; color:var(--ink); }
+.hint .releq .rq{ display:inline-block; min-width:1.5em; text-align:center; border:3px solid var(--line-strong); border-radius:10px; background:#FAFBFC; color:var(--accent-strong); }
+.hint .releq .rarr{ font-size:1.3rem; line-height:1; color:var(--ink-soft); }
+.hint .dgrp .cdot.cnt{ outline:3px solid var(--accent-strong); outline-offset:1px; }   /* 2차: 센 동그라미 표시 */
+
+/* =========================================================
+   ver 201 수 기초 · 두 자리(261~265, 17_numbase) — 자리 색: 십=파랑 · 일=빨강. 누르는 것은 한 변 96px 이상.
+   판정은 소리와 움직임만(글자 없음). 차분한 화면(calm)에서는 맨 아래 규칙으로 움직임을 끈다.
+   ========================================================= */
+.nbq{ font-size:1rem; line-height:1.2; gap:.9rem; }
+.nbq .nbq-t{ font-size:2rem; }
+/* 숫자 카드(261·262) — 끌거나 눌러서 빈칸에 놓는다 */
+.nbcards{ display:flex; align-items:center; justify-content:center; gap:24px; }
+.nbcard{ width:128px; height:100px; border-radius:16px; border:4px solid #1E88E5; background:#fff; color:var(--ink);
+  font-family:inherit; font-size:3rem; font-weight:800; line-height:1; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;
+  box-shadow:0 5px 0 #C9D6E6, 0 8px 14px rgba(0,0,0,.10); position:relative; }
+.nbcard.lift{ z-index:60; cursor:grabbing; box-shadow:0 14px 22px rgba(0,0,0,.22); }
+.nbcard.used{ visibility:hidden; pointer-events:none; }
+.nbcard.glow{ outline:5px solid var(--amber); outline-offset:4px; animation:needPulse 1s 3; }
+.nbslot{ border-style:dashed !important; border-color:#9AA7B5 !important; background:#FAFBFC !important; color:#1E88E5; }
+.nbslot.cur{ border-color:var(--amber) !important; background:#FFF8E1 !important; box-shadow:0 0 0 4px rgba(255,179,0,.28); }
+.nbslot.over{ border-color:#1E88E5 !important; background:#E3F2FD !important; }
+.nbslot.done{ border-style:solid !important; border-color:var(--ok) !important; background:var(--ok-bg) !important; box-shadow:none; }
+/* 수 기차(261) — 기관차 + 객차 여섯 칸. 힌트의 수 모형은 객차 아래에 매단다 */
+.nbtrain{ display:flex; align-items:flex-end; gap:8px; padding-bottom:16px; }
+.nbtrain.withmodel{ margin-bottom:112px; }
+.nbloco{ font-size:4.6rem; line-height:1; width:84px; text-align:center; transform:scaleX(-1); margin-bottom:-6px; }   /* 왼쪽이 앞 — 수는 왼쪽에서 오른쪽으로 커진다 */
+.nbwag{ position:relative; width:110px; height:104px; border:4px solid #64B5F6; border-radius:14px; background:#fff; color:var(--ink);
+  display:flex; align-items:center; justify-content:center; font-size:3rem; font-weight:800; line-height:1; box-sizing:border-box; }
+.nbwag::before, .nbwag::after{ content:''; position:absolute; bottom:-16px; width:22px; height:22px; border-radius:50%; background:#546E7A; box-shadow:inset 0 0 0 5px #B0BEC5; }
+.nbwag::before{ left:14px; } .nbwag::after{ right:14px; }
+.nbwag.on{ box-shadow:0 0 0 5px var(--amber); }
+.nbtrain.go{ animation:nbChug 1.4s ease-in-out 2; }
+@keyframes nbChug{ 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(-18px); } }
+.nbmodel{ position:absolute; left:50%; top:calc(100% + 24px); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:3px; }
+.nbmodel .nbmr{ display:flex; gap:3px; } .nbmodel .nbmd{ display:flex; gap:2px; }
+.nbmodel .rod{ width:7px; height:34px; border-radius:2px; background-color:#1E88E5; background-image:none; box-shadow:none; }
+.nbmodel .cdot{ width:9px; height:9px; box-shadow:none; }
+/* 수 배열표(262) — 100 칸 가운데 두 줄만 크게. 오른쪽 위 작은 그림이 지금 두 줄의 자리를 보여 준다(누르는 것 아님) */
+.nbgtop{ display:flex; align-items:center; justify-content:center; gap:1.4rem; }
+.nbmini{ display:grid; grid-template-rows:repeat(10, 5px); gap:2px; width:66px; padding:4px; border:2px solid var(--line); border-radius:6px; background:#fff; }
+.nbmini i{ display:block; background:var(--line); border-radius:2px; } .nbmini i.on{ background:#1E88E5; }
+.nbgrid{ display:grid; grid-template-columns:repeat(10, 76px); gap:5px; }   /* 760 + 45 = 805px — 카드 안쪽 폭(좁을 때 약 830px) 안 */
+.nbcell{ width:76px; height:96px; border:3px solid #64B5F6; border-radius:12px; background:#fff; color:var(--ink); box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center; font-size:2.1rem; font-weight:800; line-height:1; }
+.nbcell.hl{ background:#FFF3C4; border-color:var(--amber); }
+.nbcell.on{ box-shadow:0 0 0 4px var(--amber); }
+/* 크기 비교(263~265) — 왼쪽 수 · 가운데(기호 + 같아요) · 오른쪽 수. 수 칸 전체가 고르는 단추 */
+.nbcmp{ display:flex; align-items:flex-start; justify-content:center; gap:12px; }   /* 328 + 128 + 328 + 24 = 808px */
+.cmp.nbside{ width:328px; height:auto; min-height:150px; padding:.55rem .6rem .7rem; flex-direction:column; align-items:center; justify-content:flex-start; gap:.45rem; box-sizing:border-box; }
+.cmp.nbside:not(.pick){ cursor:default; } .cmp.nbside:not(.pick):hover{ transform:none; }
+.cmp.nbside.picked, .cmp.nbsame.picked{ box-shadow:0 0 0 5px #1E88E5, 0 8px 18px rgba(0,0,0,.08); }
+.nbnum{ display:flex; align-items:center; justify-content:center; font-size:4rem; font-weight:800; line-height:1; color:var(--ink); }
+.nbnum b{ font-weight:800; transition:opacity .3s; }
+.cmpbuild .nbt, .cmpblock .nbt, .cmpnum .tensfocus .nbt, .cmpnum .onesfocus .nbt{ color:#1565C0; }
+.cmpbuild .nbo, .cmpblock .nbo, .cmpnum .onesfocus .nbo{ color:#C62828; }
+.nbboard{ display:flex; align-items:flex-end; justify-content:center; gap:14px; }
+.nbrods{ display:flex; align-items:flex-end; gap:5px; width:166px; min-height:96px; box-sizing:content-box; transition:opacity .3s; }
+.nbones{ display:grid; grid-template-columns:repeat(5, 18px); gap:4px; align-content:end; width:106px; min-height:96px; transition:opacity .3s; }
+.nbside .nbrods .rod{ width:14px; height:92px; border-radius:4px; background-color:#1E88E5; }
+.nbside .nbones .cdot{ width:18px; height:18px; font-size:0; }
+.nbside .rod.tapped, .nbside .nbones .cdot.tapped{ outline:3px solid var(--amber); outline-offset:1px; }
+.nbside .rod.extra, .nbside .nbones .cdot.extra{ box-shadow:0 0 0 4px var(--amber), 0 3px 4px rgba(0,0,0,.28); }
+.cmpbuild .nbrods{ background:#EEF6FE; border-radius:8px; padding:0 4px; width:158px; } .cmpbuild .nbones{ background:#FEF1EF; border-radius:8px; }
+.nbtools{ display:flex; gap:8px; width:100%; } .nbtools.gone{ visibility:hidden; }
+.nbadd{ flex:1; min-height:96px; padding:.3rem .2rem; font-size:1.2rem; font-weight:800; white-space:nowrap; }
+.btn.nbadd.t{ background:#E3F2FD; color:#1565C0; box-shadow:inset 0 0 0 3px #1E88E5, 0 4px 0 #BBD3EC; }
+.btn.nbadd.o{ background:#FDECEA; color:#C62828; box-shadow:inset 0 0 0 3px #E53935, 0 4px 0 #EBC4C0; }
+.nbmid{ display:flex; flex-direction:column; align-items:center; gap:8px; width:128px; }
+.nbsign{ height:64px; font-size:3.6rem; font-weight:800; line-height:64px; color:var(--ink); opacity:0; }
+.nbsign.on{ opacity:1; animation:slotPop .4s; }
+.cmp.samebtn.nbsame{ width:128px; height:150px; font-size:1.35rem; }
+.tensfocus .nbones, .tensfocus .nbo{ opacity:.28; } .onesfocus .nbrods, .onesfocus .nbt{ opacity:.28; }
+.cmpnum .nbnum{ font-size:5.5rem; min-height:118px; } .cmpnum .nbnum .pvchip{ align-self:flex-start; }
+.cmpnum .nbboard{ display:none; } .cmpnum .showboard .nbboard{ display:flex; }
+/* ⚡도전(265): 두 수는 보기만(작게), 답은 숫자패드로 */
+.nbcmpq.nbchal{ flex-direction:row; align-items:center; gap:1.6rem; }
+.nbchal .nbmid{ width:28px; } .nbchal .nbsign{ display:none; }
+.nbchal .cmp.nbside{ width:170px; min-height:104px; justify-content:center; cursor:default; box-shadow:none; }
+.nbchal .nbnum{ font-size:3.6rem; min-height:0; }
+.study.calm .nbtrain.go, .study.calm .nbcard.glow, .study.calm .nbsign.on{ animation:none; }
+
+/* =========================================================
+   ver 202 수 기초 · 세 자리(266~268, 18_hundred) — 자리 색: 백=초록 · 십=파랑 · 일=빨강.
+   266은 막대와 백 판의 크기 비율을 맞춘다(막대 16×160 열 개 = 백 판 160×160). 누르는 곳은 막대 줄 전체(가장 가까운 막대가 들어감).
+   267·268은 세 칸(백·십·일) — 백 판 64, 막대 22×64, 낱개 28. 놓는 단추는 높이 96px.
+   ========================================================= */
+.h3q .early-q{ font-size:2rem; }
+.h3q .rod{ background-color:#1E88E5; flex:none; }
+.h3make{ display:flex; align-items:flex-end; justify-content:center; gap:22px; min-height:184px; }
+.h3frame{ width:160px; height:160px; box-sizing:content-box; flex:none; display:flex; align-items:stretch;
+  border:4px dashed #43A047; border-radius:8px; background:#F1F8E9; transition:background-color .3s; }
+.h3frame.over{ background:#DCEDC8; }
+.h3frame .rod, .h3pool .rod{ width:16px; height:160px; border-radius:4px;
+  background-image:repeating-linear-gradient(to bottom, transparent 0 15px, rgba(255,255,255,.6) 15px 16px); }
+.h3frame .rod{ border-radius:0; box-shadow:inset -1px 0 0 rgba(255,255,255,.6); transition:background-color .4s; }
+.h3frame.flat{ border-style:solid; border-color:#2E7D32; background:#43A047; }
+.h3frame.flat .rod{ background-color:#43A047; }
+.h3pool{ display:flex; align-items:flex-end; gap:14px; min-height:176px; padding:8px 12px; border-radius:12px; background:#EEF6FE;
+  touch-action:none; cursor:pointer; user-select:none; -webkit-user-select:none; }
+.h3pool .rod.gone{ visibility:hidden; }
+.h3pool .rod.lift{ z-index:60; filter:drop-shadow(0 8px 8px rgba(0,0,0,.3)); cursor:grabbing; }
+.h3pool.read{ background:none; padding:8px 0; gap:10px; cursor:default; }
+.h3pool.read:empty{ display:none; }
+.h3make .tapped{ outline:4px solid var(--amber); outline-offset:2px; }
+/* 세 칸(267 읽기 · 268 만들기) */
+.h3row{ display:flex; align-items:stretch; justify-content:center; gap:12px; }
+.h3grp{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.h3area{ flex:1; display:flex; align-items:center; justify-content:center; box-sizing:content-box; min-height:133px; padding:8px 10px;
+  border:3px solid #43A047; border-radius:14px; background:#F1F8E9; }
+.h3grp.t .h3area{ border-color:#1E88E5; background:#EEF6FE; } .h3grp.o .h3area{ border-color:#E53935; background:#FEF1EF; }
+.h3flats{ display:grid; grid-template-columns:repeat(5, 64px); gap:5px; width:340px; min-height:133px; align-content:center; }
+.h3rods{ display:grid; grid-template-columns:repeat(5, 22px); gap:5px 10px; width:150px; min-height:133px; align-content:center; }
+.h3ones{ display:grid; grid-template-columns:repeat(5, 28px); gap:6px; width:164px; min-height:133px; align-content:center; }
+.h3flat{ width:64px; height:64px; border-radius:5px; background-color:#43A047;
+  background-image:repeating-linear-gradient(0deg, transparent 0 5.4px, rgba(255,255,255,.5) 5.4px 6.4px),
+                   repeating-linear-gradient(90deg, transparent 0 5.4px, rgba(255,255,255,.5) 5.4px 6.4px);
+  box-shadow:0 2px 4px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:1.7rem; text-shadow:0 1px 3px rgba(0,0,0,.55); }
+.h3rods .rod{ width:22px; height:64px; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:1rem;
+  background-image:repeating-linear-gradient(to bottom, transparent 0 5.4px, rgba(255,255,255,.55) 5.4px 6.4px); }
+.h3ones .cdot{ width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:.95rem; }
+.h3rq .h3flat, .h3rq .rod, .h3rq .cdot{ cursor:pointer; touch-action:manipulation; }
+.h3rq .tapped{ outline:3px solid var(--amber); outline-offset:1px; }
+.h3lab{ font-weight:800; font-size:1.15rem; color:#2E7D32; white-space:nowrap; }
+.h3grp.t .h3lab{ color:#1565C0; } .h3grp.o .h3lab{ color:#C62828; }
+.h3rq .early-q .qblank{ min-width:2.9em; }
+.h3bq .h3area{ cursor:pointer; touch-action:manipulation; }
+.h3add{ width:100%; min-height:96px; padding:.3rem .2rem; font-size:1.2rem; font-weight:800; white-space:nowrap; }
+.btn.h3add.h{ background:#E8F5E9; color:#2E7D32; box-shadow:inset 0 0 0 3px #43A047, 0 4px 0 #BFDCC1; }
+.btn.h3add.t{ background:#E3F2FD; color:#1565C0; box-shadow:inset 0 0 0 3px #1E88E5, 0 4px 0 #BBD3EC; }
+.btn.h3add.o{ background:#FDECEA; color:#C62828; box-shadow:inset 0 0 0 3px #E53935, 0 4px 0 #EBC4C0; }
+.h3target{ font-size:3rem; letter-spacing:.03em; line-height:1; }
+.h3target .h3dh{ color:#2E7D32; } .h3target .h3dt{ color:#1565C0; } .h3target .h3do{ color:#C62828; }
+/* 인쇄(267): 백 판(초록 네모, 다섯 개씩 두 줄) + 십 막대 + 낱개 + 답칸 */
+.wpv3q{ gap:5mm; }
+.wflats{ display:grid; grid-template-columns:repeat(5, 8mm); gap:1mm; }
+.wflat{ width:8mm; height:8mm; background:#43A047; border:0.3mm solid #2E7D32; border-radius:.6mm; box-sizing:border-box;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.wpv3q .wdots{ --d:5mm; --g:1.1mm; }
 
 </style>
 </head>
@@ -2127,7 +2272,11 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 198';   // v198(설계안 4장 ㉲ — 나눗셈의 뜻): 새 단계 255 「똑같이 나눠 담기」·256 「묶어 덜어 내기」(163 앞) — 위의 더미를 눌러 접시에 나눠 담고, 다 나누면 「한 접시에 ? 개」·「모두 ? 접시」를 고름. 힌트 1차 나눗셈식(12 ÷ 3 = ?)·2차 세어 주기 · v197(사용자 지시 — 접시에 담기 224 화면): ① 문장 안 정답칸(「모두 ? 개」) 1.3배로 통일(세기·직산·자릿값 읽기·접시에 담기 — 문장제는 이미 1.3배) ② 힌트 1차에 같은 수 더하기 식(2 + 2 + 2 + 2 + 2 = ?), 2차에 접시 위 뛰어 센 수(2 · 4 · 6 …) · v196 = 클라우드에서 만든 v193 곱셈 보강 묶음을 로컬 src(ver 195)와 합침(번호 193은 배포된 적 없음) + 새 안내 말 셋을 외국어 사전에 등록 — (사용자 지시 「곱셈 보강 만들어 줘」 — 설계_교사화면_개편 4장 「빠진 계단」 셋째 묶음 ㉱): 새 일반 단계 둘 — 253 「곱셈구구 1단과 0의 곱」(1 × 7 · 6 × 1 · 0 × 4 · 5 × 0 · 158 바로 뒤) · 254 「(몇십)×(몇)」(20 × 3, 곱 90 이하 · 161 바로 앞). 기존 `binary` 문제(인쇄됨). 0의 곱은 누를 묶음이 없어 전용 힌트(06_study `zeroMulHint` — 빈 접시·「묶음 없음」, 전략과 상관없이 한 가지). 06_study `startMulGuide`·`renderMulStep`: 일의 자리가 0인 식의 안내 말이 「20을 20으로 나눠요. 먼저 20 곱하기 3은?」으로 문제를 되묻던 것을 「20은 10이 2개예요. 먼저 2 곱하기 3은?」 → 「10이 6개예요. 20 곱하기 3은?」 두 걸음으로(161·162에 나오는 몇십도 같음). `diagnoseWrong`: 1 × 5에 0을 골라도 「한 묶음이 모자라요」라고 하지 않음. 09_teacher `STRAT_ROWS.mul`에 253. `tests/v193_check.js`. 화면 번호는 253 뒤부터 밀림(id는 그대로) ← v195(사용자 지시 「모자란 1개만 풀린 열 개에서 가져오면」 — 먼저 내린 낱개를 되돌리지 않고 이어서 뺌) · v194(사용자 지시 「받아내림에서 먼저 4 − 5를 시도해 보도록 허용」 — 번호 193은 아직 옮기지 않은 클라우드 곱셈 보강 묶음이 씀): 받아내림 큐브 ② — 앱이 먼저 「낱개가 모자라요」를 말하지 않고 「b개 빼요.」만 말한 뒤 기다림. 위 낱개를 눌러 내려 보다가 다 내려가면 빈 점선 칸이 빛나며 「낱개가 모자라요.」 → 내린 낱개가 제자리로 → 「십의 자리에서 받아내림해요.」 + 막대 깜빡임(그 뒤는 그대로, 세로셈 14 − 5 순서 유지). 낱개 없는 식은 빈 일 칸을 누르면 「낱개가 없어요. 십의 자리에서 받아내림해요.」. 십 칸을 바로 눌러도 풀림(시도는 강제 아님)·오답 아님. 시도 중 「도와줘」 = 「4에서 5를 뺄 수 없어요. 받아내림이 필요해요.」. 받아내림 큐브 전 단계(241~244·252) 공통. 검사 tests/v194_check.js / v192(사용자 지시 「두 자리 수 덧셈과 뺄셈도 처음 시작할 때 수블럭을 이용하는 걸 추가」 · 「받아올림·받아내림 앞에만」): 두 자리 수끼리 큐브 단계 둘 — 251 「받아올림 · 두 자리 수끼리 놓기」(27 + 35 · 148 바로 앞: 십 막대 놓기 → 낱개 놓기 → 10 만들기 → 낱개 답 → 막대 모으기 → 십 답) · 252 「받아내림 · 두 자리 수끼리 빼기」(52 − 27 · 149 바로 앞: 막대 풀기 → 낱개 빼기 → 낱개 답 → 막대 빼기 → 십 답). 옛 큐브 181~184·241~244는 그대로(둘째 수 낱개를 cbB로 읽게만 바꿈). 큐브 화면 아래 십 칸에 막대 자리(#cbRodsB)·식 둘째 줄 십 자리(#cbRbT) 추가. 인쇄 안 함 목록·승급 계산의 큐브 목록에 251·252 추가. 검사 tests/v192_check.js / v191(사용자 지시 「다음 작업 진행해」 — 설계_교사화면_개편 4장 「빠진 계단」 둘째 묶음 ㉯): 새 일반 단계 셋 — 248 「합이 100을 넘는 덧셈」(70 + 50, 67 + 58 · 149 바로 뒤) · 249 「(세 자리)+(세 자리) 받아올림 2번」(151 바로 뒤) · 250 「(세 자리)−(세 자리) 받아내림 2번」(402 − 156 같은 가운데 0 포함 · 153 바로 뒤). 기존 `binary` 문제(인쇄됨). 248의 힌트는 세 자리 단계와 같은 길(색 띠 → 자리별 계산) — 십 막대가 열 개를 넘으면 막대 모형으로 백의 자리를 못 그려서(06_study `routeHint`·`startColumn`), 그래서 교사 화면 전략 줄(`STRAT_ROWS`)에는 넣지 않음. 06_study `renderColStep`: 윗수가 0인 자리가 아랫자리에 이미 빌려줘 9가 된 경우(402 − 156의 십의 자리) 안내 말이 「-1에서 5을 뺄 수 없어요」로 나오던 것을 「십의 자리. 9 빼기 5는?」으로(164 종합에도 있던 문제). `tests/v191_check.js`. 화면 번호는 248 뒤부터 밀림(id는 그대로) ← v190(사용자 승인 — 설계_교사화면_개편 4장 「빠진 계단」 첫 묶음 ㉮): 새 일반 단계 셋 — 245 「몇십몇 + 몇」(23 + 4, 129 바로 뒤) · 246 「몇십몇 + 몇 받아올림」(28 + 5, 148 바로 앞) · 247 「몇십몇 − 몇 받아내림」(32 − 7, 149 바로 앞). 기존 `binary` 문제·기존 힌트 그대로(01_levels 생성기 한 줄씩, 인쇄됨), 09_teacher `STRAT_ROWS`·`STRAT_AUTO`에 추가, `tests/v190_check.js`. 화면 번호는 245 뒤부터 밀림(id는 그대로) · 보이는 단계(lvSet)를 정해 둔 학생은 교사가 넣어야 보임 ← v189(사용자 지시 — 「박스들이 옆으로 길어서 공간이 낭비」): 학생 상세를 6칸 타일 격자로(매일국어 학생 상세와 같은 짜임, `style.css` `.tgrid`·`.tile`) — 요약 = 지금 단계·하루 문제 수·누적 학습일·정답률·오류 분석 한 줄, 맞춤 설정 = 힌트 지원·보이는 단계·학생 관리 한 줄 + 지금 단계 설정. 기능·저장은 그대로. ← v188(사용자 지시): 추천 설정 — 학생 추가 창에서 시작 단계를 고르면 그 영역의 추천 하루 문제 수가 들어감(09_teacher `recDaily`·`recFillT`), 요약 탭 「추천 N문제로」 단추(앱이 스스로 바꾸지 않음), 맞춤 설정의 전략 줄에 「지금 단계 추천」 한 줄·「추천」 꼬리표·이 단계가 읽지 않는 칸은 흐리게·「선생님이 정함/추천으로 되돌리기」(`STRAT_AUTO`·`recStrat`·`resetStratT`). 전략은 보여 주기만(저장 안 함) — 학생이 받는 힌트·저장 구조는 그대로. ← v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
+const APP_VERSION = 'ver 202';   // v202(설계_수기초 v2 5장 — 수 기초 세 자리): 새 단계 셋(248 다음, 150 앞 · 모두 일반 단계 · 화면과 힌트는 새 모듈 18_hundred). 266 「백 판 만들기 (십 막대 열 개는 백)」 — 십 막대 10~19개를 틀에 넣으면(누르기·끌기) 열 개가 붙어 초록 백 판, 그다음 「모두 얼마예요?」 보기 석 장(type 'hmake' · 한 회 5문제 · 첫 문제는 늘 막대 10개 = lead). 267 「세 자리 수 블록 읽기」 — 백·십·일 세 칸의 블록을 보고 수 고르기, 눌러 세기(type 'pv3read' · 가운데 0 20%·끝 0 15%·몇백 20%). 268 「세 자리 수 블록 만들기」 — 「＋ 백 판」「＋ 십 막대」「＋ 낱개」로 놓고 「다 만들었어요」(type 'pv3build' · 조각 18개 이하 · 한 회 5문제 · 세 번 틀리면 같이 놓아 줌). 보기의 오답 = 자리 바꿈(350↔305)·0 빼먹음(35)·뒤집음(503), 오답 진단 말 h3Diag. 기록은 「백 판 만들기 130」「자리값 읽기 305」「자리값 만들기 305」. 인쇄·한글 파일은 267만(266·268은 조작 활동), ⚡도전 없음. 단계에 lead(첫 문제 고정)를 둘 수 있게 됨(06 startSession). 127·128(두 자리)은 그대로. 다음 새 단계 id는 269부터
+// v201(설계_수기초 v1 — 수 기초 두 자리): 새 단계 다섯(128 다음, 129 앞 · 모두 일반 단계 · 화면과 힌트는 새 모듈 17_numbase). 261 「수 기차 (100까지 수 순서)」 — 이어지는 수 여섯 칸, 빈칸 둘에 숫자 카드를 끌거나 눌러 놓음(type 'train' · 십이 바뀌는 곳 45%). 262 「수 배열표 빈칸 채우기」 — 100 칸 표의 두 줄만 크게(한 칸 76×96), 빈칸 셋에 카드 넷(type 'ngrid'). 263 「블록 놓고 크기 비교」 — 두 수를 십 막대·낱개로 직접 놓고 견줌(type 'cmpbuild', 한 회 5문제 · 만들기 오답은 문제 오답으로 세지 않음). 264 「블록 보고 크기 비교」(type 'cmpblock'). 265 「두 자리 수 크기 비교」 — 숫자만, 블록은 2차 힌트에서(type 'cmpnum'). 비교 셋은 수 칸 전체가 고르는 단추 + 「같아요」, 정답이면 두 수 사이에 기호(> < =)를 보여 줌(보여 주기만). 힌트 1차 = 십을 또렷하게, 2차 = 십 막대를 짝지어 세어 줌(십이 같으면 낱개). 오답 진단 말: 낱개(일의 자리)만 보고 고른 경우를 짚어 줌(nbCmpDiag). 기록은 「크기 비교 47 : 52 = 52」(답·고른 값을 수로). 인쇄·한글 파일은 261·265만(262~264는 조작 활동이라 뺌), ⚡도전은 265만(더 큰 수를 숫자패드로 — chalAns·chalGen). 다음 새 단계 id는 266부터(세 자리 셋 266~268은 설계만 됨)
+// v200(설계안 4장 ㉰ — 세 수와 □ 찾기): 새 단계 셋(모두 일반 단계 · 인쇄·⚡도전 됨). 258 「덧셈식에서 □ 찾기 (3 + □ = 7)」·259 「뺄셈식에서 □ 찾기 (□ − 2 = 5)」는 125 다음 — 9 이하에서 빈칸이 식 가운데·맨 앞(missing form 'addBlank'·'subFirst'). 힌트(06_study hintBlank)는 10 짝꿍 십틀과 같은 문법: 1차 = 칸을 눌러 셈(258 빈칸 채우기 · 259 뺀 것을 다시 넣으며 이어 세기), 2차 = 세어 주고 식으로 끝냄(「5 더하기 2는 7. 7 빼기 2는 5.」). 정답이면 채운 식을 읽어 줌. 259는 가로셈으로만(05_face hOnly). 260 「10 만들어 세 수 더하기 (3 + 7 + 5)」는 145 다음 — 이웃한 두 수가 10(앞의 두 수 ↔ 뒤의 두 수 한 문제씩 번갈아, triple에 mk). 안내(startGuide)가 10이 되는 두 수를 먼저 묶어 주고 「10에 5를 더해 볼까요?」로 잇는다. 다음 새 단계 id는 261부터
+// v199(설계안 4장 ㉲ 둘째 줄 — 곱셈과 나눗셈의 관계): 새 단계 257 「곱셈과 나눗셈의 관계 (□ × 3 = 12)」(163 다음, 일반 단계) — 곱해지는 수가 빈칸인 식(missing form 'mulFirst', 2~9단·답 2~9). 힌트 1차 = 나눗셈식으로 바꿔 보여 줌(12 ÷ 3 = ?), 2차 = 3묶음으로 똑같이 나눈 그림에서 한 묶음을 세어 줌 → 「12 나누기 3은 4. 4 곱하기 3은 12.」. 늘 가로셈(hOnly), 인쇄·한글 파일·⚡도전에 들어감. 나머지 있는 나눗셈은 넣지 않음(사용자 「□ × 3 = 12만 먼저」)
+// v198(설계안 4장 ㉲ — 나눗셈의 뜻): 새 단계 255 「똑같이 나눠 담기」·256 「묶어 덜어 내기」(163 앞) — 위의 더미를 눌러 접시에 나눠 담고, 다 나누면 「한 접시에 ? 개」·「모두 ? 접시」를 고름. 힌트 1차 나눗셈식(12 ÷ 3 = ?)·2차 세어 주기 · v197(사용자 지시 — 접시에 담기 224 화면): ① 문장 안 정답칸(「모두 ? 개」) 1.3배로 통일(세기·직산·자릿값 읽기·접시에 담기 — 문장제는 이미 1.3배) ② 힌트 1차에 같은 수 더하기 식(2 + 2 + 2 + 2 + 2 = ?), 2차에 접시 위 뛰어 센 수(2 · 4 · 6 …) · v196 = 클라우드에서 만든 v193 곱셈 보강 묶음을 로컬 src(ver 195)와 합침(번호 193은 배포된 적 없음) + 새 안내 말 셋을 외국어 사전에 등록 — (사용자 지시 「곱셈 보강 만들어 줘」 — 설계_교사화면_개편 4장 「빠진 계단」 셋째 묶음 ㉱): 새 일반 단계 둘 — 253 「곱셈구구 1단과 0의 곱」(1 × 7 · 6 × 1 · 0 × 4 · 5 × 0 · 158 바로 뒤) · 254 「(몇십)×(몇)」(20 × 3, 곱 90 이하 · 161 바로 앞). 기존 `binary` 문제(인쇄됨). 0의 곱은 누를 묶음이 없어 전용 힌트(06_study `zeroMulHint` — 빈 접시·「묶음 없음」, 전략과 상관없이 한 가지). 06_study `startMulGuide`·`renderMulStep`: 일의 자리가 0인 식의 안내 말이 「20을 20으로 나눠요. 먼저 20 곱하기 3은?」으로 문제를 되묻던 것을 「20은 10이 2개예요. 먼저 2 곱하기 3은?」 → 「10이 6개예요. 20 곱하기 3은?」 두 걸음으로(161·162에 나오는 몇십도 같음). `diagnoseWrong`: 1 × 5에 0을 골라도 「한 묶음이 모자라요」라고 하지 않음. 09_teacher `STRAT_ROWS.mul`에 253. `tests/v193_check.js`. 화면 번호는 253 뒤부터 밀림(id는 그대로) ← v195(사용자 지시 「모자란 1개만 풀린 열 개에서 가져오면」 — 먼저 내린 낱개를 되돌리지 않고 이어서 뺌) · v194(사용자 지시 「받아내림에서 먼저 4 − 5를 시도해 보도록 허용」 — 번호 193은 아직 옮기지 않은 클라우드 곱셈 보강 묶음이 씀): 받아내림 큐브 ② — 앱이 먼저 「낱개가 모자라요」를 말하지 않고 「b개 빼요.」만 말한 뒤 기다림. 위 낱개를 눌러 내려 보다가 다 내려가면 빈 점선 칸이 빛나며 「낱개가 모자라요.」 → 내린 낱개가 제자리로 → 「십의 자리에서 받아내림해요.」 + 막대 깜빡임(그 뒤는 그대로, 세로셈 14 − 5 순서 유지). 낱개 없는 식은 빈 일 칸을 누르면 「낱개가 없어요. 십의 자리에서 받아내림해요.」. 십 칸을 바로 눌러도 풀림(시도는 강제 아님)·오답 아님. 시도 중 「도와줘」 = 「4에서 5를 뺄 수 없어요. 받아내림이 필요해요.」. 받아내림 큐브 전 단계(241~244·252) 공통. 검사 tests/v194_check.js / v192(사용자 지시 「두 자리 수 덧셈과 뺄셈도 처음 시작할 때 수블럭을 이용하는 걸 추가」 · 「받아올림·받아내림 앞에만」): 두 자리 수끼리 큐브 단계 둘 — 251 「받아올림 · 두 자리 수끼리 놓기」(27 + 35 · 148 바로 앞: 십 막대 놓기 → 낱개 놓기 → 10 만들기 → 낱개 답 → 막대 모으기 → 십 답) · 252 「받아내림 · 두 자리 수끼리 빼기」(52 − 27 · 149 바로 앞: 막대 풀기 → 낱개 빼기 → 낱개 답 → 막대 빼기 → 십 답). 옛 큐브 181~184·241~244는 그대로(둘째 수 낱개를 cbB로 읽게만 바꿈). 큐브 화면 아래 십 칸에 막대 자리(#cbRodsB)·식 둘째 줄 십 자리(#cbRbT) 추가. 인쇄 안 함 목록·승급 계산의 큐브 목록에 251·252 추가. 검사 tests/v192_check.js / v191(사용자 지시 「다음 작업 진행해」 — 설계_교사화면_개편 4장 「빠진 계단」 둘째 묶음 ㉯): 새 일반 단계 셋 — 248 「합이 100을 넘는 덧셈」(70 + 50, 67 + 58 · 149 바로 뒤) · 249 「(세 자리)+(세 자리) 받아올림 2번」(151 바로 뒤) · 250 「(세 자리)−(세 자리) 받아내림 2번」(402 − 156 같은 가운데 0 포함 · 153 바로 뒤). 기존 `binary` 문제(인쇄됨). 248의 힌트는 세 자리 단계와 같은 길(색 띠 → 자리별 계산) — 십 막대가 열 개를 넘으면 막대 모형으로 백의 자리를 못 그려서(06_study `routeHint`·`startColumn`), 그래서 교사 화면 전략 줄(`STRAT_ROWS`)에는 넣지 않음. 06_study `renderColStep`: 윗수가 0인 자리가 아랫자리에 이미 빌려줘 9가 된 경우(402 − 156의 십의 자리) 안내 말이 「-1에서 5을 뺄 수 없어요」로 나오던 것을 「십의 자리. 9 빼기 5는?」으로(164 종합에도 있던 문제). `tests/v191_check.js`. 화면 번호는 248 뒤부터 밀림(id는 그대로) ← v190(사용자 승인 — 설계_교사화면_개편 4장 「빠진 계단」 첫 묶음 ㉮): 새 일반 단계 셋 — 245 「몇십몇 + 몇」(23 + 4, 129 바로 뒤) · 246 「몇십몇 + 몇 받아올림」(28 + 5, 148 바로 앞) · 247 「몇십몇 − 몇 받아내림」(32 − 7, 149 바로 앞). 기존 `binary` 문제·기존 힌트 그대로(01_levels 생성기 한 줄씩, 인쇄됨), 09_teacher `STRAT_ROWS`·`STRAT_AUTO`에 추가, `tests/v190_check.js`. 화면 번호는 245 뒤부터 밀림(id는 그대로) · 보이는 단계(lvSet)를 정해 둔 학생은 교사가 넣어야 보임 ← v189(사용자 지시 — 「박스들이 옆으로 길어서 공간이 낭비」): 학생 상세를 6칸 타일 격자로(매일국어 학생 상세와 같은 짜임, `style.css` `.tgrid`·`.tile`) — 요약 = 지금 단계·하루 문제 수·누적 학습일·정답률·오류 분석 한 줄, 맞춤 설정 = 힌트 지원·보이는 단계·학생 관리 한 줄 + 지금 단계 설정. 기능·저장은 그대로. ← v188(사용자 지시): 추천 설정 — 학생 추가 창에서 시작 단계를 고르면 그 영역의 추천 하루 문제 수가 들어감(09_teacher `recDaily`·`recFillT`), 요약 탭 「추천 N문제로」 단추(앱이 스스로 바꾸지 않음), 맞춤 설정의 전략 줄에 「지금 단계 추천」 한 줄·「추천」 꼬리표·이 단계가 읽지 않는 칸은 흐리게·「선생님이 정함/추천으로 되돌리기」(`STRAT_AUTO`·`recStrat`·`resetStratT`). 전략은 보여 주기만(저장 안 함) — 학생이 받는 힌트·저장 구조는 그대로. ← v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
 // v184(사용자 지시): 받아내림 큐브 앞의 수(몇십)를 교사가 학생 상세에서 「○부터 ○까지」로 정함(strat.borrowLo·borrowHi, 16_borrow `borrowT` — 기본 20~90 무작위, 같게 두면 그 수만 · 241·242·243 공통)
 // v183(사용자 지시): 큐브 여덟 단계(받아올림 181~184·받아내림 241~244)는 한 회차 5문제 고정(01_levels `count: 5`) — 몇십 − 9 회차가 하루 문제 수 20이면 약 180번 누르기라서
 // v182(사용자 지시): 받아내림 큐브 빼는 수 순서를 몇십 − 9 → 8 → 7 → 6 → 무작위로(옛 1 → … → 9 → 무작위, 옛 1~5 저장값은 처음(9)으로 읽음 — 교사 고르기도 다섯 칸), ④ 덜어 내기에서 위 일 칸 어디를 눌러도 낱개 하나가 내려감
@@ -2152,8 +2301,8 @@ const IS_REMOTE = () => !!(REMOTE.url && REMOTE.anonKey);
    3학년: 28~31 곱셈·나눗셈·세 자리 종합
    gen() → 문제 객체
    binary : {type:'binary', a,b,op,ans}   op: +|-|×|÷
-   triple : {type:'triple', a,b,c,op,op2,ans}
-   missing: {type:'missing', form, k, result, ans}  form: addToTen|partner|subFromTen
+   triple : {type:'triple', a,b,c,op,op2,ans}   (ver 200: 260만 mk = 10이 되는 두 수의 자리 0 앞·1 뒤)
+   missing: {type:'missing', form, k, result, ans}  form: addToTen|partner|subFromTen|mulFirst(☐ × k = result, ver 199)|addBlank(k + ☐ = result)·subFirst(☐ − k = result, ver 200)
    ========================================================= */
 const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 function bAdd(maxSum, minEach) { minEach = minEach || 1; let a, b; do { a = R(minEach, maxSum - minEach); b = R(minEach, maxSum - a); } while (a + b > maxSum); return { type: 'binary', a, b, op: '+', ans: a + b }; }
@@ -2216,6 +2365,101 @@ function add2Over100() {
 }
 /* ver 198 ㉲ 나눗셈의 뜻(255·256) — 물건 더미를 접시에 나눠 담기. share = 똑같이 나눠 담기(d접시에 똑같이 → 한 접시에 몇 개), group = 묶어 덜어 내기(d개씩 → 몇 접시).
    모두 20개 이하(더미가 두 줄에 들게), 한 접시 2~5개 · 접시 2~5개. 나눗셈식으로는 둘 다 n ÷ d = ans */
+/* ver 199 ㉲ 곱셈과 나눗셈의 관계(257): ☐ × 3 = 12 — 곱해지는 수가 빈칸(a × b = a씩 b묶음이므로 「몇 개씩 3묶음이 12개」 = 255의 똑같이 나누기 12 ÷ 3).
+   수 범위는 163(곱셈구구로 나눗셈)과 같게 2~9단 · 답 2~9. 얼굴 05_face(slot 'start') · 힌트 06_study hintMulBlank */
+function mulBlankGen() {
+  const k = R(2, 9), q = R(2, 9);
+  return { type: 'missing', form: 'mulFirst', k, result: k * q, ans: q };
+}
+/* ver 200 ㉰ □ 찾기(258·259) — 9 이하에서 빈칸이 식 가운데·맨 앞에 오는 식. 125(9 이하 덧셈·뺄셈) 다음.
+   258 addBlank: k + ☐ = result — 더하는 수가 빈칸. 합 2~9, k 1~8, 답 1~8
+   259 subFirst: ☐ − k = result — 처음 수가 빈칸. 처음 수(답) 2~9, 빼는 수 1~8, 남은 수 1~8
+   같은 식이 바로 이어 나오지 않게 한 번 더 뽑는다(직전 식은 함수에 붙여 둠). 얼굴 05_face(subFirst는 slot 'start') · 힌트 06_study hintBlank */
+function addBlankGen() {
+  let k, r, key, i = 0;
+  do { r = R(2, 9); k = R(1, r - 1); key = k + '+' + r; } while (key === addBlankGen.prev && ++i < 10);
+  addBlankGen.prev = key;
+  return { type: 'missing', form: 'addBlank', k, result: r, ans: r - k };
+}
+function subFirstGen() {
+  let n, k, key, i = 0;
+  do { n = R(2, 9); k = R(1, n - 1); key = n + '-' + k; } while (key === subFirstGen.prev && ++i < 10);
+  subFirstGen.prev = key;
+  return { type: 'missing', form: 'subFirst', k, result: n - k, ans: n };
+}
+/* ver 200 ㉰ 10 만들어 세 수 더하기(260) — 이웃한 두 수가 10. 「3 + 7 + 5」(앞의 두 수)와 「5 + 3 + 7」(뒤의 두 수)을 한 문제씩 번갈아 → 10이 되는 두 수를 찾아야 한다.
+   mk = 10이 되는 두 수의 자리(0 앞 · 1 뒤). 10 짝은 1~9, 남은 수는 1~9이되 10 짝의 두 수와 다르게(10이 되는 묶음이 하나뿐). 답 11~19.
+   안내(06_study startGuide)가 mk를 보고 그 두 수를 먼저 묶는다. 135~137(mk 없음)은 그대로 앞의 두 수 먼저 */
+function tenTripleGen() {
+  const x = R(1, 9), y = 10 - x, mk = (tenTripleGen.flip = !tenTripleGen.flip) ? 0 : 1; let z;
+  do { z = R(1, 9); } while (z === x || z === y);
+  return mk ? { type: 'triple', a: z, b: x, c: y, op: '+', op2: '+', ans: 10 + z, mk } : { type: 'triple', a: x, b: y, c: z, op: '+', op2: '+', ans: 10 + z, mk };
+}
+/* ver 201 수 기초(두 자리, 설계_수기초 v1) — 261 수 기차 · 262 수 배열표 · 263~265 크기 비교. 화면·힌트는 17_numbase.js
+   수 기차(261): 이어지는 수 여섯 칸(1~100), 빈칸 둘(첫 칸은 늘 수, 빈칸끼리 붙지 않음). 절반쯤은 십을 넘는 구간(29 → 30) — 그 가운데 70%는 「몇십」 칸이 빈칸.
+   10%는 95~100. 카드 = 답 둘 + 십이 틀린 수 하나(30 자리에 20 — 십을 안 올린 수). kind: cross(십을 넘음) · in(한 십 안) */
+function trainGen() {
+  let st, dec, i = 0;
+  do {
+    const r = Math.random();
+    if (r < .1) { st = 95; dec = 5; }                                                    // 95~100
+    else if (r < .55) { dec = R(1, 5); st = R(1, 9) * 10 - dec; }                        // 몇십이 dec째 칸
+    else { st = R(0, 9) * 10 + R(1, 4); dec = 0; }                                       // 한 십 안(끝 수의 일의 자리 9 이하)
+  } while (st === trainGen.last && ++i < 20);
+  trainGen.last = st;
+  const arr = Array.from({ length: 6 }, (_, k) => st + k);
+  const pairs = [[1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 5]];
+  const hit = dec > 0 && Math.random() < .7;                                             // 몇십 칸을 빈칸으로
+  const pool = pairs.filter(q => !dec || q.includes(dec) === hit);
+  const blanks = pool[R(0, pool.length - 1)];
+  const base = arr[hit ? dec : blanks[R(0, 1)]];                                         // 틀린 카드: 이 수에서 십만 다른 수
+  const dis = base - 10 >= 1 && (base + 10 > 100 || Math.random() < .7) ? base - 10 : base + 10;
+  return { type: 'train', arr, blanks, cards: shuffle([arr[blanks[0]], arr[blanks[1]], dis]), kind: dec ? 'cross' : 'in', ans: arr[blanks[0]] };
+}
+/* 수 배열표(262): 100 칸 가운데 두 줄(r0 = 1·11·…·81에서 시작)만 크게. 빈칸 셋 = 윗줄 가운데 · 윗줄 끝(몇십) · 아랫줄(바로 위 칸이 보이는 자리).
+   빈칸끼리 옆으로 붙지 않음. 카드 = 답 셋 + 표에 안 보이는 수 하나(빈칸에서 십만 다른 수). blanks는 수(작은 것부터) */
+function gridGen() {
+  let r0, i = 0; do { r0 = R(0, 8) * 10 + 1; } while (r0 === gridGen.last && ++i < 20); gridGen.last = r0;
+  const u = R(1, 7); let l; do { l = R(1, 8); } while (l === u);
+  const blanks = [r0 + u, r0 + 9, r0 + 10 + l];
+  const pool = [r0 - 1, r0 + 20 + l, r0 + u - 10].filter(v => v >= 1 && v <= 100 && (v < r0 || v > r0 + 19));
+  return { type: 'ngrid', r0, blanks, cards: shuffle([...blanks, pool[R(0, pool.length - 1)]]), ans: blanks[0] };
+}
+/* 크기 비교 짝(263~265) — 두 자리 수 둘. 섞는 비율: 십 다름 35% · 낱개 함정 30%(29·31 — 낱개는 작은 수가 더 많음) · 십 같음 25% · 같은 수 10%.
+   swap(265만): 십 다름의 40%를 자리 바꾼 짝(37·73)으로. lim = 두 수의 자리 숫자 합 상한(263은 블록을 직접 놓으므로 20 — 조각 20개 이하).
+   ans: 0 왼쪽 · 1 오른쪽 · 2 같아요(114 크기 비교와 같은 약속). 같은 짝은 이어서 안 냄 */
+/* ver 202 수 기초(세 자리) 문제 — 화면은 18_hundred.js.
+   hmakeGen: 십 막대 n개(첫 문제는 늘 10개 = 백 판 하나, 그 뒤 11~19 — 바로 앞 문제와 같은 수는 안 냄). 답 = n × 10
+   pv3Gen: 세 자리 수 h·t·o. 가운데 0(305) 20% · 끝 0(350) 15% · 몇백(300) 20% · 나머지 45%는 세 자리 모두 1~9. lim = 조각 수 상한(만들기 18) */
+function hmakeGen(first) {
+  let n; do { n = first ? 10 : R(11, 19); } while (!first && n === hmakeGen.last);
+  hmakeGen.last = n; return { type: 'hmake', n, ans: n * 10 };
+}
+function pv3Gen(type, lim) {
+  const r = Math.random(), kind = r < .2 ? 'mid0' : r < .35 ? 'end0' : r < .55 ? 'flat' : 'full';
+  let h, t, o, ans;
+  do {
+    h = R(1, 9); t = kind === 'mid0' || kind === 'flat' ? 0 : R(1, 9); o = kind === 'end0' || kind === 'flat' ? 0 : R(1, 9);
+    ans = h * 100 + t * 10 + o;
+  } while ((lim && h + t + o > lim) || ans === pv3Gen.last);
+  pv3Gen.last = ans; return { type, h, t, o, ans, kind };
+}
+function cmpPair(lim, swap) {
+  const ds = n => Math.floor(n / 10) + n % 10, r = Math.random();
+  const kind = r < .1 ? 'same' : r < .35 ? 'ones' : r < .65 ? 'trap' : swap && Math.random() < .4 ? 'swap' : 'tens';
+  let a, b, i = 0;
+  do {
+    if (kind === 'same') a = b = R(10, 99);
+    else if (kind === 'ones') { const t = R(1, 9); a = t * 10 + R(0, 9); do { b = t * 10 + R(0, 9); } while (b === a); }
+    else if (kind === 'trap') { const t = R(1, 8), o2 = R(0, 8); a = t * 10 + R(o2 + 1, 9); b = Math.min(9, t + (Math.random() < .7 ? 1 : 2)) * 10 + o2; }
+    else if (kind === 'swap') { const x = R(1, 8), y = R(x + 1, 9); a = x * 10 + y; b = y * 10 + x; }
+    else { const t = R(1, 8), o = R(0, 9); a = t * 10 + o; b = R(t + 1, 9) * 10 + R(o, 9); }
+    if (kind !== 'same' && Math.random() < .5) [a, b] = [b, a];
+    if (++i > 500) { a = 12; b = 21; break; }                                            // 보루(조건이 안 맞을 일은 사실상 없음)
+  } while (ds(a) + ds(b) > lim || a + ':' + b === cmpPair.last);
+  cmpPair.last = a + ':' + b;
+  return { a, b, kind, ans: a === b ? 2 : a > b ? 0 : 1 };
+}
 function divPutGen(kind) {
   let a, b; do { a = R(2, 5); b = R(2, 5); } while (a * b > 20);   // a = 한 접시 수, b = 접시 수
   const [item, emoji] = MUL_ITEMS[R(0, MUL_ITEMS.length - 1)];
@@ -2406,6 +2650,8 @@ const LEVELS = [
  { id: 180, g: "1학년 · 9까지의 수", name: "큰 수 빼기 (9 이하)", gen: noRep(() => bigSub(9)) },
  { id: 124, g: "1학년 · 9까지의 수", name: "9 이하 뺄셈", gen: () => { if (!oncePerSession(124)) return bSub(9); const a = R(2, 9); return { type: 'binary', a, b: 0, op: '-', ans: a }; } },   // ver 177: 회차에 한 번 6−0
  { id: 125, g: "1학년 · 9까지의 수", name: "9 이하 덧셈·뺄셈", gen: () => Math.random() < .5 ? bAdd(9) : bSub(9) },
+ { id: 258, g: "1학년 · 9까지의 수", name: "덧셈식에서 □ 찾기 (3 + □ = 7)", gen: addBlankGen },   // ver 200 ㉰ — 125 다음(일반 단계)
+ { id: 259, g: "1학년 · 9까지의 수", name: "뺄셈식에서 □ 찾기 (□ − 2 = 5)", gen: subFirstGen },   // ver 200 ㉰ — 258 다음(일반 단계)
  { id: 126, g: "1학년 · 문장제", name: "덧셈·뺄셈 문장제", gen: wordGen },
  { id: 235, g: "1학년 · 문장제", name: "비교하기 문장제", gen: wordCmpGen },   // ver 177 선택 단계(OPT_LEVELS)
  { id: 236, g: "1학년 · 문장제", name: "변한 양 찾기 문장제", gen: wordChgGen },   // ver 177 선택 단계 — □(54~56단계) 다음
@@ -2413,6 +2659,12 @@ const LEVELS = [
  { id: 127, g: "기초 · 자리값", name: "자리값 블록 읽기", gen: () => { const t = R(1, 9), o = R(0, 9); return { type: 'pvread', t, o, ans: t * 10 + o }; } },
  /* 61: 자리값 블록 만들기(v94, 수감각도구 잔여) — 읽기(59)의 역방향: 수를 보고 십 막대·낱개로 직접 구성(각 9개 상한 = 유일해) */
  { id: 128, g: "기초 · 자리값", name: "자리값 블록 만들기", gen: () => { const t = R(1, 9), o = R(0, 9); return { type: 'pvbuild', t, o, ans: t * 10 + o }; } },
+ /* ver 201 수 기초(두 자리) — 128 다음·129 앞(일반 단계). 수의 순서(261·262) → 블록으로 크기 비교(263 놓기 · 264 보기) → 숫자만(265). 화면은 17_numbase.js */
+ { id: 261, g: "기초 · 자리값", name: "수 기차 (100까지 수 순서)", gen: trainGen },
+ { id: 262, g: "기초 · 자리값", name: "수 배열표 빈칸 채우기", gen: gridGen },
+ { id: 263, g: "기초 · 자리값", name: "블록 놓고 크기 비교", gen: () => ({ type: 'cmpbuild', ...cmpPair(20) }), count: 5 },   // 두 수를 직접 놓으므로 한 회 5문제
+ { id: 264, g: "기초 · 자리값", name: "블록 보고 크기 비교", gen: () => ({ type: 'cmpblock', ...cmpPair(36) }) },
+ { id: 265, g: "기초 · 자리값", name: "두 자리 수 크기 비교", gen: () => ({ type: 'cmpnum', ...cmpPair(36, true) }) },
  { id: 129, g: "1학년 · 받아올림 없는 덧셈", name: "몇십 + 몇", gen: () => { const a = R(1, 9) * 10, b = R(1, 9); return { type: 'binary', a, b, op: '+', ans: a + b }; } },
  { id: 245, g: "1학년 · 받아올림 없는 덧셈", name: "몇십몇 + 몇", gen: () => { const ta = R(2, 9), ua = R(1, 8), a = ta * 10 + ua, b = R(1, 9 - ua); return { type: 'binary', a, b, op: '+', ans: a + b }; } },   // ver 190 빠진 계단 ㉮(설계_교사화면_개편 4장): 23 + 4 — 「몇십 + 몇」(129)과 「몇십몇 + 몇십몇」(131) 사이. 앞의 수 21 이상(답 20 이하는 한 자리 힌트 길이라 뺌)
  { id: 130, g: "1학년 · 받아올림 없는 덧셈", name: "몇십 + 몇십", gen: () => { const ta = R(1, 8), tb = R(1, 9 - ta); return { type: 'binary', a: ta * 10, b: tb * 10, op: '+', ans: (ta + tb) * 10 }; } },
@@ -2471,7 +2723,12 @@ const LEVELS = [
  { id: 143, g: "1학년 · 덧셈 전략", name: "같은 수 더하기", gen: () => { const a = R(1, 9); return { type: 'binary', a, b: a, op: '+', ans: a + a }; } },
  { id: 144, g: "1학년 · 덧셈 전략", name: "같은 수 더하고 하나 더", gen: () => { const a = R(1, 8), f = R(0, 1); return { type: 'binary', a: f ? a : a + 1, b: f ? a + 1 : a, op: '+', ans: a * 2 + 1 }; } },
  { id: 145, g: "1학년 · 덧셈 전략", name: "합이 10이 되는 덧셈", gen: () => { const a = R(1, 9); return (_g145 = !_g145) ? { type: 'binary', a, b: 10 - a, op: '+', ans: 10 } : { type: 'missing', form: 'addToTen', k: a, result: 10, ans: 10 - a }; } },   // ver 176: 한 문제씩 번갈아 「a + □ = 10」(짝꿍 찾기) — 답이 모두 10이라 10만 눌러도 통과하던 것. 10만 누르면 최대 60%
+ { id: 260, g: "1학년 · 덧셈 전략", name: "10 만들어 세 수 더하기 (3 + 7 + 5)", gen: tenTripleGen },   // ver 200 ㉰ — 145 다음(일반 단계)
  /* ---- 2학년 (일일수학 진도 참고) ---- */
+ /* ver 202 수 기초(세 자리) — 248 다음·150 앞(일반 단계). 십 막대 열 개가 백 판(266) → 백·십·일 블록 읽기(267) → 블록으로 만들기(268). 화면은 18_hundred.js */
+ { id: 266, g: "2학년 · 세 자리 수", name: "백 판 만들기 (십 막대 열 개는 백)", gen: () => hmakeGen(), lead: () => hmakeGen(true), count: 5 },   // lead = 첫 문제(늘 막대 10개)
+ { id: 267, g: "2학년 · 세 자리 수", name: "세 자리 수 블록 읽기", gen: () => pv3Gen('pv3read') },
+ { id: 268, g: "2학년 · 세 자리 수", name: "세 자리 수 블록 만들기", gen: () => pv3Gen('pv3build', 18), count: 5 },   // 직접 놓으므로 한 회 5문제 · 조각은 모두 18개 이하
  { id: 150, g: "2학년 · 세 자리 수", name: "(세 자리)+(세 자리) 받아올림 없음", gen: add3NoCarry },
  { id: 151, g: "2학년 · 세 자리 수", name: "(세 자리)+(세 자리) 받아올림 1번", gen: add3OneCarry },
  { id: 249, g: "2학년 · 세 자리 수", name: "(세 자리)+(세 자리) 받아올림 2번", gen: add3TwoCarry },   // ver 191 빠진 계단 ㉯
@@ -2506,6 +2763,7 @@ const LEVELS = [
  { id: 255, g: "3학년 · 곱셈과 나눗셈", name: "똑같이 나눠 담기 (한 접시에 몇 개)", gen: () => divPutGen('share') },   // ver 198 ㉲ 나눗셈의 뜻 — 등분
  { id: 256, g: "3학년 · 곱셈과 나눗셈", name: "묶어 덜어 내기 (몇 접시)", gen: () => divPutGen('group') },   // ver 198 ㉲ 나눗셈의 뜻 — 묶음
  { id: 163, g: "3학년 · 곱셈과 나눗셈", name: "곱셈구구로 나눗셈", gen: () => { const b = R(2, 9), q = R(2, 9); return { type: 'binary', a: b * q, b, op: '÷', ans: q }; } },
+ { id: 257, g: "3학년 · 곱셈과 나눗셈", name: "곱셈과 나눗셈의 관계 (□ × 3 = 12)", gen: mulBlankGen },   // ver 199 ㉲ 둘째 줄 — 163 다음(일반 단계)
  { id: 164, g: "3학년 · 세 자리 수", name: "(세 자리)±(세 자리) 종합", gen: () => { if (Math.random() < .5) { const a = R(100, 899), b = R(100, 999 - a); return { type: 'binary', a, b, op: '+', ans: a + b }; } let a, b; do { a = R(200, 999); b = R(100, a - 1); } while (a === b); return { type: 'binary', a, b, op: '-', ans: a - b }; } },
 ];
 /* v101 id 재부여(2026-08-30, 사용자 지시): id = 101 + 교육과정 순.
@@ -2518,7 +2776,7 @@ const migrateLv = v => (CLOCK_OLD2NEW[v] || (v >= 101 ? v : (OLD2NEW[v] || LEVEL
 const levelById = id => LEVELS.find(l => l.id === migrateLv(id)) || LEVELS[0];
 /* v101 재부여 후 id = 101 + 교육과정 순이라 지금은 오름차순과 같다.
    새 단계는 165+ 번호로 만들고 이 배열의 원하는 위치에 삽입한다(기존 id 재부여 금지). */
-const LEVEL_ORDER = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235, 127, 128, 129, 245, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 184, 183, 181, 182, 239, 147, 246, 251, 148, 244, 243, 242, 241, 247, 252, 149, 248, 150, 151, 249, 152, 153, 250, 154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 253, 159, 160, 216, 217, 218, 219, 220, 221, 222, 223, 254, 161, 162, 255, 256, 163, 164];
+const LEVEL_ORDER = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 258, 259, 126, 235, 127, 128, 261, 262, 263, 264, 265, 129, 245, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 236, 165, 166, 143, 144, 145, 260, 146, 184, 183, 181, 182, 239, 147, 246, 251, 148, 244, 243, 242, 241, 247, 252, 149, 248, 266, 267, 268, 150, 151, 249, 152, 153, 250, 154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 253, 159, 160, 216, 217, 218, 219, 220, 221, 222, 223, 254, 161, 162, 255, 256, 163, 257, 164];
 /* 표시 번호 = 교육과정 순(LEVEL_ORDER 위치) */
 const lvlNo = id => LEVEL_ORDER.indexOf(id) + 1;
 const orderedLevels = () => LEVEL_ORDER.map(levelById);
@@ -2527,18 +2785,18 @@ const LEVEL_BANDS = [
   /* 수 감각 활동 탭 배치(사용자 지정): 크기 비교(114)는 수 기초 탭의 수 배열(113) 옆 — 진급 순서도 수 배열 바로 다음 */
   { name: '수 감각', ids: [101, 102, 103, 104, 105, 111, 115, 116] },
   /* 십틀(138)·자리값 블록(127)은 수 기초 탭에(사용자 지정) — 진급 순서상 위치(10의 보수 앞·두 자리 앞)는 유지 */
-  { name: '수 기초', ids: [106, 107, 108, 109, 110, 112, 113, 114, 117, 118, 119, 138, 139, 127, 128] },
-  { name: '한 자리 수 덧셈·뺄셈', ids: [237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 126, 235] },   // ver 177: 그림 보고 식(237·238)
+  { name: '수 기초', ids: [106, 107, 108, 109, 110, 112, 113, 114, 117, 118, 119, 138, 139, 127, 128, 261, 262, 263, 264, 265] },
+  { name: '한 자리 수 덧셈·뺄셈', ids: [237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 258, 259, 126, 235] },   // ver 177: 그림 보고 식(237·238)
   /* v119: 덧셈 세분(167~173)으로 탭이 27개가 되어 둘로 나눔 — 세 수·10의 보수·덧셈 전략·십몇 */
-  { name: '세 수·10 만들기·십몇', ids: [135, 136, 137, 140, 141, 142, 236, 165, 166, 143, 144, 145, 146, 239, 147] },
+  { name: '세 수·10 만들기·십몇', ids: [135, 136, 137, 140, 141, 142, 236, 165, 166, 143, 144, 145, 260, 146, 239, 147] },
   { name: '두 자리 수 덧셈·뺄셈', ids: [129, 245, 130, 131, 132, 133, 134, 184, 183, 181, 182, 246, 251, 148, 244, 243, 242, 241, 247, 252, 149, 248] },   // ver 190: 빠진 계단 ㉮(245·246·247) · ver 191: ㉯(248) · ver 192: 두 자리 수끼리 큐브(251·252)
-  { name: '세 자리 수 덧셈·뺄셈', ids: [150, 151, 249, 152, 153, 250, 164] },   // ver 191: 빠진 계단 ㉯(249·250)
-  { name: '곱셈·나눗셈', ids: [154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 253, 159, 160, 254, 161, 162, 255, 256, 163] },   // ver 198: 나눗셈의 뜻(255·256)
+  { name: '세 자리 수 덧셈·뺄셈', ids: [266, 267, 268, 150, 151, 249, 152, 153, 250, 164] },   // ver 202: 앞에 수 기초 세 자리(266~268) ·   // ver 191: 빠진 계단 ㉯(249·250)
+  { name: '곱셈·나눗셈', ids: [154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 253, 159, 160, 254, 161, 162, 255, 256, 163, 257] },   // ver 198: 나눗셈의 뜻(255·256)
   { name: '시계', ids: [216, 217, 218, 219, 220, 221, 222, 223] },   /* v127 시계놀이(v129 묶음 216~223) — 진급 순서는 160 뒤·161 앞(5분 단위가 뛰어세기 154에 기댐) */
 ];
 /* 학습지 인쇄 비지원 유형 — 번쩍 보기(105·111)는 잠깐 보여주는 화면 전용 활동이라 지필 불가.
    십틀 10 만들기(139)·자리값 블록 만들기(128)는 조작 활동이라 지면 미지원(v94 규칙: 신규 유형은 NO_PRINT) */
-const NO_PRINT_IDS = new Set([255, 256, 105, 111, 166, 139, 128, 181, 182, 183, 184, 241, 242, 243, 244, 251, 252, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 216, 217, 218, 219, 220, 221, 222, 223, 237, 238]);   // v129 시계놀이 216~223도 화면 조작 활동(옛 185~215 삭제)   // 181~184 받아올림 큐브(v124·125)도 조작 활동   // ver 177: 그림 보고 식(237·238)도 눌러 여는 조작 활동
+const NO_PRINT_IDS = new Set([255, 256, 105, 111, 166, 139, 128, 262, 263, 264, 266, 268, 181, 182, 183, 184, 241, 242, 243, 244, 251, 252, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 216, 217, 218, 219, 220, 221, 222, 223, 237, 238]);   // v129 시계놀이 216~223도 화면 조작 활동(옛 185~215 삭제)   // 181~184 받아올림 큐브(v124·125)도 조작 활동   // ver 177: 그림 보고 식(237·238)도 눌러 여는 조작 활동
 /* 같은 수 더하기 계열 단계(v112 사용자 지시, v114에 144 합류): 받아올림 단원이 아니므로 정답칸은 자릿값 칸 없이 **한 칸**,
    전략은 항상 double/near(10 만들기는 자리칸이 필요) */
 const DBL_LEVELS = new Set([143, 165, 144]);
@@ -3114,6 +3372,9 @@ const TRX = {
   '묶음을 눌러 세요.': { en: 'Tap the groups and count them.', zh: '点一点每一组，数一数。', vi: 'Chạm từng nhóm và đếm.', ja: 'たばを おして かぞえてね。', ru: 'Нажимай группы и считай.' },
   '몇 묶음일까요?': { en: 'How many groups?', zh: '有几组？', vi: 'Có mấy nhóm?', ja: 'なんたばかな？', ru: 'Сколько групп?' },
   '점선을 눌러 빼요.': { en: 'Tap the dotted circles to take them away.', zh: '点虚线圆圈，把它们减掉。', vi: 'Chạm hình tròn chấm chấm để bớt đi.', ja: 'てんせんの まるを おして ひいてみよう。', ru: 'Нажимай пунктирные кружки, чтобы убрать их.' },
+  '점선을 눌러 다시 넣어요.': { en: 'Tap the dotted circles to put them back.', zh: '点虚线圆圈，把它们放回去。', vi: 'Chạm hình tròn chấm chấm để đặt lại.', ja: 'てんせんの まるを おして もどしてみよう。', ru: 'Нажимай пунктирные кружки, чтобы вернуть их.' },   // ver 200(259)
+  '처음에 몇 개였나요?': { en: 'How many were there at first?', zh: '一开始有几个？', vi: 'Lúc đầu có mấy cái?', ja: 'はじめは なんこ あったかな？', ru: 'Сколько было сначала?' },   // ver 200(259)
+  '10이 되는 두 수를 먼저 더해 볼까요?': { en: "Let's add the two numbers that make 10 first.", zh: '先把能凑成 10 的两个数加起来吧。', vi: 'Hãy cộng hai số làm thành 10 trước.', ja: 'まず 10に なる ふたつの かずを たそう。', ru: 'Сначала сложим два числа, которые дают 10.' },   // ver 200(260)
   '빈칸을 눌러 채워요.': { en: 'Tap the empty cells to fill them.', zh: '点空格，把它填满。', vi: 'Chạm ô trống để tô vào.', ja: 'あいた ますを おして うめてみよう。', ru: 'Нажимай пустые клетки и заполняй их.' },
   /* ver 177 그림 보고 식 만들기(237·238) */
   '빈칸을 눌러 보세요.': { en: 'Tap the blank.', zh: '点一点空格。', vi: 'Chạm vào ô trống nhé.', ja: 'あいた ますを おしてみよう。', ru: 'Нажми на пустую клетку.' },
@@ -3154,6 +3415,42 @@ const TRX = {
   '확인을 눌러요.': { en: 'Press OK.', zh: '按确认。', vi: 'Hãy bấm xác nhận.', ja: 'かくにんを おしてね。', ru: 'Нажми «Готово».' },   // ver 173 시계 도와줘(바늘을 이미 맞게 돌려 놓았을 때)
   '작은 수를 골라요. 긴바늘도 보세요.': { en: 'Choose the smaller number. Look at the long hand too.', zh: '选小的那个数。也看看长针。', vi: 'Chọn số nhỏ hơn. Nhìn cả kim dài nữa.', ja: 'ちいさい かずを えらんでね。ながい はりも みてね。', ru: 'Выбери меньшее число. Посмотри и на длинную стрелку.' },   // ver 129: 시각 읽기 4지선다 2차 힌트
   '앞 숫자까지 5씩 세고, 몇 칸 더 갔어요?': { en: 'Count by 5 up to the number before, then how many more marks?', zh: '先 5 个 5 个地数到前面的数字，再多走了几格？', vi: 'Đếm mỗi lần 5 đến số phía trước, rồi đi thêm mấy vạch?', ja: 'まえの すうじまで 5ずつ かぞえて、あと なんめもり すすんだ？', ru: 'Считай по 5 до предыдущей цифры. На сколько делений дальше?' },   // ver 129: 시각 읽기 1분 칸 1차 힌트
+  /* ver 201 수 기초(261~265 — 17_numbase): 문제 읽기 · 틀렸을 때 · 도와줘 1차 · 2차 끝말 */
+  '빈칸에 알맞은 수를 놓아요.': { en: 'Put the right number in the blank.', zh: '把合适的数放到空格里。', vi: 'Hãy đặt số đúng vào ô trống.', ja: 'あいている ところに あう かずを おこう。', ru: 'Поставь нужное число в пустую клетку.' },
+  '더 큰 수는?': { en: 'Which number is bigger?', zh: '哪个数更大？', vi: 'Số nào lớn hơn?', ja: 'どちらの かずが おおきい？', ru: 'Какое число больше?' },
+  '더 큰 수를 써요.': { en: 'Write the bigger number.', zh: '写出更大的数。', vi: 'Hãy viết số lớn hơn.', ja: 'おおきい ほうの かずを かこう。', ru: 'Напиши большее число.' },
+  '두 수를 블록으로 만들어요.': { en: 'Build the two numbers with blocks.', zh: '用积木摆出这两个数。', vi: 'Hãy xếp hai số bằng khối.', ja: 'ふたつの かずを ブロックで つくろう。', ru: 'Собери два числа из блоков.' },
+  '어느 수가 더 커요? 십 막대부터 봐요.': { en: 'Which number is bigger? Look at the tens rods first.', zh: '哪个数更大？先看十的小棒。', vi: 'Số nào lớn hơn? Hãy nhìn thanh chục trước.', ja: 'どちらの かずが おおきい？ 10の ぼうから みよう。', ru: 'Какое число больше? Сначала посмотри на палочки-десятки.' },
+  '왼쪽 칸을 봐요.': { en: 'Look at the box on the left.', zh: '看看左边的格子。', vi: 'Hãy nhìn ô bên trái.', ja: 'ひだりの ますを みよう。', ru: 'Посмотри на клетку слева.' },
+  '일의 자리가 하나씩 커져요.': { en: 'The ones go up by one each time.', zh: '个位每次多一。', vi: 'Hàng đơn vị mỗi lần tăng thêm một.', ja: '1の くらいが ひとつずつ ふえるよ。', ru: 'Единицы каждый раз увеличиваются на один.' },
+  '일의 자리가 하나씩 커져요. 구 다음에는 십 막대가 하나 늘어요.': { en: 'The ones go up by one each time. After nine, there is one more tens rod.', zh: '个位每次多一。九的后面，十的小棒多一根。', vi: 'Hàng đơn vị mỗi lần tăng thêm một. Sau chín thì thêm một thanh chục.', ja: '1の くらいが ひとつずつ ふえるよ。9の つぎは 10の ぼうが 1本 ふえるよ。', ru: 'Единицы каждый раз увеличиваются на один. После девяти становится на одну палочку-десяток больше.' },
+  '아래로 가면 십 커져요.': { en: 'Going down, the number gets ten bigger.', zh: '往下走，数大十。', vi: 'Đi xuống thì số lớn thêm mười.', ja: 'したに いくと 10 おおきく なるよ。', ru: 'Вниз — число становится на десять больше.' },
+  '옆으로 가면 하나 커져요.': { en: 'Going across, the number gets one bigger.', zh: '往旁边走，数大一。', vi: 'Đi sang bên thì số lớn thêm một.', ja: 'よこに いくと 1 おおきく なるよ。', ru: 'Вбок — число становится на один больше.' },
+  '십의 자리 숫자가 큰 쪽이 더 커요. 십의 자리가 같으면 일의 자리를 봐요.': { en: 'The number with the bigger tens digit is bigger. If the tens are the same, look at the ones.', zh: '十位数字大的那个数更大。十位一样，就看个位。', vi: 'Số có chữ số hàng chục lớn hơn thì lớn hơn. Nếu hàng chục bằng nhau, hãy nhìn hàng đơn vị.', ja: '10の くらいの すうじが おおきい ほうが おおきいよ。10の くらいが おなじなら 1の くらいを みよう。', ru: 'Больше то число, у которого больше цифра десятков. Если десятки одинаковые, смотри на единицы.' },
+  '십 막대가 많은 쪽이 더 커요. 십 막대가 같으면 낱개를 봐요.': { en: 'The side with more tens rods is bigger. If the tens rods are the same, look at the ones.', zh: '十的小棒多的那边更大。小棒一样多，就看小方块。', vi: 'Bên có nhiều thanh chục hơn thì lớn hơn. Nếu thanh chục bằng nhau, hãy nhìn các khối lẻ.', ja: '10の ぼうが おおい ほうが おおきいよ。10の ぼうが おなじなら ばらを みよう。', ru: 'Больше там, где больше палочек-десятков. Если их поровну, смотри на единицы.' },
+  '십의 자리 숫자부터 견줘 봐요.': { en: 'Compare the tens digits first.', zh: '先比一比十位上的数字。', vi: 'Hãy so sánh chữ số hàng chục trước.', ja: '10の くらいの すうじから くらべよう。', ru: 'Сначала сравни цифры десятков.' },
+  '십 막대부터 견줘 봐요.': { en: 'Compare the tens rods first.', zh: '先比一比十的小棒。', vi: 'Hãy so sánh thanh chục trước.', ja: '10の ぼうから くらべよう。', ru: 'Сначала сравни палочки-десятки.' },
+  '낱개도 똑같아요. 두 수는 같아요. 같아요를 눌러요.': { en: 'The ones are the same too. The two numbers are equal. Tap the equal button.', zh: '小方块也一样多。两个数一样大。按“一样”按钮。', vi: 'Các khối lẻ cũng bằng nhau. Hai số bằng nhau. Hãy bấm nút bằng nhau.', ja: 'ばらも おなじだね。ふたつの かずは おなじ。「おなじ」の ボタンを おしてね。', ru: 'Единиц тоже поровну. Числа равны. Нажми кнопку «равно».' },
+  '앞 숫자만큼 십 막대를, 뒷 숫자만큼 낱개를 놓아요.': { en: 'Place as many tens rods as the first digit, and as many ones as the second digit.', zh: '前面的数字是几，就放几根十的小棒；后面的数字是几，就放几个小方块。', vi: 'Đặt số thanh chục bằng chữ số đầu, và số khối lẻ bằng chữ số sau.', ja: 'まえの すうじの かずだけ 10の ぼうを、うしろの すうじの かずだけ ばらを おこう。', ru: 'Положи столько палочек-десятков, сколько показывает первая цифра, и столько единиц, сколько вторая.' },
+  /* ---- ver 202 수 기초 세 자리(266~268, 18_hundred) ---- */
+  '십 막대를 틀에 넣어요.': { en: 'Put the tens rods into the frame.', zh: '把十的小棒放进框里。', vi: 'Hãy đặt các thanh chục vào khung.', ja: '10の ぼうを わくに いれよう。', ru: 'Положи палочки-десятки в рамку.' },
+  '모두 얼마예요?': { en: 'How much in all?', zh: '一共是多少？', vi: 'Tất cả là bao nhiêu?', ja: 'ぜんぶで いくつ？', ru: 'Сколько всего?' },
+  '세 가지 모형을 보고, 얼마인지 골라요.': { en: 'Look at the hundreds, tens and ones blocks. How much in all?', zh: '看百的模型、十的模型和一的模型，一共是多少？', vi: 'Nhìn khối trăm, khối chục và khối đơn vị. Tất cả là bao nhiêu?', ja: '100の もけいと 10の もけいと 1の もけいを みて、ぜんぶで いくつか えらんでね。', ru: 'Посмотри на сотни, десятки и единицы. Сколько всего?' },
+  '십 막대 10개는 100이에요.': { en: 'Ten tens rods make 100.', zh: '10 根十的小棒是 100。', vi: '10 thanh chục là 100.', ja: '10の ぼう 10本で 100だよ。', ru: '10 палочек-десятков — это 100.' },
+  '막대는 십이에요. 백 다음에 십씩 세어요.': { en: 'A rod is ten. After one hundred, count on by tens.', zh: '一根小棒是十。数完一百，再十个十个地数。', vi: 'Mỗi thanh là mười. Sau một trăm, hãy đếm thêm từng chục.', ja: 'ぼうは 10だよ。100の つぎは 10ずつ かぞえよう。', ru: 'Палочка — это десять. После ста считай десятками.' },
+  '십 막대 열 개는 백이에요.': { en: 'Ten tens rods make one hundred.', zh: '十根十的小棒是一百。', vi: 'Mười thanh chục là một trăm.', ja: '10の ぼう 10本で ひゃくだよ。', ru: 'Десять палочек-десятков — это сто.' },
+  '초록 판 하나는 백이에요. 백씩 세어요.': { en: 'One green flat is one hundred. Count by hundreds.', zh: '一块绿色的板是一百。一百一百地数。', vi: 'Một tấm xanh lá là một trăm. Hãy đếm từng trăm.', ja: 'みどりの いた 1まいは 100だよ。100ずつ かぞえよう。', ru: 'Одна зелёная пластина — это сто. Считай сотнями.' },
+  '십 모형이 없어요. 없는 자리에는 영을 써요.': { en: 'There are no tens blocks. Write zero in the empty place.', zh: '没有十的模型。没有的数位要写零。', vi: 'Không có khối chục. Hàng nào không có thì viết số không.', ja: '10の もけいが ないよ。ない くらいには 0を かくよ。', ru: 'Десятков нет. На пустом месте пишем ноль.' },
+  '일 모형이 없어요. 없는 자리에는 영을 써요.': { en: 'There are no ones blocks. Write zero in the empty place.', zh: '没有一的模型。没有的数位要写零。', vi: 'Không có khối đơn vị. Hàng nào không có thì viết số không.', ja: '1の もけいが ないよ。ない くらいには 0を かくよ。', ru: 'Единиц нет. На пустом месте пишем ноль.' },
+  '백 판이 모자라요.': { en: 'Not enough hundred flats.', zh: '百的板不够。', vi: 'Chưa đủ tấm trăm.', ja: '100の いたが たりないよ。', ru: 'Пластин-сотен не хватает.' },
+  '백 판이 너무 많아요.': { en: 'Too many hundred flats.', zh: '百的板太多了。', vi: 'Quá nhiều tấm trăm.', ja: '100の いたが おおすぎるよ。', ru: 'Слишком много пластин-сотен.' },
+  '낱개가 너무 많아요.': { en: 'Too many ones.', zh: '小方块太多了。', vi: 'Quá nhiều khối lẻ.', ja: 'ばらが おおすぎるよ。', ru: 'Слишком много единиц.' },
+  '십의 자리가 영이에요. 십 막대는 놓지 않아요.': { en: 'The tens place is zero. Do not place any tens rods.', zh: '十位是零。不放十的小棒。', vi: 'Hàng chục là số không. Không đặt thanh chục.', ja: '10の くらいは 0だよ。10の ぼうは おかないよ。', ru: 'В разряде десятков ноль. Палочки-десятки не кладём.' },
+  '일의 자리가 영이에요. 낱개는 놓지 않아요.': { en: 'The ones place is zero. Do not place any ones.', zh: '个位是零。不放小方块。', vi: 'Hàng đơn vị là số không. Không đặt khối lẻ.', ja: '1の くらいは 0だよ。ばらは おかないよ。', ru: 'В разряде единиц ноль. Единицы не кладём.' },
+  '막대를 눌러 틀에 넣어요. 열 개가 모이면 백이 돼요.': { en: 'Tap a rod to put it in the frame. Ten rods make one hundred.', zh: '按一下小棒，把它放进框里。满十根就变成一百。', vi: 'Chạm vào thanh để đặt vào khung. Đủ mười thanh thì thành một trăm.', ja: 'ぼうを おして わくに いれよう。10本 あつまると 100に なるよ。', ru: 'Нажми на палочку, чтобы положить её в рамку. Десять палочек — это сто.' },
+  '초록 백 판은 백, 파란 막대는 십이에요. 백 판부터 읽어요.': { en: 'The green flat is one hundred, and a blue rod is ten. Read the flat first.', zh: '绿色的板是一百，蓝色的小棒是十。先读百的板。', vi: 'Tấm xanh lá là một trăm, thanh xanh dương là mười. Hãy đọc tấm trăm trước.', ja: 'みどりの いたは 100、あおい ぼうは 10だよ。いたから よもう。', ru: 'Зелёная пластина — это сто, синяя палочка — десять. Сначала читай пластину.' },
+  '초록 판은 백, 파란 막대는 십, 빨간 동그라미는 일이에요. 백 판부터 세어 봐요.': { en: 'A green flat is one hundred, a blue rod is ten, and a red circle is one. Count the flats first.', zh: '绿色的板是一百，蓝色的小棒是十，红色的圆圈是一。先数百的板。', vi: 'Tấm xanh lá là một trăm, thanh xanh dương là mười, hình tròn đỏ là một. Hãy đếm tấm trăm trước.', ja: 'みどりの いたは 100、あおい ぼうは 10、あかい まるは 1だよ。いたから かぞえよう。', ru: 'Зелёная пластина — сто, синяя палочка — десять, красный кружок — один. Сначала считай пластины.' },
+  '첫 숫자만큼 백 판을, 가운데 숫자만큼 십 막대를, 끝 숫자만큼 낱개를 놓아요.': { en: 'Place hundred flats for the first digit, tens rods for the middle digit, and ones for the last digit.', zh: '第一个数字是几，就放几块百的板；中间的数字是几，就放几根十的小棒；最后的数字是几，就放几个小方块。', vi: 'Đặt tấm trăm theo chữ số đầu, thanh chục theo chữ số giữa, khối lẻ theo chữ số cuối.', ja: 'さいしょの すうじの ぶん 100の いたを、まんなかの すうじの ぶん 10の ぼうを、さいごの すうじの ぶん ばらを おこう。', ru: 'Первая цифра — пластины-сотни, средняя — палочки-десятки, последняя — единицы.' },
 };
 /* 시계(v129): "세 시 10 분" → 3:10 (시계놀이 tk()의 말을 숫자 시각으로), 하루 일과 장면 이름 */
 const ckTime = (hw, m) => `${cntToNum(hw)}:${String(+(m || 0)).padStart(2, '0')}`;
@@ -3266,6 +3563,30 @@ const TRX_RX = [
   [/^(?:([가-힣]+) 시간)? ?(?:(\d+) 분)?\.$/, m => { if (!m[1] && !m[2]) return null; const h = m[1] && cntToNum(m[1]), d = m[2] || 0; return { en: [h && `${h} hour${h > 1 ? 's' : ''}`, d && `${d} minutes`].filter(Boolean).join(' ') + '.', zh: `${h ? h + ' 小时' : ''}${h && d ? ' ' : ''}${d ? d + ' 分钟' : ''}。`, vi: [h && `${h} giờ`, d && `${d} phút`].filter(Boolean).join(' ') + '.', ja: `${h ? h + 'じかん' : ''}${h && d ? ' ' : ''}${d ? d + 'ふん' : ''}。`, ru: [h && `${h} ч`, d && `${d} мин`].filter(Boolean).join(' ') + '.' }; }],   // ver 129: 걸린 시간(시계놀이 durKo) — 「하루 완주!」 꼬리
   [/^하루 완주! (.+)$/, m => { const r = trKo(m[1]); return { en: `You finished the day! ${r}`, zh: `一天走完了！${r}`, vi: `Hoàn thành một ngày rồi! ${r}`, ja: `いちにち ゴール！${r}`, ru: `День пройден! ${r}` }; }],
   [/^정답은 (\d+)(?:이에요|예요)\.$/, m => ({ en: `The answer is ${m[1]}.`, zh: `答案是 ${m[1]}。`, vi: `Đáp án là ${m[1]}.`, ja: `こたえは ${m[1]}。`, ru: `Ответ: ${m[1]}.` })],
+  /* ver 201 수 기초(261~265 — 17_numbase): 숫자·쪽이 들어가는 말. 「십, 이십…」·「하나, 둘…」은 위 수사 규칙이 받음 */
+  [/^\d+(?:, \d+)+\.$/, m => { const r = m[0].slice(0, -1); return { en: r, zh: r, vi: r, ja: r, ru: r }; }],   // 수 기차 끝: 여섯 수를 차례로
+  [/^(\d+) 다음 수를 생각해 봐요\.$/, m => ({ en: `Think of the number after ${m[1]}.`, zh: `想一想 ${m[1]} 后面的数。`, vi: `Hãy nghĩ số đứng sau ${m[1]}.`, ja: `${m[1]}の つぎの かずを かんがえよう。`, ru: `Подумай, какое число идёт после ${m[1]}.` })],
+  [/^빈칸은 (\d+(?:, \d+)*)(?:이에요|예요)\.$/, m => ({ en: `The blank is ${m[1]}.`, zh: `空格里是 ${m[1]}。`, vi: `Ô trống là ${m[1]}.`, ja: `あいている ところは ${m[1]}。`, ru: `В пустой клетке ${m[1]}.` })],
+  [/^(\d+)[이가] (\d+)보다 커요\.$/, m => ({ en: `${m[1]} is bigger than ${m[2]}.`, zh: `${m[1]} 比 ${m[2]} 大。`, vi: `${m[1]} lớn hơn ${m[2]}.`, ja: `${m[1]}は ${m[2]}より おおきいよ。`, ru: `${m[1]} больше, чем ${m[2]}.` })],
+  [/^(\d+)[와과] (\d+)[은는] 같아요\.$/, m => ({ en: `${m[1]} and ${m[2]} are equal.`, zh: `${m[1]} 和 ${m[2]} 一样大。`, vi: `${m[1]} và ${m[2]} bằng nhau.`, ja: `${m[1]}と ${m[2]}は おなじだよ。`, ru: `${m[1]} и ${m[2]} равны.` })],
+  [/^(같이 놓았어요\. )?(\d+)[은는] 십 막대 (\d+)개, 낱개 (\d+)개예요\.$/, m => { const w = !!m[1]; return { en: `${w ? 'We placed them together. ' : ''}${m[2]} is ${m[3]} tens rods and ${m[4]} ones.`, zh: `${w ? '我们一起摆好了。' : ''}${m[2]} 是 ${m[3]} 根十的小棒和 ${m[4]} 个小方块。`, vi: `${w ? 'Mình cùng xếp rồi. ' : ''}${m[2]} là ${m[3]} thanh chục và ${m[4]} khối lẻ.`, ja: `${w ? 'いっしょに おいたよ。' : ''}${m[2]}は 10の ぼう ${m[3]}本と ばら ${m[4]}こ。`, ru: `${w ? 'Мы положили вместе. ' : ''}${m[2]} — это ${m[3]} палочек-десятков и ${m[4]} единиц.` }; }],
+  [/^(왼쪽|오른쪽) (십 막대가|낱개가) (모자라요|너무 많아요)\.$/, m => { const L = m[1] === '왼쪽', t = m[2] === '십 막대가', few = m[3] === '모자라요';
+    return { en: `On the ${L ? 'left' : 'right'}, there are ${few ? 'not enough' : 'too many'} ${t ? 'tens rods' : 'ones'}.`, zh: `${L ? '左边' : '右边'}的${t ? '十的小棒' : '小方块'}${few ? '不够' : '太多了'}。`, vi: `Bên ${L ? 'trái' : 'phải'} ${few ? 'chưa đủ' : 'thừa'} ${t ? 'thanh chục' : 'khối lẻ'}.`, ja: `${L ? 'ひだり' : 'みぎ'}の ${t ? '10の ぼう' : 'ばら'}が ${few ? 'たりないよ' : 'おおすぎるよ'}。`, ru: `${L ? 'Слева' : 'Справа'} ${few ? 'не хватает' : 'слишком много'} ${t ? 'палочек-десятков' : 'единиц'}.` }; }],
+  [/^(일의 자리 숫자는|낱개는) (왼쪽|오른쪽)이 (?:크지만|많지만), (?:십의 자리 숫자는|십 막대는) (?:왼쪽|오른쪽)이 더 (?:커요|많아요)\.$/, m => { const num = m[1] !== '낱개는', L = m[2] === '왼쪽';   // 낱개만 보고 고름 — 고른 쪽(m[2])의 반대쪽이 답
+    return num ? { en: `The ones digit is bigger on the ${L ? 'left' : 'right'}, but the tens digit is bigger on the ${L ? 'right' : 'left'}.`, zh: `个位数字是${L ? '左边' : '右边'}大，可是十位数字是${L ? '右边' : '左边'}大。`, vi: `Chữ số hàng đơn vị bên ${L ? 'trái' : 'phải'} lớn hơn, nhưng chữ số hàng chục bên ${L ? 'phải' : 'trái'} lớn hơn.`, ja: `1の くらいの すうじは ${L ? 'ひだり' : 'みぎ'}が おおきいけど、10の くらいの すうじは ${L ? 'みぎ' : 'ひだり'}が おおきいよ。`, ru: `Цифра единиц больше ${L ? 'слева' : 'справа'}, но цифра десятков больше ${L ? 'справа' : 'слева'}.` }
+      : { en: `There are more ones on the ${L ? 'left' : 'right'}, but more tens rods on the ${L ? 'right' : 'left'}.`, zh: `小方块是${L ? '左边' : '右边'}多，可是十的小棒是${L ? '右边' : '左边'}多。`, vi: `Bên ${L ? 'trái' : 'phải'} nhiều khối lẻ hơn, nhưng bên ${L ? 'phải' : 'trái'} nhiều thanh chục hơn.`, ja: `ばらは ${L ? 'ひだり' : 'みぎ'}が おおいけど、10の ぼうは ${L ? 'みぎ' : 'ひだり'}が おおいよ。`, ru: `Единиц больше ${L ? 'слева' : 'справа'}, но палочек-десятков больше ${L ? 'справа' : 'слева'}.` }; }],
+  [/^(십|이십|삼십|사십|오십|육십|칠십|팔십|구십)이 (십|이십|삼십|사십|오십|육십|칠십|팔십|구십)보다 커요\. (왼쪽|오른쪽)을 눌러요\.$/, m => { const a = PV_NUM_IDX[m[1]], b = PV_NUM_IDX[m[2]], L = m[3] === '왼쪽';
+    return { en: `${a} is bigger than ${b}. Tap the ${L ? 'left' : 'right'} one.`, zh: `${a} 比 ${b} 大。按${L ? '左边' : '右边'}。`, vi: `${a} lớn hơn ${b}. Hãy bấm bên ${L ? 'trái' : 'phải'}.`, ja: `${a}は ${b}より おおきいよ。${L ? 'ひだり' : 'みぎ'}を おしてね。`, ru: `${a} больше, чем ${b}. Нажми ${L ? 'слева' : 'справа'}.` }; }],
+  [/^십 막대가 똑같이 (\d+)개예요\. 이제 낱개를 봐요\.$/, m => ({ en: `Both have ${m[1]} tens rods. Now look at the ones.`, zh: `十的小棒都是 ${m[1]} 根。现在看小方块。`, vi: `Cả hai đều có ${m[1]} thanh chục. Bây giờ hãy nhìn các khối lẻ.`, ja: `10の ぼうは どちらも ${m[1]}本。こんどは ばらを みよう。`, ru: `Палочек-десятков поровну: ${m[1]}. Теперь смотри на единицы.` })],
+  [/^낱개는 (왼쪽|오른쪽)이 더 많아요\. (?:왼쪽|오른쪽)을 눌러요\.$/, m => { const L = m[1] === '왼쪽';
+    return { en: `There are more ones on the ${L ? 'left' : 'right'}. Tap the ${L ? 'left' : 'right'} one.`, zh: `小方块是${L ? '左边' : '右边'}多。按${L ? '左边' : '右边'}。`, vi: `Bên ${L ? 'trái' : 'phải'} nhiều khối lẻ hơn. Hãy bấm bên ${L ? 'trái' : 'phải'}.`, ja: `ばらは ${L ? 'ひだり' : 'みぎ'}が おおいよ。${L ? 'ひだり' : 'みぎ'}を おしてね。`, ru: `Единиц больше ${L ? 'слева' : 'справа'}. Нажми ${L ? 'слева' : 'справа'}.` }; }],
+  /* ---- ver 202 수 기초 세 자리(266~268, 18_hundred) ---- */
+  [/^백 판 1개, 십 막대 (\d+)개는 (\d+)(?:이에요|예요)\.$/, m => ({ en: `One hundred flat and ${m[1]} tens rods make ${m[2]}.`, zh: `1 块百的板和 ${m[1]} 根十的小棒是 ${m[2]}。`, vi: `1 tấm trăm và ${m[1]} thanh chục là ${m[2]}.`, ja: `100の いた 1まいと 10の ぼう ${m[1]}本で ${m[2]}だよ。`, ru: `1 пластина-сотня и ${m[1]} палочек-десятков — это ${m[2]}.` })],
+  [/^백 모형 (\d+)개, 십 모형 (\d+)개, 일 모형 (\d+)개는 (\d+)(?:이에요|예요)\.$/, m => ({ en: `${m[1]} hundreds, ${m[2]} tens and ${m[3]} ones make ${m[4]}.`, zh: `${m[1]} 个百、${m[2]} 个十和 ${m[3]} 个一是 ${m[4]}。`, vi: `${m[1]} trăm, ${m[2]} chục và ${m[3]} đơn vị là ${m[4]}.`, ja: `100が ${m[1]}こ、10が ${m[2]}こ、1が ${m[3]}こで ${m[4]}だよ。`, ru: `${m[1]} сотен, ${m[2]} десятков и ${m[3]} единиц — это ${m[4]}.` })],
+  [/^백 판 (\d+)개, 십 막대 (\d+)개, 낱개 (\d+)개는 (\d+)(?:이에요|예요)\.$/, m => ({ en: `${m[1]} hundred flats, ${m[2]} tens rods and ${m[3]} ones make ${m[4]}.`, zh: `${m[1]} 块百的板、${m[2]} 根十的小棒和 ${m[3]} 个小方块是 ${m[4]}。`, vi: `${m[1]} tấm trăm, ${m[2]} thanh chục và ${m[3]} khối lẻ là ${m[4]}.`, ja: `100の いた ${m[1]}まい、10の ぼう ${m[2]}本、ばら ${m[3]}こで ${m[4]}だよ。`, ru: `${m[1]} пластин-сотен, ${m[2]} палочек-десятков и ${m[3]} единиц — это ${m[4]}.` })],
+  [/^(같이 놓았어요\. )?(\d+)[은는] 백 판 (\d+)개, 십 막대 (\d+)개, 낱개 (\d+)개예요\.$/, m => { const w = !!m[1]; return { en: `${w ? 'We placed them together. ' : ''}${m[2]} is ${m[3]} hundred flats, ${m[4]} tens rods and ${m[5]} ones.`, zh: `${w ? '我们一起摆好了。' : ''}${m[2]} 是 ${m[3]} 块百的板、${m[4]} 根十的小棒和 ${m[5]} 个小方块。`, vi: `${w ? 'Mình cùng xếp rồi. ' : ''}${m[2]} là ${m[3]} tấm trăm, ${m[4]} thanh chục và ${m[5]} khối lẻ.`, ja: `${w ? 'いっしょに おいたよ。' : ''}${m[2]}は 100の いた ${m[3]}まいと 10の ぼう ${m[4]}本と ばら ${m[5]}こ。`, ru: `${w ? 'Мы положили вместе. ' : ''}${m[2]} — это ${m[3]} пластин-сотен, ${m[4]} палочек-десятков и ${m[5]} единиц.` }; }],
+  [/^자리를 바꿔 읽었어요\. 십 모형이 (\d+)개, 일 모형이 (\d+)개예요\.$/, m => ({ en: `You swapped the places. There are ${m[1]} tens blocks and ${m[2]} ones blocks.`, zh: `你把数位读反了。十的模型有 ${m[1]} 个，一的模型有 ${m[2]} 个。`, vi: `Con đã đọc ngược hàng. Có ${m[1]} khối chục và ${m[2]} khối đơn vị.`, ja: `くらいを ぎゃくに よんだよ。10の もけいが ${m[1]}こ、1の もけいが ${m[2]}こだよ。`, ru: `Ты поменял разряды местами. Десятков ${m[1]}, единиц ${m[2]}.` })],
+  [/^백 판부터 읽어요\. 백 모형이 (\d+)개예요\.$/, m => ({ en: `Read the flats first. There are ${m[1]} hundreds blocks.`, zh: `先读百的板。百的模型有 ${m[1]} 个。`, vi: `Hãy đọc tấm trăm trước. Có ${m[1]} khối trăm.`, ja: `100の いたから よもう。100の もけいが ${m[1]}こだよ。`, ru: `Сначала читай пластины. Сотен ${m[1]}.` })],
 ];
 /* 한국어 안내문 → 외국어. 매칭 실패 시 '' (한국어만 발화). kind(q·praise·hint)가 설정에서 꺼져 있으면 '' */
 function trKo(t, kind) {
@@ -3288,6 +3609,16 @@ function trKo(t, kind) {
   /* 문제 읽기 */
   if (m = t.match(/^(\d+) (더하기|빼기|곱하기|나누기) (\d+)[은는]\?$/)) return `${m[1]} ${op(m[2])} ${m[3]}${T(EQW)}`;
   if (m = t.match(/^(\d+) (더하기|빼기) (\d+) (더하기|빼기) (\d+)[은는]\?$/)) return `${m[1]} ${op(m[2])} ${m[3]} ${op(m[4])} ${m[5]}${T(EQW)}`;
+  /* ver 199 곱셈과 나눗셈의 관계(257): 문제 읽기 · 힌트 1차 · 힌트 2차 첫 말(끝말 「12 나누기 3은 4. 4 곱하기 3은 12.」는 맨 아래 식 규칙이 받음) */
+  if (m = t.match(/^몇 곱하기 (\d+)[이가] (\d+)\?$/)) return T({ en: `What times ${m[1]} makes ${m[2]}?`, zh: `几乘 ${m[1]} 等于 ${m[2]}？`, vi: `Mấy nhân ${m[1]} bằng ${m[2]}?`, ja: `いくつ かける ${m[1]}で ${m[2]}？`, ru: `Сколько умножить на ${m[1]}, чтобы получилось ${m[2]}?` });
+  if (m = t.match(/^나눗셈으로 바꿔 봐요\. (\d+) 나누기 (\d+)[은는]\?$/)) return T({ en: `Change it to division. ${m[1]} divided by ${m[2]}?`, zh: `换成除法想一想。${m[1]} 除以 ${m[2]} 等于几？`, vi: `Đổi sang phép chia. ${m[1]} chia ${m[2]} bằng mấy?`, ja: `わりざんに かえてみよう。${m[1]} わる ${m[2]}は？`, ru: `Замени делением. ${m[1]} разделить на ${m[2]}?` });
+  if (m = t.match(/^(\d+)개를 (\d+)묶음으로 똑같이 나눴어요\. 한 묶음에 몇 개인지 세어 봐요\.$/)) return T({ en: `${m[1]} are shared equally into ${m[2]} groups. Count how many are in one group.`, zh: `把 ${m[1]} 个平均分成 ${m[2]} 组。数一数一组有几个。`, vi: `${m[1]} cái chia đều thành ${m[2]} nhóm. Hãy đếm xem một nhóm có mấy cái.`, ja: `${m[1]}こを ${m[2]}たばに おなじ かずずつ わけたよ。ひとたばに いくつ あるか かぞえてね。`, ru: `${m[1]} разделили поровну, групп: ${m[2]}. Посчитай, сколько в одной группе.` });
+  /* ver 200 □ 찾기(258·259): 문제 읽기 · 힌트 2차 첫 말 · 세 수 안내 둘째 말(260 — 「10에 5를 더해 볼까요?」). 끝말 「5 더하기 2는 7. 7 빼기 2는 5.」는 맨 아래 식 규칙이 받음 */
+  if (m = t.match(/^(\d+)에 몇을 더하면 (\d+)\?$/)) return T({ en: `${m[1]} plus what makes ${m[2]}?`, zh: `${m[1]} 加几等于 ${m[2]}？`, vi: `${m[1]} cộng mấy bằng ${m[2]}?`, ja: `${m[1]}に いくつ たすと ${m[2]}？`, ru: `${m[1]} плюс сколько будет ${m[2]}?` });
+  if (m = t.match(/^몇에서 (\d+)[을를] 빼면 (\d+)\?$/)) return T({ en: `What minus ${m[1]} makes ${m[2]}?`, zh: `几减 ${m[1]} 等于 ${m[2]}？`, vi: `Mấy trừ ${m[1]} bằng ${m[2]}?`, ja: `いくつから ${m[1]}を ひくと ${m[2]}？`, ru: `Из какого числа вычесть ${m[1]}, чтобы получилось ${m[2]}?` });
+  if (m = t.match(/^(\d+)개가 있어요\. (\d+)개가 되게 채워 봐요\.$/)) return T({ en: `There are ${m[1]}. Fill in more to make ${m[2]}.`, zh: `现在有 ${m[1]} 个。再添一些，凑成 ${m[2]} 个。`, vi: `Đang có ${m[1]} cái. Hãy thêm vào cho đủ ${m[2]} cái.`, ja: `${m[1]}こ あるよ。${m[2]}こに なるように うめてみよう。`, ru: `Здесь ${m[1]}. Добавь, чтобы стало ${m[2]}.` });
+  if (m = t.match(/^(\d+)개를 뺐더니 (\d+)개가 남았어요\. 뺀 것을 다시 넣어 봐요\.$/)) return T({ en: `We took away ${m[1]} and ${m[2]} are left. Let's put back the ones we took away.`, zh: `拿走 ${m[1]} 个，还剩 ${m[2]} 个。把拿走的放回去看看。`, vi: `Bớt đi ${m[1]} cái thì còn ${m[2]} cái. Hãy đặt lại những cái đã bớt.`, ja: `${m[1]}こ とったら ${m[2]}こ のこったよ。とった ぶんを もどしてみよう。`, ru: `Убрали ${m[1]}, осталось ${m[2]}. Вернём то, что убрали.` });
+  if (m = t.match(/^(\d+)에 (\d+)[을를] 더해 볼까요\?$/)) return T({ en: `Now add ${m[2]} to ${m[1]}.`, zh: `再给 ${m[1]} 加上 ${m[2]} 吧。`, vi: `Bây giờ cộng ${m[2]} vào ${m[1]} nhé.`, ja: `${m[1]}に ${m[2]}を たしてみよう。`, ru: `Теперь прибавь ${m[2]} к ${m[1]}.` });
   if (m = t.match(/^(\d+)에 몇을 더하면 10\?$/)) return T({ en: `${m[1]} plus what makes 10?`, zh: `${m[1]} 加几等于 10？`, vi: `${m[1]} cộng mấy bằng 10?`, ja: `${m[1]}に いくつ たすと 10？`, ru: `${m[1]} плюс сколько будет 10?` });
   if (m = t.match(/^10이 되려면 (\d+)[와과] 무엇을 더해야 할까요\?$/)) return T({ en: `${m[1]} plus what makes 10?`, zh: `${m[1]} 加几等于 10？`, vi: `${m[1]} cộng mấy bằng 10?`, ja: `${m[1]}に いくつ たすと 10？`, ru: `${m[1]} плюс сколько будет 10?` });
   if (m = t.match(/^10에서 몇을 빼면 (\d+)\?$/)) return T({ en: `10 minus what makes ${m[1]}?`, zh: `10 减几等于 ${m[1]}？`, vi: `10 trừ mấy bằng ${m[1]}?`, ja: `10から いくつ ひくと ${m[1]}？`, ru: `10 минус сколько будет ${m[1]}?` });
@@ -3385,8 +3716,10 @@ function trKo(t, kind) {
   if (m = t.match(/^(\d+)부터 이어 세었어요\. 모두 몇일까요\?$/))
     return T({ en: `We counted on from ${m[1]}. How many in all?`, zh: `从 ${m[1]} 接着数完了。一共是几？`, vi: `Đã đếm tiếp từ ${m[1]}. Tất cả là mấy?`, ja: `${m[1]}から つづけて かぞえたね。ぜんぶで いくつ？`, ru: `Мы досчитали от ${m[1]}. Сколько всего?` });
   /* 수감각도구 잔여 3건 패턴(v94) */
-  if (m = t.match(/^(\d+)[을를] 모형으로 만들어요\.$/))
+  if (m = t.match(/^(\d+)[을를] 모형으로 만들어요\.$/)) {
+    if (+m[1] >= 100) return T({ en: `Build ${m[1]} with hundreds, tens and ones blocks.`, zh: `用百的模型、十的模型和一的模型摆出 ${m[1]}。`, vi: `Xếp số ${m[1]} bằng khối trăm, khối chục và khối đơn vị.`, ja: `${m[1]}を 100の もけいと 10の もけいと 1の もけいで つくろう。`, ru: `Составь ${m[1]} из сотен, десятков и единиц.` });   // ver 202 세 자리(268)
     return T({ en: `Build ${m[1]} with tens and ones blocks.`, zh: `用十的模型和一的模型摆出 ${m[1]}。`, vi: `Xếp số ${m[1]} bằng khối chục và khối đơn vị.`, ja: `${m[1]}を 10の もけいと 1の もけいで つくろう。`, ru: `Составь ${m[1]} из десятков и единиц.` });
+  }
   if (m = t.match(/^(\d+)[은는] 십 (\d+)개와 일 (\d+)개예요\.$/))
     return T({ en: `${m[1]} is ${m[2]} tens and ${m[3]} ones.`, zh: `${m[1]} 是 ${m[2]} 个十和 ${m[3]} 个一。`, vi: `${m[1]} là ${m[2]} chục và ${m[3]} đơn vị.`, ja: `${m[1]}は 10が ${m[2]}こと 1が ${m[3]}こ。`, ru: `${m[1]} — это ${m[2]} десятков и ${m[3]} единиц.` });
   if (m = t.match(/^(.+?) 개가 채워져 있어요\.$/)) { const n = cntToNum(m[1]) || m[1];
@@ -3666,8 +3999,10 @@ const sgn = op => op === '+' ? '+' : op === '×' ? '×' : op === '÷' ? '÷' : '
 function faceModel(p) {
   if (p.type === 'binary') return { nums: [p.a, p.b], ops: [sgn(p.op)], slot: 'end', result: p.ans };
   if (p.type === 'triple') return { nums: [p.a, p.b, p.c], ops: [sgn(p.op), sgn(p.op2)], slot: 'end', result: p.ans };
+  if (p.form === 'mulFirst') return { nums: [p.k], ops: ['×'], slot: 'start', result: p.result };   // ver 199(257): ☐ × 3 = 12 — 빈칸이 맨 앞
+  if (p.form === 'subFirst') return { nums: [p.k], ops: ['−'], slot: 'start', result: p.result };   // ver 200(259): ☐ − 2 = 5 — 빈칸이 맨 앞
   if (p.form === 'subFromTen') return { nums: [10], ops: ['−'], slot: 'mid', result: p.result };
-  /* addToTen · partner : k + ? = 10 */
+  /* addToTen · partner : k + ? = 10 · ver 200 addBlank(258) : k + ? = result */
   return { nums: [p.k], ops: ['+'], slot: 'mid', result: p.result };
 }
 
@@ -3700,8 +4035,10 @@ function faceH(p, circ) {
     m.nums.forEach((v, i) => { parts.push(num(v, i)); if (i < m.ops.length) parts.push(`<span class="fsign" data-t="op${i}">${m.ops[i]}</span>`); });
     parts.push(`<span class="fsign" data-t="eq">=</span>`, slot);
   } else {
-    parts.push(num(m.nums[0], 0), `<span class="fsign" data-t="op0">${m.ops[0]}</span>`, slot,
-      `<span class="fsign" data-t="eq">=</span>`, `<div class="opcol"><span class="fnum" data-t="nr">${hd(m.result)}</span></div>`);
+    const sign = `<span class="fsign" data-t="op0">${m.ops[0]}</span>`;
+    if (m.slot === 'start') parts.push(slot, sign, num(m.nums[0], 0));   // ver 199: ☐ × 3 = 12
+    else parts.push(num(m.nums[0], 0), sign, slot);
+    parts.push(`<span class="fsign" data-t="eq">=</span>`, `<div class="opcol"><span class="fnum" data-t="nr">${hd(m.result)}</span></div>`);
   }
   return `<div class="faceh">${parts.join('')}</div>`;
 }
@@ -3746,12 +4083,15 @@ function faceV(p, circ) {
 }
 
 /* 나눗셈은 세로셈 표기가 다른 체계(포장 나눗셈)라 항상 가로셈으로 표시.
+   ver 199: 빈칸이 맨 앞인 곱셈식(☐ × 3 = 12)도 가로셈으로만 — 학습 화면·인쇄·한글 파일이 이 판정 하나를 같이 씀 */
+const hOnly = p => !!p && (p.op === '÷' || p.form === 'mulFirst' || p.form === 'subFirst');   // ver 200: ☐ − 2 = 5도
+/* (아래 buildFace)
    기초 유형(세기·담기 등)은 11_early의 전용 렌더러로(가로·세로 무관) */
 function buildFace(p, circ) {
   if (p.type === 'carry') return carryFace(p);   // 받아올림 연결큐브(14_carry, v124)
   if (p.type === 'clock') return clockFace(p);   // 시계놀이(15_clock, v127)
   if (EARLY_TYPES.has(p.type)) return earlyFace(p);
-  return (prefs.mode === 'v' && p.op !== '÷') ? faceV(p, circ) : faceH(p, circ);
+  return (prefs.mode === 'v' && !hOnly(p)) ? faceV(p, circ) : faceH(p, circ);
 }
 
 /* ---- FLIP: 이전 토큰 위치 → 새 토큰 위치로 미끄러지는 전환 ---- */
@@ -3806,6 +4146,8 @@ const qStr = p => {
   if (p.type === 'split') return `${p.n}은 ${p.k}과 ☐`;
   if (p.type === 'freesplit') return `${p.n} 자유 가르기`;
   if (p.type === 'compare') return `크기 비교 ${p.a} : ${p.b}`;
+  if (NB_TYPES.has(p.type)) return nbQStr(p);   // ver 201 수 기초(17_numbase)
+  if (H3_TYPES.has(p.type)) return h3QStr(p);   // ver 202 수 기초 세 자리(18_hundred)
   if (p.type === 'bigpick') return `큰 것 고르기 (${p.item})`;
   if (p.type === 'more') return `많은 쪽 ${p.a} : ${p.b}`;
   if (p.type === 'onemap') return `하나씩 나눠 주기 (${p.n})`;
@@ -3833,6 +4175,9 @@ const qStr = p => {
   if (p.type === 'clock') return `시계 ${p.label || p.mode}`;   // v127 시계놀이
   if (p.type === 'carry' && p.op === '-') return `받아내림 큐브 ${p.a} − ${p.b}`;   // ver 180 — 받아올림과 같은 방식의 접두어
   if (p.type === 'carry') return `받아올림 큐브 ${p.a} + ${p.b}`;   // v124 — 연산 정규식(^N + M$)에 안 걸리게 접두어(대시보드 분류는 item.tags가 맡음)
+  if (p.form === 'mulFirst') return `☐ × ${p.k} = ${p.result}`;   // ver 199(257) — 연산 정규식에 안 걸림(분류는 tags)
+  if (p.form === 'subFirst') return `☐ − ${p.k} = ${p.result}`;   // ver 200(259)
+  if (p.form === 'addBlank') return `${p.k} + ☐ = ${p.result}`;   // ver 200(258)
   if (p.form === 'subFromTen') return `10 − ☐ = ${p.result}`;
   return `${p.k} + ☐ = 10`;
 };
@@ -3843,7 +4188,7 @@ function startSession() {
   if (prefs.warmup && !warmedUp && !(current && current.guest) && startWarmup()) return;
   const lvl = levelById(current.level), n = lvl.group === 'day' ? clockDayLen() : lvl.count || (current.daily || DAILY_DEFAULT);   // v129 하루 일과: 문제 수 = 지금 칸의 장면 수(이야기 한 바퀴) · v161 표 단계는 9줄 · ver 183 큐브 여덟 단계(181~184·241~244)는 문제 수 고정(01_levels `count` — 학생별 하루 문제 수와 무관, ver 183 5문제 → ver 185 10문제)
   genSeed = Date.now();   // v161 단 순서대로: 세션마다 새 표
-  session = { items: Array.from({ length: n }, () => lvl.gen()), idx: 0, levelId: lvl.id, levelName: lvl.name, log: [], startAt: Date.now() };
+  session = { items: Array.from({ length: n }, (_, i) => i === 0 && lvl.lead ? lvl.lead() : lvl.gen()), idx: 0, levelId: lvl.id, levelName: lvl.name, log: [], startAt: Date.now() };
   renderProblem();
 }
 /* =========================================================
@@ -3934,7 +4279,7 @@ function tryResume() {
 /* ---- 상단 메뉴 (왼쪽: 학생, 오른쪽: 버튼) ---- */
 const schoolShort = s => String(s || '').replace('초등학교', '초').replace('중학교', '중').replace('고등학교', '고');
 /* ver 177: 가로셈/세로셈 단추는 식이 가로·세로로 바뀌는 문제에서만(buildFace와 같은 조건) — 세기·시계·큐브 등에서 눌러도 아무 일 없던 것 */
-const hasVMode = p => !!p && p.type !== 'carry' && p.type !== 'clock' && !EARLY_TYPES.has(p.type) && p.op !== '÷';
+const hasVMode = p => !!p && p.type !== 'carry' && p.type !== 'clock' && !EARLY_TYPES.has(p.type) && !hOnly(p);
 function studyNav() {
   const who = rt ? '💪 아까 문제, 한 번 더!'                      // 재도전 화면도 같은 네비(v107, 사용자 지시) — 이전·다시·다음은 rt 분기
     : current && current.guest ? '🎈 손님 · 기록 저장 안 함'
@@ -4097,6 +4442,8 @@ function paintFace(flip) {
   if (before) runFlip(el, before);
   if (curCirc) fitCircles();                             // 그림 문제 모드(1~3단계)·세 수 안내
   if (p.type === 'put') initPut();                // 담기: 드래그/탭 상호작용 연결
+  if (NB_TYPES.has(p.type)) initNb(p);            // ver 201 수 기초: 화면 상태 새로(17_numbase)
+  if (H3_TYPES.has(p.type)) h3Init(p);            // ver 202 수 기초 세 자리: 화면 상태 새로(18_hundred)
   if (p.type === 'count') initCount();            // 세기: 동그라미 누르면 "하나, 둘…" 소리
   /* 탭 세기는 상자별 독립 카운터 — 모으기만 위 두 상자를 이어 셈(2+3=5), 아래·가르기는 상자마다 1부터 */
   if (p.type === 'gather' || p.type === 'split') initGS();   // v148: 동그라미 옮기기(끌기·탭) + 도착 상자에서 탭 세기
@@ -4148,6 +4495,8 @@ function paintChoices() {
   const p = session.items[session.idx];
   if (p.type === 'carry' || p.type === 'clock') { $('choices').innerHTML = ''; return; }   // 받아올림 큐브·시계놀이: 입력이 얼굴 안에 있음(v124·v127)
   if (p.type === 'put') { $('choices').innerHTML = `<button class="btn btn--orange" style="font-size:1.25rem;font-weight:800" onclick="putSubmit()">다 담았어요 ✓</button>`; return; }
+  if (NB_TYPES.has(p.type)) { $('choices').innerHTML = nbChoices(p); return; }   // ver 201 수 기초: 숫자 카드 / 다 만들었어요 / 없음(수 칸이 단추)
+  if (H3_TYPES.has(p.type)) { $('choices').innerHTML = h3Choices(p); return; }   // ver 202 수 기초 세 자리: 보기 석 장 / 다 만들었어요 / 없음(막대 넣는 동안)
   if (p.type === 'nle') { $('choices').innerHTML = ''; return; }   // 수직선: 선에서 손을 떼는 순간 판정(v116) — 확인 버튼 없음
   if (p.type === 'tenfill') { $('choices').innerHTML = `<button class="btn btn--orange" style="font-size:1.25rem;font-weight:800" onclick="tfSubmit()">다 채웠어요 ✓</button>`; return; }
   if (p.type === 'pvbuild') { $('choices').innerHTML = `<button class="btn btn--orange" style="font-size:1.25rem;font-weight:800" onclick="pvbSubmit()">다 만들었어요 ✓</button>`; return; }
@@ -4202,6 +4551,9 @@ function diagDistractor(p) {
     const v = p.kind === 'cmp' ? p.a : p.kind === 'ten' ? p.ans - 10 : p.kind === 'bun' ? p.a + p.b : p.b;
     return v > 0 && v !== p.ans ? v : null;
   }
+  if (p && p.form === 'mulFirst') { for (const v of shuffle([p.ans + 1, p.ans - 1])) if (v > 0 && v !== p.ans) return v; return null; }   // ver 199(257): 답 ±1 — 163(나눗셈)과 같은 방식(이웃 구구)
+  if (p && p.form === 'addBlank') return p.k + p.result;   // ver 200(258): 보이는 두 수를 그냥 더한 값(3 + ☐ = 7 → 10)
+  if (p && p.form === 'subFirst') { const v = Math.abs(p.result - p.k); return v > 0 && v !== p.ans ? v : null; }   // ver 200(259): 보이는 두 수를 뺀 값(☐ − 2 = 5 → 3)
   if (!p || p.type !== 'binary') return null;
   if (p.op === '+') { const v = Math.abs(p.a - p.b); return v > 0 && v !== p.ans ? v : null; }
   if (p.op === '-') {   /* 받아내림 오답을 보기에 심는다 — 뒤집어 빼기 > 빌림 누락 > 더하기 혼동 */
@@ -4243,6 +4595,8 @@ function speakProblem(onEnd) {
   else if (p.type === 'split') t = `${p.n}${josaEun(p.n)} ${p.k}${josaGwa(p.k)} 몇?`;
   else if (p.type === 'freesplit') t = `${p.n}개를 두 상자에 나눠 담아요.`;
   else if (p.type === 'compare') t = '더 많은 쪽은? 똑같으면 같아요를 눌러요.';
+  else if (NB_TYPES.has(p.type)) t = nbAsk(p);   // ver 201 수 기초
+  else if (H3_TYPES.has(p.type)) t = h3Ask(p);   // ver 202 수 기초 세 자리
   else if (p.type === 'more') t = '더 많은 쪽을 눌러요.';
   else if (p.type === 'nle') t = `${p.ans}${josaEun(p.ans)} 어디? 선을 눌러요.`;
   else if (p.type === 'tenfill') t = p.pre ? '10이 되게 빈칸을 채워요.' : `십틀에 ${p.n}개를 채워요.`;
@@ -4267,6 +4621,9 @@ function speakProblem(onEnd) {
   else if (p.type === 'mulpick') t = `${p.a}씩 ${p.b}묶음. 곱셈식을 골라요.`;
   else if (p.type === 'carry') t = carryIntro(p);   // v124: 🔊 다시 듣기 = 시작 안내(식을 써요 / N 더하기 M은?)
   else if (p.type === 'clock') t = clockIntro(p);   // v127: 시계놀이 발문
+  else if (p.form === 'mulFirst') t = `몇 곱하기 ${p.k}${josaIga(p.k)} ${p.result}?`;   // ver 199(257)
+  else if (p.form === 'addBlank') t = `${p.k}에 몇을 더하면 ${p.result}?`;   // ver 200(258)
+  else if (p.form === 'subFirst') t = `몇에서 ${p.k}${josaEul(p.k)} 빼면 ${p.result}?`;   // ver 200(259)
   else if (p.form === 'addToTen') t = `${p.k}에 몇을 더하면 10?`;
   else if (p.form === 'partner') t = `${p.k}에 몇을 더하면 10?`;
   else t = `10에서 몇을 빼면 ${p.result}?`;
@@ -4296,6 +4653,7 @@ function logItem() {
   const p = session.items[session.idx];
   /* hint = 실제 실행된 힌트 단계(v106 ① — 구 기록은 오답 수 기반이라 fade에서 과대 표기됐다) */
   session.log[session.idx] = { q: qStr(p), ans: p.type === 'mulpick' ? p.a * p.b : p.ans, wrongs: wrongCount, hint: hintStage, ms: Date.now() - itemStart, given: wrongVals.slice(0, 5) };
+  if (NB_CMP.has(p.type)) Object.assign(session.log[session.idx], nbCmpLog(p, wrongVals));   // ver 201 수 기초 크기 비교: 답·고른 값을 단추 번호가 아니라 수로
   if (wrongTags.length) session.log[session.idx].tags = wrongTags.slice(0, 6);
 }
 /* 문제 하나 끝(정답) — 기록·다음 칸·모험 길·별 주머니·연속 정답 보너스를 한곳에서(v155).
@@ -4359,8 +4717,10 @@ function judgeAnswer(btn, v, ans) {
     if (p.type === 'flash') { flashOpen = true; const c = $('fcover'); if (c) c.classList.add('hidden'); }   // 직산: 정답 후 열어서 눈으로 확인
     chime(true);
     if (p.stepAns && p.step < p.stepAns.length - 1) { stepAdvance(p); return; }   // v161: 빈칸이 여럿인 문제는 다음 빈칸으로
+    if (NB_CMP.has(p.type)) { nbCmpDone(p); return; }   // ver 201 수 기초 크기 비교: 기호(> < =)를 보여 주고 「52가 47보다 커요.」
+    if (H3_TYPES.has(p.type)) { afterCorrectSpeak(h3DoneSay(p)); return; }   // ver 202 수 기초 세 자리: 「백 모형 3개, 십 모형 0개, 일 모형 5개는 305예요.」
     if (p.type === 'divput') divEq(p);   // ver 198: 정답이면 물음 줄을 나눗셈식으로(12 ÷ 3 = 4 개)
-    if (p.type === 'divput' || p.type === 'mulpick' || p.type === 'mulput' || p.type === 'addmul' || p.type === 'gridread' || p.type === 'chant' || p.type === 'seqfill' || p.type === 'piceq') { if (p.type === 'mulpick') mkLight(p.ans); afterCorrectSpeak(eqSay(p)); return; }   // v142·v161: 식으로 잇는 종결 음성(ver 177 piceq도)
+    if (p.type === 'divput' || p.type === 'mulpick' || p.type === 'mulput' || p.type === 'addmul' || p.type === 'gridread' || p.type === 'chant' || p.type === 'seqfill' || p.type === 'piceq' || p.form === 'addBlank' || p.form === 'subFirst' || p.form === 'mulFirst') { if (p.type === 'mulpick') mkLight(p.ans); afterCorrectSpeak(eqSay(p)); return; }   // v142·v161: 식으로 잇는 종결 음성(ver 177 piceq도)
     /* 채점 놀이: 틀린 식을 잘 찾았으면 바르게 고쳐서 보여주고 읽어 줌(토도 G7 문법) */
     if (p.type === 'judge' && p.ans === 0) {
       const j = $('jshown'); if (j) { j.innerHTML = `<s>${p.shown}</s> ${p.a * p.b}`; j.classList.add('jfix'); }
@@ -4373,6 +4733,7 @@ function judgeAnswer(btn, v, ans) {
     chime(false); wrongCount++; wrongVals.push(v); wiggle($('qface'));
     { const gs = document.querySelector('#qface .gsplit.move'); if (gs) gs.classList.add('cnton'); }   // ver 171: 모으기·가르기 상자 옆 개수는 첫 오답 뒤부터
     if (p.type === 'mulpick') { wrongTags.push(p.opts[v] && p.opts[v].tag || 'other'); (p.chosen = p.chosen || []).push(p.opts[v] && p.opts[v].t); }   // v142: 덧셈 혼동=symbol, 묶음 수=fact · v152: 고른 식은 다시 안 냄
+    if (p.form === 'mulFirst') wrongTags.push(Math.abs(v - p.ans) === 1 ? 'fact' : 'other');   // ver 199(257): 답 ±1 = 이웃 구구(사실 회상), 그 밖은 꼬리표 없음과 같게
     if (p.type === 'divput') wrongTags.push(v === p.d ? 'symbol' : v === p.n ? 'fact' : 'count');   // ver 198: 나누는 수를 고름 = 뜻 헷갈림, 전체 수 = 나누지 않음
     if (p.type === 'mulput') wrongTags.push(v === p.a + p.b ? 'symbol' : (v === p.a * (p.b - 1) || v === p.a * (p.b + 1)) ? 'fact' : 'count');
     /* v121 ①(사용자 지시): 오답 상한 3회(보기 2 + 패드 1) — 패드(v107)는 보기 소거 같은 자연 상한이 없어 같은 발문·시연이 끝없이 재시작됐다.
@@ -4396,7 +4757,7 @@ function judgeAnswer(btn, v, ans) {
     const stage = lv === 'fade' ? wrongCount - 1 : wrongCount + (lv === 'strong' ? 1 : 0);
     /* 오류 유형 판정(v86) > 전략 발문(v81) > 공통 멘트 순 — 오답값이 알려진 오류 패턴이면 특정 피드백.
        (A, v102) 발문과 동시에 관련 토큰을 시각 강조(cueFlash) — 청각 단서만으로는 자폐 학생이 놓친다 */
-    const diag = diagnoseWrong(p, v);
+    const diag = NB_CMP.has(p.type) ? nbCmpDiag(p, v) : H3_TYPES.has(p.type) ? h3Diag(p, v) : diagnoseWrong(p, v);   // ver 201 수 기초 크기 비교: 낱개(일의 자리)만 보고 고른 경우를 짚어 줌(diagnoseWrong은 연산 전용 그대로)
     let cue = diag || hintCueFor(p, lv === 'strong') || '다시 한 번 해 볼까요?';   // v121: 전략 발문은 strong 명령형을 스스로 만든다
     /* ④(v106) strong 학생은 명령형 — 의문형('~볼까요?')을 '선택 가능'으로 해석하는 자폐 학생 배려.
        외국어는 trKo가 원 의문형 번역으로 폴백 */
@@ -4590,7 +4951,8 @@ function routeHint(stage) {
   if (p.type === 'carry') { carryRouteHint(stage); return; }   // 받아올림 큐브(v124): 칸별 힌트는 14_carry가 직접 — 여기는 점검 도구 경유
   if (EARLY_TYPES.has(p.type)) { routeEarlyHint(p, h, stage); return; }
   if (p.type === 'triple') { startGuide(p, stage >= 2); return; }
-  if (p.type === 'missing') { hintTenFrame(p, h, stage); return; }
+  if (p.form === 'addBlank' || p.form === 'subFirst') { hintBlank(p, h, stage); return; }   // ver 200(258·259)
+  if (p.type === 'missing') { if (p.form === 'mulFirst') hintMulBlank(p, h, stage); else hintTenFrame(p, h, stage); return; }
   if (p.op === '×') { if (p.a >= 10) startMulGuide(p); else mulStratHint(p, h, stage); return; }
   if (p.op === '÷') { divStratHint(p, h, stage); return; }
   const twoDig = p.a < 100 && p.b < 100;                         // 단계 상한은 hintTwo 안에서(받아내림은 3단계)
@@ -5585,7 +5947,7 @@ const STRAT_CUES = {
   /* v107 폴백 발문 — 전략 미설정·다자릿수·세 수·문장제에도 1차 오답에 생각할 거리를 준다(공통 멘트 대체) */
   multi: {
     colAdd: '일의 자리부터 더해요.', colSub: '일의 자리부터 빼요.',
-    triple: (p, s) => { const w = p.op === '-' ? '빼기' : '더하기'; return s ? `먼저 ${p.a} ${w} ${p.b}${josaEul(p.b)} 해요.` : `먼저, ${p.a} ${w} ${p.b}${josaEun(p.b)}?`; },
+    triple: (p, s) => { const w = p.op === '-' ? '빼기' : '더하기', [x, y] = p.mk === 1 ? [p.b, p.c] : [p.a, p.b]; return s ? `먼저 ${x} ${w} ${y}${josaEul(y)} 해요.` : `먼저, ${x} ${w} ${y}${josaEun(y)}?`; },   // ver 200(260): 뒤의 두 수가 10이면 그 둘
     wordAdd: (p, s) => s ? `${p.a}개와 ${p.b}개를 모두 세요.` : `${p.a}개와 ${p.b}개, 모두 세면?`,
     wordSub: (p, s) => s ? `${p.a}개에서 ${p.b}개를 빼고 세요.` : `${p.a}개에서 ${p.b}개 빼면?`,
   },
@@ -5639,7 +6001,7 @@ function cueFlash(p, diag) {
     };
     if (ck.g === 'multi') {                                                                       // v107 폴백 발문의 시각 단서
       if (ck.k === 'colAdd' || ck.k === 'colSub') els = [...document.querySelectorAll('#qface .vnum .vd:nth-last-child(1), #qface .faceh .fnum .hd:nth-last-child(1)')];   // 일의 자리
-      else if (ck.k === 'triple') els = [tok('n0'), tok('n1')];
+      else if (ck.k === 'triple') els = p.mk === 1 ? [tok('n1'), tok('n2')] : [tok('n0'), tok('n1')];   // ver 200(260): 10이 되는 두 수
     } else els = ((F[ck.g] || {})[ck.k] || []).map(tok);
   }
   els = els.filter(Boolean);
@@ -5786,7 +6148,7 @@ const pulseDot = d => d && d.animate([{ transform: 'scale(1.45)' }, { transform:
 /* v122 규칙 5(사용자 지시): 시연·공개의 정답 종결은 식 그대로 — 문제 읽기 "3 빼기 2는?"의 짝 "3 빼기 2는 1.".
    식이 없는 유형(보수·세기 등)은 "정답은 N이에요." 유지 */
 const OP_KO = { '+': '더하기', '-': '빼기', '×': '곱하기', '÷': '나누기' };
-const eqSay = p => p.type === 'addmul' || p.type === 'gridread' || p.type === 'chant' ? `${p.a} 곱하기 ${p.type === 'chant' ? p.k : p.b}${josaEun(p.type === 'chant' ? p.k : p.b)} ${p.type === 'chant' ? p.a * p.k : p.a * p.b}.` : p.type === 'gridfill' ? `${p.a}씩 ${p.b}줄, 모두 ${koCnt(p.ans)} 칸. ${p.a} 곱하기 ${p.b}${josaEun(p.b)} ${p.ans}.` : p.type === 'seqfill' ? `${p.st}씩 뛰어 세면 ${p.arr.join(', ')}.` : p.type === 'divput' ? `${p.n} 나누기 ${p.d}${josaEun(p.d)} ${p.ans}.` : p.type === 'mulput' ? `${p.a}씩 ${p.b}묶음, 모두 ${koCnt(p.ans)} 개.` : p.type === 'mulpick' || p.type === 'mulmach' ? `${p.a}씩 ${p.b}묶음은 ${p.a} 곱하기 ${p.b}. ${p.a * p.b}${josaYeyo(p.a * p.b)}.`   // v142(고르기의 ans는 보기 위치라 곱은 a×b로)
+const eqSay = p => p.form === 'mulFirst' ? `${p.ans} 곱하기 ${p.k}${josaEun(p.k)} ${p.result}.` : p.form === 'addBlank' ? `${p.k} 더하기 ${p.ans}${josaEun(p.ans)} ${p.result}.` : p.form === 'subFirst' ? `${p.ans} 빼기 ${p.k}${josaEun(p.k)} ${p.result}.` : p.type === 'addmul' || p.type === 'gridread' || p.type === 'chant' ? `${p.a} 곱하기 ${p.type === 'chant' ? p.k : p.b}${josaEun(p.type === 'chant' ? p.k : p.b)} ${p.type === 'chant' ? p.a * p.k : p.a * p.b}.` : p.type === 'gridfill' ? `${p.a}씩 ${p.b}줄, 모두 ${koCnt(p.ans)} 칸. ${p.a} 곱하기 ${p.b}${josaEun(p.b)} ${p.ans}.` : p.type === 'seqfill' ? `${p.st}씩 뛰어 세면 ${p.arr.join(', ')}.` : p.type === 'divput' ? `${p.n} 나누기 ${p.d}${josaEun(p.d)} ${p.ans}.` : p.type === 'mulput' ? `${p.a}씩 ${p.b}묶음, 모두 ${koCnt(p.ans)} 개.` : p.type === 'mulpick' || p.type === 'mulmach' ? `${p.a}씩 ${p.b}묶음은 ${p.a} 곱하기 ${p.b}. ${p.a * p.b}${josaYeyo(p.a * p.b)}.`   // v142(고르기의 ans는 보기 위치라 곱은 a×b로)
   : p.type === 'triple' ? `${p.a} ${OP_KO[p.op]} ${p.b} ${OP_KO[p.op2]} ${p.c}${josaEun(p.c)} ${p.ans}.`
   : ((p.type === 'binary' || p.type === 'piceq') && OP_KO[p.op]) ? `${p.a} ${OP_KO[p.op]} ${p.b}${josaEun(p.b)} ${p.type === 'piceq' ? p.stepAns[2] : p.ans}.` : `정답은 ${p.ans}${josaYeyo(p.ans)}.`;   // ver 177: piceq의 ans는 지금 칸 값이라 식의 답은 stepAns[2]
 /* 가족 사실 연결(v106 ②) — 십몇−몇 유도 종결부에 덧셈 사실과 묶어 강화(뺄셈구구 신설 대신 합의된 대안).
@@ -6469,6 +6831,60 @@ function hintDiv(p, h, stage) {
   items.push({ text: `${b} 곱하기 ${q}${josaEun(q)} ${p.a}. ${eqSay(p)}` });
   speakSequence(items);
 }
+/* ver 199 곱셈과 나눗셈의 관계(257 — ☐ × 3 = 12). a × b = a씩 b묶음이므로 「몇 개씩 3묶음이 12개」 = 12를 3묶음으로 똑같이 나누기(255의 12 ÷ 3).
+   1차 = 곱셈식 아래에 짝이 되는 나눗셈식을 보여 줌(12 ÷ 3 = ?) — 바로 앞 단계 163에서 익힌 식으로 바꿔 생각하게.
+   2차 = k묶음으로 똑같이 나눈 그림에서 첫 묶음의 동그라미를 세어 줌(하나, 둘 …) → 「12 나누기 3은 4. 4 곱하기 3은 12.」
+   전략 체크박스를 읽지 않는다(교사 화면 「이 단계는 힌트가 정해져 있어요」) */
+function hintMulBlank(p, h, stage) {
+  const k = p.k, n = p.result, q = p.ans;
+  const eqs = `<div class="releq"><div class="rl"><span class="rq">?</span><i>×</i><b class="cb">${k}</b><i>=</i><b class="ca">${n}</b></div><div class="rarr">↓</div><div class="rl"><b class="ca">${n}</b><i>÷</i><b class="cb">${k}</b><i>=</i><span class="rq">?</span></div></div>`;
+  if (stage <= 1) {
+    h.innerHTML = `${eqs}<div class="tip">나눗셈으로 바꿔 봐요.<br><b class="ca">${n}</b> ÷ <b class="cb">${k}</b> = ?</div>`;
+    speak(`나눗셈으로 바꿔 봐요. ${n} 나누기 ${k}${josaEun(k)}?`);
+    return;
+  }
+  let g = ''; for (let i = 0; i < k; i++) g += `<div class="dgrp" id="rb${i}">${circleStack(q, 'sky')}</div>`;
+  h.innerHTML = `<div class="mulrow">${g}</div><div class="tip"><b class="ca">${n}</b>개를 <b class="cb">${k}</b>묶음으로 똑같이 나눴어요.<br>한 묶음에 몇 개일까요?</div>`;
+  const first = $('rb0'), dots = first ? [...first.querySelectorAll('.cdot')] : [];
+  const items = [{ text: `${n}개를 ${k}묶음으로 똑같이 나눴어요. 한 묶음에 몇 개인지 세어 봐요.`, action: () => { if (first) first.classList.add('on'); } }];
+  dots.forEach((d, i) => items.push({ text: KO_NUM[i + 1] || String(i + 1), action: () => { d.classList.add('cnt'); pulseDot(d); } }));
+  items.push({ text: `${n} 나누기 ${k}${josaEun(k)} ${q}. ${eqSay(p)}` });
+  speakSequence(items);
+}
+/* ver 200 □ 찾기(258 「3 + ☐ = 7」 · 259 「☐ − 2 = 5」) — 9 이하라 십틀 한 판(다섯 칸씩 두 줄)에 든다. 10 짝꿍 힌트(hintTenFrame)와 같은 문법: 1차 = 학생이 칸을 눌러 셈, 2차 = 세어 주고 식으로 끝냄.
+   258 addBlank: 있는 k칸(채움) + 빈칸 ans칸 — 「7이 되려면 몇 개가 더 필요할까요?」 빈칸을 누르며 하나, 둘 … → 「3 더하기 4는 7.」
+   259 subFirst: 남은 result칸(채움) + 뺀 k칸(점선) — 뺀 것을 다시 넣으며 이어 센다(여섯, 일곱) → 「5 더하기 2는 7. 7 빼기 2는 5.」(뺄셈을 덧셈으로 되돌려 생각하기)
+   전략 체크박스를 읽지 않는다(교사 화면 「이 단계는 힌트가 정해져 있어요」) */
+function hintBlank(p, h, stage) {
+  const sub = p.form === 'subFirst';
+  const keep = sub ? p.result : p.k, need = sub ? p.k : p.ans, total = keep + need;
+  let cells = '';
+  for (let i = 0; i < total; i++) cells += i < keep ? '<div class="tf fill"></div>' : `<div class="tf${sub ? ' rm-line' : ''}" id="bk${i - keep}"></div>`;
+  const tip = sub
+    ? `<b>${p.k}</b>개를 뺐더니 <b>${p.result}</b>개가 남았어요.<br>처음에는 몇 개였을까요?`
+    : `<b>${p.result}</b>${josaIga(p.result)} 되려면<br>몇 개가 더 필요할까요?`;
+  h.innerHTML = `<div class="tenframe tf-sm${total <= 5 ? ' tf-row1' : ''}">${cells}</div><div class="tip">${tip}</div>`;
+  const no = n => sub ? keep + n : n;                          // 칸에 적는 수 = 읽어 주는 수: 덧셈은 더한 개수(1, 2 …), 뺄셈은 남은 수에서 이어 센 수(6, 7 …)
+  const say = n => KO_NUM[no(n)] || String(no(n));
+  const fillCell = (e, n) => { e.classList.remove('rm-line'); e.classList.add('need'); e.textContent = no(n); };
+  if (stage <= 1) {
+    speak(sub ? '점선을 눌러 다시 넣어요.' : '빈칸을 눌러 채워요.');
+    let n = 0;
+    [...h.querySelectorAll('.tenframe .tf:not(.fill)')].forEach(e => {
+      e.classList.add('tapbox');
+      e.addEventListener('pointerdown', () => {
+        if (e.dataset.done) return;
+        e.dataset.done = 1; n++; fillCell(e, n); speakFast(say(n));
+        if (n === need) setTimeout(() => speak(sub ? '처음에 몇 개였나요?' : '몇 개를 더했나요?'), 250);
+      });
+    });
+    return;
+  }
+  const items = [{ text: sub ? `${p.k}개를 뺐더니 ${p.result}개가 남았어요. 뺀 것을 다시 넣어 봐요.` : `${p.k}개가 있어요. ${p.result}개가 되게 채워 봐요.` }];
+  for (let i = 0; i < need; i++) items.push({ text: say(i + 1), action: () => { const e = $('bk' + i); if (e) { fillCell(e, i + 1); pulseDot(e); } } });
+  items.push({ text: sub ? `${p.result} 더하기 ${p.k}${josaEun(p.k)} ${p.ans}. ${eqSay(p)}` : eqSay(p) });
+  speakSequence(items);
+}
 /* 나눗셈 덜어내기(반복 빼기) — 24÷8: 24−8=16, 16−8=8, 8−8=0 → 세 번 덜어냄, 몫 3 (v71, strat.div='take') */
 function repeatSubDiv(p, h, stage) {
   const a = p.a, b = p.b, q = p.ans;
@@ -6581,25 +6997,29 @@ function mulAnswer(btn, expected) {
    세 수 — 단계별 안내(두 수 먼저 → 남은 수)
    ========================================================= */
 function applyOp(x, op, y) { return op === '+' ? x + y : x - y; }
-function step1Circ(p) { return p.op === '+' ? [{ n: p.a, cls: '' }, { n: p.b, cls: 'b' }, null] : [{ n: p.a, cls: 'sky' }, null, null]; }
-function step2Circ(p) { return [null, null, { n: p.c, cls: (p.op2 === '+' ? 'b' : 'sky') }]; }
+/* ver 200(260 「10 만들어 세 수 더하기」): p.mk = 10이 되는 두 수의 자리(0 앞 · 1 뒤). 뒤의 두 수가 10이면(5 + 3 + 7) 그 둘을 먼저 묶고 남은 앞의 수를 더한다. mk가 없는 135~137은 그대로 */
+const mkLast = p => p.mk === 1;
+function step1Circ(p) { if (mkLast(p)) return [null, { n: p.b, cls: '' }, { n: p.c, cls: 'b' }]; return p.op === '+' ? [{ n: p.a, cls: '' }, { n: p.b, cls: 'b' }, null] : [{ n: p.a, cls: 'sky' }, null, null]; }
+function step2Circ(p) { if (mkLast(p)) return [{ n: p.a, cls: 'b' }, null, null]; return [null, null, { n: p.c, cls: (p.op2 === '+' ? 'b' : 'sky') }]; }
 function startGuide(p, withCount) {
-  guide = { p, withCount, step: 1, v1: applyOp(p.a, p.op, p.b) };
+  guide = { p, withCount, step: 1, v1: mkLast(p) ? p.b + p.c : applyOp(p.a, p.op, p.b) };
   renderGuideStep();
 }
 function renderGuideStep(silent) {
   const { p, withCount, step, v1 } = guide; const h = $('hint'); h.classList.remove('hidden'); locked = false;
   const first = step === 1;
   /* 2단계는 1단계 결과를 화면·음성에 담아 기억 부담을 줄임 */
+  const ten = p.mk === 0 || p.mk === 1, last = mkLast(p), rest = last ? p.a : p.c;   // ver 200(260)
   const prompt = first
-    ? (p.op === '+' ? '두 수를 먼저 더해 볼까요?' : '두 수를 먼저 빼 볼까요?')
-    : `${v1}${p.op2 === '-' ? '에서' : '에'} ${p.c}${josaEul(p.c)} ${p.op2 === '+' ? '더해' : '빼'} 볼까요?`;
-  const chip = first ? '' : `<span class="gres">${p.a} ${sgn(p.op)} ${p.b} = ${v1}</span>`;
+    ? (ten ? '10이 되는 두 수를 먼저 더해 볼까요?' : p.op === '+' ? '두 수를 먼저 더해 볼까요?' : '두 수를 먼저 빼 볼까요?')
+    : `${v1}${p.op2 === '-' ? '에서' : '에'} ${rest}${josaEul(rest)} ${p.op2 === '+' ? '더해' : '빼'} 볼까요?`;
+  const chip = first ? '' : `<span class="gres">${last ? `${p.b} ${sgn(p.op2)} ${p.c}` : `${p.a} ${sgn(p.op)} ${p.b}`} = ${v1}</span>`;
   h.innerHTML = `<div class="tip">${chip}${prompt}</div>`;
   curCirc = first ? (withCount ? step1Circ(p) : null) : step2Circ(p);
   paintFace(!!silent);
   /* 먼저 계산할 부분을 '하나의 네모 상자'로 묶어 강조, 나머지는 흐리게 */
-  const hi = first ? ['n0', 'op0', 'n1'] : ['op1', 'n2'];
+  const vert = !!document.querySelector('#qface .facev');   // ver 200(260): 세로셈에서는 op0이 둘째 줄에 있어, 남은 앞의 수만 묶음
+  const hi = last ? (first ? ['n1', 'op1', 'n2'] : vert ? ['n0'] : ['n0', 'op0']) : first ? ['n0', 'op0', 'n1'] : ['op1', 'n2'];
   ['n0', 'n1', 'n2', 'op0', 'op1'].forEach(t => {
     const e = document.querySelector(`#qface [data-t="${t}"]`);
     if (e) e.classList.toggle('gdim', !hi.includes(t));
@@ -7920,8 +8340,8 @@ function buildPrintSheet(lvlId, cnt, mode) {
     ? `${school}${/학교$/.test(school) ? '' : '학교'}`
     : `<span class="wl lg"></span>초등학교`;
   const early = EARLY_TYPES.has(probs[0].type);       // 기초 유형: 지필형 칸(가로/세로 선택 무관), 한 줄 2문제
-  if (mode === 'v' && probs.every(p => p.op === '÷')) mode = 'h';   // 나눗셈은 세로셈이 없어 가로셈으로 그리므로 4열(20문제) 배열이 폭을 넘침
-  const wideRow = ['samepick', 'pvread', 'seq'].includes(probs[0].type);   // 상자 3개·막대+동그라미·수 배열 5칸: 한 줄 1문제
+  if (mode === 'v' && probs.every(p => hOnly(p))) mode = 'h';   // 나눗셈은 세로셈이 없어 가로셈으로 그리므로 4열(20문제) 배열이 폭을 넘침
+  const wideRow = ['samepick', 'pvread', 'pv3read', 'seq'].includes(probs[0].type);   // 상자 3개·막대+동그라미·수 배열 5칸: 한 줄 1문제
   const per = (cnt === 5 || wideRow) ? 1 : (!early && cnt === 20 && mode === 'v') ? 4 : 2;
   const eo = { per: probs.some(p => p.type === 'count' && p.n > 10) ? 10 : 5 };   // 스물까지 세기는 동그라미 한 줄 10개 (구 id 47/48 판정은 v101 재번호로 무효)
   const rows = [], wc = wsVCols(probs);
@@ -7947,11 +8367,11 @@ function buildPrintSheet(lvlId, cnt, mode) {
 }
 
 /* 세로셈 칸 수 — 한 장의 모든 문제를 같은 칸 수로(문제마다 다르면 답 자릿수가 드러남 — 사용자 지시). 한글 내보내기(hxV)도 같이 씀 */
-const wsVCols = probs => Math.max(1, ...probs.filter(p => p.op !== '÷').map(p => { const m = faceModel(p), a = String(p.ans).length;
+const wsVCols = probs => Math.max(1, ...probs.filter(p => !hOnly(p)).map(p => { const m = faceModel(p), a = String(p.ans).length;
   return m.slot === 'end' ? Math.max(...m.nums.map(n => String(n).length), a) : Math.max(String(m.nums[0]).length, String(m.result).length, a); }));
 /* ---- 세로셈 문제 한 칸 (자리 맞춤 점선 칸) ---- */
 function wsProblemV(p, num, wc) {   // wc = 한 장 공통 칸 수(wsVCols)
-  if (p.op === '÷') return wsProblemH(p, num);   // 나눗셈은 가로셈으로만
+  if (hOnly(p)) return wsProblemH(p, num);   // 나눗셈 · ver 199 빈칸이 맨 앞인 곱셈식(☐ × 3 = 12)은 가로셈으로만
   const m = faceModel(p);
   const ansLen = String(p.ans).length;
   const cell = (ch, cls) => `<td class="${cls || ''}">${ch}</td>`;
@@ -7999,6 +8419,9 @@ const WS_INST = {
   more: '※ 더 많은 쪽에 ○ 하세요.',
   samepick: '※ 맨 왼쪽 상자와 개수가 같은 상자에 ○ 하세요.',
   onemap: '※ 위와 아래를 하나씩 선으로 이어 보세요.',
+  train: '※ 빈칸에 알맞은 수를 쓰세요.',   // ver 201 수 기차(261)
+  cmpnum: '※ 더 큰 수에 ○ 하세요. 같으면 두 수 모두 ○ 하세요.',   // ver 201 두 자리 수 크기 비교(265)
+  pv3read: '※ 네모 판은 백, 막대는 십, 동그라미는 일이에요. 모형을 보고 수를 쓰세요.',   // ver 202 세 자리 수 블록 읽기(267)
 };
 /* 동그라미: 한 줄에 정확히 per개(5 또는 10) — 겹치지 않도록 크기는 .wdots.pN 에서 지정 */
 const wsDots = (n, hollow, per) => {
@@ -8032,6 +8455,11 @@ function wsEarly(p, num, o) {
   if (p.type === 'seq')
     return `<div class="wpe"><div class="wdline">${N}<div class="wseq">${p.arr.map((v, i) => i === p.blank
       ? `<span class="wsbox ans">&nbsp;</span>` : `<span class="wsbox">${v}</span>`).join('<span class="wsarr">→</span>')}</div></div></div>`;
+  if (p.type === 'train')   /* ver 201 수 기차(261): 이어 붙은 여섯 칸, 빈칸 둘(점선) — 화살표 없이 붙여서 한 줄 2문제에 들어감 */
+    return `<div class="wpe"><div class="wdline">${N}<div class="wseq wtrain">${p.arr.map((v, i) => p.blanks.includes(i)
+      ? `<span class="wsbox ans">&nbsp;</span>` : `<span class="wsbox">${v}</span>`).join('')}</div></div></div>`;
+  if (p.type === 'cmpnum')   /* ver 201 두 자리 수 크기 비교(265): 수 상자 둘 — 더 큰 수에 ○ */
+    return `<div class="wpe"><div class="wdline">${N}<div class="wbig"><span class="wbbox wnb">${p.a}</span><span class="wbbox wnb">${p.b}</span></div></div></div>`;
   if (p.type === 'judge')   /* 지시문은 위에 한 번 — 문항은 식과 ( )만 */
     return `<div class="wpe"><div class="wdline">${N}<div class="wjudge">${p.a} × ${p.b} = ${p.shown} &nbsp; ( &nbsp;&nbsp;&nbsp; )</div></div></div>`;
   if (p.type === 'put')   /* 색칠할 수가 문항마다 달라 문제는 그대로 두고, 그림만 상자 안에 */
@@ -8044,6 +8472,8 @@ function wsEarly(p, num, o) {
     return `<div class="wpe"><div class="wdline">${N}<div class="wnl"><span class="wnlnum">${p.ans}</span>
       <div class="wnline"><i class="ln"></i><i class="tk" style="left:0%"></i><i class="tk" style="left:100%"></i>
       <span class="lb" style="left:0%">0</span><span class="lb" style="left:100%">${p.max}</span></div></div></div></div>`;
+  if (p.type === 'pv3read')   /* ver 202 세 자리 수 블록 읽기(267): 초록 백 판(다섯 개씩) + 파란 막대 + 빨간 동그라미 + 답칸. 없는 자리는 비워 둠 */
+    return `<div class="wpe"><div class="wdline">${N}<div class="wpvq wpv3q"><span class="wflats">${'<i class="wflat"></i>'.repeat(p.h)}</span>${p.t ? `<span class="wrods">${'<i class="wrod"></i>'.repeat(p.t)}</span>` : ''}${p.o ? wsDots(p.o) : ''}<span class="weans">( ${B} )</span></div></div></div>`;
   if (p.type === 'pvread')   /* 자리값 블록 읽기: 파란 막대 + 동그라미 + 답칸 */
     return `<div class="wpe"><div class="wdline">${N}<div class="wpvq"><span class="wrods">${'<i class="wrod"></i>'.repeat(p.t)}</span>${wsDots(p.o)}<span class="weans">( ${B} )</span></div></div></div>`;
   if (p.type === 'gather') {
@@ -8069,6 +8499,9 @@ function wsProblemH(p, num) {
   let t;
   if (p.type === 'binary') t = `${p.a} ${sgn(p.op)} ${p.b} = ${B}`;
   else if (p.type === 'triple') t = `${p.a} ${sgn(p.op)} ${p.b} ${sgn(p.op2)} ${p.c} = ${B}`;
+  else if (p.form === 'mulFirst') t = `${B} × ${p.k} = ${p.result}`;   // ver 199(257)
+  else if (p.form === 'subFirst') t = `${B} − ${p.k} = ${p.result}`;   // ver 200(259)
+  else if (p.form === 'addBlank') t = `${p.k} + ${B} = ${p.result}`;   // ver 200(258)
   else if (p.form === 'subFromTen') t = `10 − ${B} = ${p.result}`;
   else t = `${p.k} + ${B} = 10`;
   return `<div class="wph"><span class="wnum">${num || ''}</span>${t}</div>`;
@@ -8084,7 +8517,8 @@ const EARLY_TYPES = new Set(['count', 'put', 'gather', 'split', 'compare', 'seq'
   'nle', 'tenfill', 'pvread', 'pvbuild',             // 수감각도구 이식(55~61): 수직선 추정·십틀 채우기/10 만들기·자리값 읽기/만들기
   'mulput', 'mulmach', 'mulpick', 'divput',                    // v142 곱셈의 뜻(224~226): 접시에 담기·곱셈 기계·곱셈식 고르기
   'addmul', 'gridfill', 'gridread', 'chant', 'seqfill',     // v161 학습지 반영(227~234)
-  'piceq']);   // ver 177 그림 보고 식 만들기(237·238)
+  'piceq',   // ver 177 그림 보고 식 만들기(237·238)
+  'train', 'ngrid', 'cmpbuild', 'cmpblock', 'cmpnum', 'hmake', 'pv3read', 'pv3build']);   // ver 201 수 기초 두 자리(261~265) — 화면·힌트는 17_numbase
 
 /* 주사위 눈 배치(1~6) — 직산·같은 수 찾기: 줄 세기와 다른 배열로 '양이 같음'을 보게 함 */
 const DICE_POS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -8244,6 +8678,8 @@ function hintPicEq(p, h, stage) {
 }
 
 function earlyFace(p) {
+  if (NB_TYPES.has(p.type)) return nbFace(p);   // ver 201 수 기초(17_numbase)
+  if (H3_TYPES.has(p.type)) return h3Face(p);   // ver 202 수 기초 세 자리(18_hundred)
   if (p.type === 'count')
     return `<div class="early"><div class="plate${p.n > 10 ? ' big' : ''}" id="cplate">${circleStack(p.n, 'red')}</div>
       <div class="early-q">모두 <span class="qblank" id="qslot">?</span> 개</div></div>`;
@@ -8517,6 +8953,8 @@ function putSubmit() {
 
 /* ---- 힌트 ---- */
 function routeEarlyHint(p, h, stage) {
+  if (NB_TYPES.has(p.type)) return nbHint(p, h, stage);   // ver 201 수 기초(17_numbase)
+  if (H3_TYPES.has(p.type)) return h3Hint(p, h, stage);   // ver 202 수 기초 세 자리(18_hundred)
   if (p.type === 'bigpick') return hintBig(p, h, stage);
   if (p.type === 'more') return hintMore(p, h, stage);
   if (p.type === 'onemap') return hintOneMap(p, h, stage);
@@ -9710,7 +10148,14 @@ function hintFlash(p, h, stage) {
    문제 렌더·낭독은 06/11의 paintFace·speakProblem 재사용(세션 미러 주입).
    ========================================================= */
 /* 숫자 답 단계만 도전 가능 — 조작형(세기·담기·비교·십틀·자리값·수직선·번쩍 등) 제외 */
-const CHAL_TYPES = new Set(['binary', 'triple', 'missing', 'gather', 'split', 'seq', 'word']);
+const CHAL_TYPES = new Set(['binary', 'triple', 'missing', 'gather', 'split', 'seq', 'word', 'cmpnum']);   // ver 201: 두 자리 수 크기 비교(265) — 더 큰 수를 숫자패드로 쓴다
+/* ver 201 — 크기 비교(265)는 풀이 화면의 답이 단추 번호(0·1·2)라 도전에서는 「더 큰 수」를 답으로 쓰고, 두 수가 같은 짝(같아요)은 쓸 답이 없어 다시 뽑는다 */
+const chalAns = p => p.type === 'cmpnum' ? Math.max(p.a, p.b) : p.ans;
+function chalGen(lvl) {
+  let p, i = 0;
+  do { p = lvl.gen(); } while (p.type === 'cmpnum' && p.a === p.b && ++i < 50);
+  return p;
+}
 const chalLevels = () => orderedLevels().filter(l => CHAL_TYPES.has(l.gen().type));
 let chal = null;
 
@@ -9759,7 +10204,7 @@ function startChallenge() {
   chal = {
     stu, stuId: stu && stu.id, lvl, lvlId: lvl.id, count, allow, limitMin,
     fb: $('ch-fb').checked,
-    items: Array.from({ length: count }, () => lvl.gen()),
+    items: Array.from({ length: count }, () => chalGen(lvl)),
     idx: 0, wrongs: 0, typed: '', log: [], timer: null,
     startAt: Date.now(), itemStart: 0,
     deadline: limitMin ? Date.now() + limitMin * 60000 : 0,
@@ -9829,7 +10274,7 @@ function chalOk() {
   const p = chal.items[chal.idx];
   if (!chal.typed) { wiggle($('qslot')); return; }
   const v = parseInt(chal.typed, 10);
-  if (v === p.ans) {
+  if (v === chalAns(p)) {
     locked = true;
     chalLog(true, v);
     const s = $('qslot'); if (s) { s.classList.add('answered'); celebrate(s); }
@@ -9875,7 +10320,7 @@ function chalSeqJump(p, sl) {
 }
 function chalLog(ok, given) {
   const p = chal.items[chal.idx];
-  chal.log[chal.idx] = { q: qStr(p), ans: p.ans, given, ok, wrongs: chal.wrongs, ms: Date.now() - chal.itemStart, chal: 1 };
+  chal.log[chal.idx] = { q: qStr(p), ans: chalAns(p), given, ok, wrongs: chal.wrongs, ms: Date.now() - chal.itemStart, chal: 1 };
 }
 function chalNext() {
   if (!chal || chal.done) return;                             // 전환 대기 중 시간 종료·그만하기와의 경합 방지
@@ -9940,7 +10385,7 @@ async function finishChallenge(timeup) {
   speak(timeup ? '시간이 다 되었어요.' : '도전 끝! 잘했어요.');
 }
 function chalRetry() {                                        // 같은 설정, 새 문제
-  chal.items = Array.from({ length: chal.count }, () => chal.lvl.gen());
+  chal.items = Array.from({ length: chal.count }, () => chalGen(chal.lvl));
   chal.idx = 0; chal.log = []; chal.typed = ''; chal.wrongs = 0; chal.done = false;
   chal.startAt = Date.now();
   chal.deadline = chal.limitMin ? Date.now() + chal.limitMin * 60000 : 0;
@@ -10070,6 +10515,9 @@ function hxH(p, num) {
   let t;
   if (p.type === 'binary') t = `${p.a} ${sgn(p.op)} ${p.b} = ${B}`;
   else if (p.type === 'triple') t = `${p.a} ${sgn(p.op)} ${p.b} ${sgn(p.op2)} ${p.c} = ${B}`;
+  else if (p.form === 'mulFirst') t = `${B} × ${p.k} = ${p.result}`;   // ver 199(257)
+  else if (p.form === 'subFirst') t = `${B} − ${p.k} = ${p.result}`;   // ver 200(259)
+  else if (p.form === 'addBlank') t = `${p.k} + ${B} = ${p.result}`;   // ver 200(258)
   else if (p.form === 'subFromTen') t = `10 − ${B} = ${p.result}`;
   else t = `${p.k} + ${B} = 10`;
   return hxT(`${num}  ${t}`, HX.CP_BODY, HX.PP_LEFT);
@@ -10077,7 +10525,7 @@ function hxH(p, num) {
 
 /* ---- 세로셈: 번호 문단 + 자리 맞춤 표(부호 열 + 자릿수 열). 마지막 수 아래 굵은 줄, 답 칸은 점선 ---- */
 function hxV(p, num, wc, box) {   // wc = 한 장 공통 칸 수, box = 문제 칸 폭·높이
-  if (p.op === '÷') return hxH(p, num);   // 나눗셈은 가로셈으로만
+  if (hOnly(p)) return hxH(p, num);   // 나눗셈 · ver 199 빈칸이 맨 앞인 곱셈식은 가로셈으로만
   const m = faceModel(p);
   const ansLen = String(p.ans).length;
   const digitRow = (op, s, cols, bf) => { const pad = cols - s.length, r = [{ t: op, bf }]; for (let i = 0; i < cols; i++) r.push({ t: i < pad ? '' : s[i - pad], bf }); return r; };
@@ -10151,9 +10599,20 @@ function hxEarly(p, num, per, box) {   // box = 이 문제 칸의 폭·높이(HW
     });
     return N() + row1(cells, cols, 3600);
   }
+  if (p.type === 'train')   /* ver 201 수 기차(261): 이어 붙은 여섯 칸, 빈칸 둘(점선) */
+    return N() + row1(p.arr.map((v, i) => ({ body: hxT(p.blanks.includes(i) ? '' : v, HX.CP_DIGIT, HX.PP_CENTER), bf: p.blanks.includes(i) ? HX.BF_DASH : HX.BF_BOX })), p.arr.map(() => 3400), 3600);
+  if (p.type === 'cmpnum') {   /* ver 201 두 자리 수 크기 비교(265): 수 상자 둘 — 더 큰 수에 ○ */
+    const nb = t => ({ body: hxT(t, HX.CP_DIGIT, HX.PP_CENTER), bf: HX.BF_BOX });
+    return N() + row1([nb(p.a), hxGap(), nb(p.b)], [6000, 2400, 6000], 3600);
+  }
   if (p.type === 'judge') return N(`${p.a} × ${p.b} = ${p.shown}      (          )`);
   if (p.type === 'nle')   /* 수직선 추정: 0~max 선 위에 표시 */
     return N(String(p.ans)) + hxT(`0 ├${'─'.repeat(28)}┤ ${p.max}`, HX.CP_BODY, HX.PP_CENTER);
+  if (p.type === 'pv3read')   /* ver 202 세 자리 수 블록 읽기(267): 백 판(■, 검정 — 서식 파일에 초록 글자 모양이 없음) 한 줄 → 십 막대(파랑) 한 줄 → 일 동그라미(빨강) 한 줄 → 답칸 */
+    return hxP(hxRun(`${num}  `, HX.CP_BODY) + hxRun('■'.repeat(p.h), HX.CP_SYM), HX.PP_LEFT)
+      + (p.t ? hxP(hxRun('▍'.repeat(p.t), HX.CP_ROD), HX.PP_LEFT) : '')
+      + (p.o ? hxDots(p.o, false, 10).replace(/paraPrIDRef="\d+"/g, `paraPrIDRef="${HX.PP_LEFT}"`).replace(/charPrIDRef="\d+"/g, `charPrIDRef="${HX.CP_DOT_RED}"`) : '')
+      + hxT('(          )', HX.CP_BODY, HX.PP_LEFT);
   if (p.type === 'pvread')   /* 자리값 블록 읽기: 십 막대(파랑) 한 줄 → 일 동그라미(빨강, 5개씩) → 답칸. 한 줄에 다 넣으면 셀 폭을 넘쳐 줄바꿈됨 */
     return hxP(hxRun(`${num}  `, HX.CP_BODY) + hxRun('▍'.repeat(p.t), HX.CP_ROD), HX.PP_LEFT)
       + (p.o ? hxDots(p.o, false, 5).replace(/paraPrIDRef="\d+"/g, `paraPrIDRef="${HX.PP_LEFT}"`).replace(/charPrIDRef="\d+"/g, `charPrIDRef="${HX.CP_DOT_RED}"`) : '')
@@ -12371,6 +12830,608 @@ function borrowTakeRod() {
 async function bwDemoTakeT() {
   const tok = itemStart;
   while (carryDemoOn && cbAlive(tok) && carry.phase === 'takeT' && carry.placedT < carry.p.tb) { borrowTakeRod(); await cbSleep(650); }
+}
+
+/* =========================================================
+   17 수 기초 · 두 자리(ver 201, 설계_수기초 v1) — 261~265
+   261 수 기차(train)        이어지는 수 여섯 칸, 빈칸 둘에 숫자 카드를 놓는다(끌기 또는 누르기)
+   262 수 배열표(ngrid)      100 칸 표 가운데 두 줄만 크게, 빈칸 셋에 숫자 카드를 놓는다
+   263 블록 놓고 크기 비교(cmpbuild)  두 수를 십 막대·낱개로 직접 놓고(만들기) → 어느 수가 큰지 고른다(견주기)
+   264 블록 보고 크기 비교(cmpblock)  놓여 있는 블록을 보고 고른다
+   265 두 자리 수 크기 비교(cmpnum)   숫자만 보고 고른다(블록은 2차 힌트에서 나타남). ⚡도전에서는 더 큰 수를 숫자패드로 쓴다
+   문제는 01_levels(trainGen·gridGen·cmpPair)가 낸다. 연결: 11_early(earlyFace·routeEarlyHint) · 06_study(qStr·paintFace·paintChoices·speakProblem·judgeAnswer·diagnoseWrong·logItem).
+   약속: 정·오답 판정은 소리와 움직임만(판정 글자 없음) · 자리 색 십=파랑, 일=빨강 · 끌기 좌표는 window._sc 보정 · 끄는 것은 모두 누르기로도 됨 · 누르는 것은 한 변 96px 이상.
+   힌트 문법(공통): 1차 = 단서만, 2차 = 세어 주며 답까지(speakSequence), 모형은 칸 아래에 매단다.
+   ========================================================= */
+const NB_TYPES = new Set(['train', 'ngrid', 'cmpbuild', 'cmpblock', 'cmpnum']);
+const NB_CMP = new Set(['cmpbuild', 'cmpblock', 'cmpnum']);
+let nbSt = null;     // 화면 상태 — initNb마다 새로. { done: 놓은 빈칸의 수들, phase: 'build'|'cmp', bw: 만들기 단계 오답 수, side: 마지막으로 틀린 쪽 }
+let nbDrag = null;   // 끄는 중인 카드 { el, sx, sy, moved }
+function nbInChal() { return typeof chal !== 'undefined' && !!chal && typeof session !== 'undefined' && !!session && session.items === chal.items; }
+
+/* ---- 기록 문자열·읽어 주는 말 ---- */
+function nbQStr(p) {
+  if (p.type === 'train') return `수 기차 ${p.arr[0]}~${p.arr[5]} (☐ ${p.blanks.map(i => p.arr[i]).join(', ')})`;
+  if (p.type === 'ngrid') return `수 배열표 ${p.r0}~${p.r0 + 19} (☐ ${p.blanks.join(', ')})`;
+  return `크기 비교 ${p.a} : ${p.b}`;   // 연산 정규식(^N + M$)에 안 걸림
+}
+function nbAsk(p) {
+  if (p.type === 'train' || p.type === 'ngrid') return '빈칸에 알맞은 수를 놓아요.';
+  if (p.type === 'cmpnum') return nbInChal() ? '더 큰 수를 써요.' : '더 큰 수는?';
+  if (p.type === 'cmpbuild' && !(nbSt && nbSt.phase === 'cmp')) return '두 수를 블록으로 만들어요.';
+  return '어느 수가 더 커요? 십 막대부터 봐요.';
+}
+/* 기록(06 logItem): 비교 단계의 답·고른 값은 단추 번호(0·1·2)가 아니라 수로 남긴다 — 「크기 비교 47 : 52 = 52」. 「같아요」를 잘못 고른 것은 0 */
+function nbCmpLog(p, picks) {
+  return { ans: Math.max(p.a, p.b), given: picks.slice(0, 5).map(v => v === 0 ? p.a : v === 1 ? p.b : 0) };
+}
+
+/* ---- 얼굴 ---- */
+const nbBlanks = p => p.type === 'train' ? p.blanks.map(i => p.arr[i]) : p.blanks;
+const nbCur = p => { const v = nbBlanks(p).find(x => !nbSt || !nbSt.done.includes(x)); return v === undefined ? null : v; };   // 지금 채울 빈칸(작은 수부터)
+const nbSlot = n => document.querySelector(`#qface .nbslot[data-n="${n}"]`);
+const nbDigits = n => `<b class="nbt">${Math.floor(n / 10)}</b><b class="nbo">${n % 10}</b>`;
+/* 블록 판 — 십 막대(파랑) 한 줄 + 낱개(빨강) 5개씩 두 줄. n = 미리 놓을 수(0이면 빈 판) */
+function nbBoard(n, v, tap) {
+  const z = k => tap ? ` onclick="event.stopPropagation();nbBuildDel(${v},'${k}')"` : '';
+  return `<div class="nbboard"><div class="nbrods"${z('t')}>${'<div class="rod"></div>'.repeat(Math.floor(n / 10))}</div><div class="nbones"${z('o')}>${'<i class="cdot red"></i>'.repeat(n % 10)}</div></div>`;
+}
+function nbFace(p) {
+  if (p.type === 'train') {
+    const bl = new Set(p.blanks);
+    return `<div class="early nbq nbtrainq"><div class="early-q nbq-t">빈칸에 알맞은 수를 놓아요</div>
+      <div class="nbtrain" id="nbTrain"><span class="nbloco" aria-hidden="true">🚂</span>${p.arr.map((n, i) => bl.has(i)
+        ? `<div class="nbwag nbslot" data-n="${n}"></div>` : `<div class="nbwag" data-n="${n}">${n}</div>`).join('')}</div></div>`;
+  }
+  if (p.type === 'ngrid') {
+    const bl = new Set(p.blanks), row = Math.floor(p.r0 / 10);
+    const mini = Array.from({ length: 10 }, (_, r) => `<i class="${r === row || r === row + 1 ? 'on' : ''}"></i>`).join('');
+    return `<div class="early nbq nbgridq"><div class="nbgtop"><div class="early-q nbq-t">빈칸에 알맞은 수를 놓아요</div><div class="nbmini" aria-hidden="true">${mini}</div></div>
+      <div class="nbgrid" id="nbGrid">${Array.from({ length: 20 }, (_, i) => { const n = p.r0 + i; return bl.has(n) ? `<div class="nbcell nbslot" data-n="${n}"></div>` : `<div class="nbcell" data-n="${n}">${n}</div>`; }).join('')}</div></div>`;
+  }
+  /* 크기 비교 셋(263~265) — 왼쪽 수 · 가운데(기호 자리 + 「같아요」) · 오른쪽 수. 수 칸 하나가 통째로 고르는 단추 */
+  const inChal = p.type === 'cmpnum' && nbInChal(), build = p.type === 'cmpbuild';
+  const side = v => {
+    const n = v ? p.b : p.a;
+    return `<div class="cmp nbside${build || inChal ? '' : ' pick'}" data-v="${v}" id="nbS${v}"${build || inChal ? '' : ' role="button" tabindex="0"'} onclick="nbPick(this)">
+      <div class="nbnum">${nbDigits(n)}</div>
+      ${inChal ? '' : nbBoard(build ? 0 : n, v, build)}
+      ${build ? `<div class="nbtools"><button type="button" class="btn nbadd t" onclick="event.stopPropagation();nbBuildAdd(${v},'t')">＋ 십 막대</button><button type="button" class="btn nbadd o" onclick="event.stopPropagation();nbBuildAdd(${v},'o')">＋ 낱개</button></div>` : ''}</div>`;
+  };
+  const same = inChal ? '' : `<div class="cmp samebtn nbsame${build ? ' hidden' : ''}" data-v="2" role="button" tabindex="0" onclick="nbPick(this)"><span class="sameq">🟰</span><span>같아요</span></div>`;
+  return `<div class="early nbq nbcmpq ${p.type}${inChal ? ' nbchal' : ''}"><div class="nbcmp" id="nbCmp">${side(0)}<div class="nbmid"><div class="nbsign" id="nbSign"></div>${same}</div>${side(1)}</div>
+    ${inChal ? '<div class="early-q">더 큰 수 <span class="qblank" id="qslot">?</span></div>' : ''}</div>`;
+}
+function initNb(p) {
+  nbDrag = null;
+  nbSt = { done: [], phase: p.type === 'cmpbuild' ? 'build' : 'cmp', bw: 0, side: null };
+  if (p.type === 'train' || p.type === 'ngrid') nbMarkCur(p);
+}
+/* 보기 칸: 수 기차·수 배열표 = 숫자 카드(끌기·누르기) / 블록 놓기 = 「다 만들었어요」 / 견주기 = 없음(수 칸이 단추) */
+function nbChoices(p) {
+  if (p.type === 'train' || p.type === 'ngrid') return `<div class="nbcards" id="nbCards">${p.cards.map(c =>
+    `<button type="button" class="nbcard${nbSt && nbSt.done.includes(c) ? ' used' : ''}" data-v="${c}" onpointerdown="nbDown(event,this)" onpointermove="nbMove(event,this)" onpointerup="nbUp(event,this)" onpointercancel="nbCancel(this)">${c}</button>`).join('')}</div>`;
+  if (p.type === 'cmpbuild' && !(nbSt && nbSt.phase === 'cmp')) return `<button class="btn btn--orange" style="font-size:1.25rem;font-weight:800" onclick="nbBuildSubmit()">다 만들었어요 ✓</button>`;
+  return '';
+}
+
+/* ---- 오답 뒤 공통 흐름(06 judgeAnswer와 같은 문법) — 말이 끝날 때까지 잠그고, 학생별 힌트 수준에 따라 단서(1차)·세어 주기(2차)로. n = 이번 문제의 오답 수 ---- */
+function nbWrong(msg, n) {
+  const tok = session.idx, st = nbSt, lv = hintLvOf(current);
+  const stage = lv === 'off' ? 0 : lv === 'fade' ? n - 1 : n + (lv === 'strong' ? 1 : 0);
+  buddySay(msg);
+  locked = prefs.tapGuard !== false;
+  let done = false;
+  const go = () => {
+    if (done) return; done = true;
+    if (!session || session.idx !== tok || nbSt !== st) return;   // 문제가 넘어간 뒤 늦게 온 보루 타이머
+    locked = false;
+    if (stage < 1) return;                                        // 1차 오답은 말만 — 스스로 다시 해 볼 기회(fade)
+    routeHint(stage);
+    const wait = seqEndAt - Date.now();                           // 세어 주는 동안은 입력 잠금(시연이 끊기지 않게)
+    if (wait > 0 && prefs.tapGuard !== false) { locked = true; setTimeout(() => { if (session && session.idx === tok && nbSt === st) locked = false; }, wait + 500); }
+  };
+  speak(msg, go);
+  setTimeout(go, lastSpeakMs + 1200);
+}
+function nbHint(p, h, stage) {
+  if (p.type === 'train' || p.type === 'ngrid') return nbCardHint(p, h, stage);
+  if (p.type === 'cmpbuild' && nbSt && nbSt.phase === 'build') return nbBuildHint(p, h, stage);
+  nbCmpHint(p, h, stage);
+}
+
+/* =========================================================
+   숫자 카드 놓기(261·262) — 카드를 끌어 빈칸에 놓거나, 카드를 누르면 지금 빈칸(노란 테두리)으로 간다.
+   맞으면 붙고 그 수를 읽어 줌 · 틀리면 카드가 흔들리고 제자리 · 다 채우면 끝. 오답 3번이면 남은 칸을 채워 보여 주고 넘어감(공통 상한)
+   ========================================================= */
+function nbMarkCur(p) {
+  document.querySelectorAll('#qface .nbslot.cur').forEach(e => e.classList.remove('cur'));
+  const c = nbCur(p), s = c == null ? null : nbSlot(c); if (s) s.classList.add('cur');
+}
+function nbSlotAt(x, y) {
+  const pad = 14 * (window._sc || 1);   // 손가락이 칸 둘레에 닿아도 받음(빈칸끼리는 붙어 있지 않음)
+  return [...document.querySelectorAll('#qface .nbslot:not(.done)')].find(s => { const r = s.getBoundingClientRect(); return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad * 2; }) || null;
+}
+function nbDown(e, el) {
+  if (locked || !nbSt || el.classList.contains('used') || nbSt.done.includes(+el.dataset.v)) return;
+  try { el.setPointerCapture(e.pointerId); } catch (err) { }   // 캡처가 안 돼도 누르기는 되어야 함
+  nbDrag = { el, sx: e.clientX, sy: e.clientY, moved: false }; el.classList.add('lift');
+}
+function nbMove(e, el) {
+  if (!nbDrag || nbDrag.el !== el) return;
+  const sc = window._sc || 1, dx = (e.clientX - nbDrag.sx) / sc, dy = (e.clientY - nbDrag.sy) / sc;
+  if (Math.abs(dx) + Math.abs(dy) > 6) nbDrag.moved = true;
+  el.style.transform = `translate(${dx}px,${dy}px)`;
+  const s = nbDrag.moved ? nbSlotAt(e.clientX, e.clientY) : null;
+  document.querySelectorAll('#qface .nbslot.over').forEach(x => { if (x !== s) x.classList.remove('over'); }); if (s) s.classList.add('over');
+}
+function nbUp(e, el) {
+  if (!nbDrag || nbDrag.el !== el) return;
+  const moved = nbDrag.moved; nbCancel(el);
+  if (!moved) { nbPlace(el, null); return; }                     // 누르기 = 지금 빈칸으로
+  const s = nbSlotAt(e.clientX, e.clientY); if (s) nbPlace(el, +s.dataset.n);   // 빈칸 밖에 놓으면 제자리(판정 없음)
+}
+function nbCancel(el) {
+  nbDrag = null; el.classList.remove('lift'); el.style.transform = '';
+  document.querySelectorAll('#qface .nbslot.over').forEach(x => x.classList.remove('over'));
+}
+function nbPlace(card, target) {
+  if (locked || !nbSt || !session) return;
+  const p = session.items[session.idx]; if (!p || (p.type !== 'train' && p.type !== 'ngrid')) return;
+  const v = +card.dataset.v, want = target == null ? nbCur(p) : target;
+  if (want == null || nbSt.done.includes(want) || nbSt.done.includes(v)) return;
+  if (v !== want) {
+    chime(false); wrongCount++; wrongVals.push(v); wiggle(card);
+    if (wrongCount >= 3) { nbCardsReveal(p); return; }
+    nbWrong(p.type === 'train' ? `${want - 1} 다음 수를 생각해 봐요.` : '왼쪽 칸을 봐요.', wrongCount);
+    return;
+  }
+  nbSt.done.push(v);
+  const slot = nbSlot(want), last = nbCur(p) == null;
+  const land = () => { card.classList.add('used'); card.classList.remove('glow'); nbFill(slot, v); if (!last && session && session.items[session.idx] === p) nbMarkCur(p); };
+  if (target == null && slot && !prefs.calm) {                   // 누른 카드는 빈칸으로 날아감(끌어 놓은 카드는 이미 그 자리)
+    const a = card.getBoundingClientRect(), b = slot.getBoundingClientRect(), sc = window._sc || 1;
+    card.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${(b.left + b.width / 2 - a.left - a.width / 2) / sc}px,${(b.top + b.height / 2 - a.top - a.height / 2) / sc}px) scale(.82)` }], { duration: 250, easing: 'ease-in' });
+    setTimeout(land, 235);                                       // 끝 상태는 타이머로 확정(애니메이션 이벤트에 기대지 않음)
+  } else land();
+  if (last) nbCardsDone(p); else speakFast(String(v));
+}
+function nbFill(slot, v) {
+  if (!slot) return;
+  slot.textContent = v; slot.classList.add('done'); slot.classList.remove('cur', 'over');
+  slot.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220 });
+}
+function nbCardsDone(p) {
+  locked = true; chime(true);
+  const h = $('hint'); if (h) h.classList.add('hidden');
+  if (p.type === 'train') {
+    const t = $('nbTrain'); if (t) { t.classList.add('go'); celebrate(t); }
+    afterCorrectSpeak(p.arr.join(', ') + '.');                   // 기차가 움직이며 여섯 수를 차례로 읽어 줌
+  } else { celebrate($('nbGrid')); speak(praiseFor(wrongCount)); afterCorrect(); }
+}
+function nbCardsReveal(p) {   // 오답 상한: 남은 빈칸을 채워 보여 주고 읽어 준 뒤 다음 문제
+  locked = true;
+  nbBlanks(p).forEach(n => { if (!nbSt.done.includes(n)) { nbSt.done.push(n); nbFill(nbSlot(n), n); } });
+  document.querySelectorAll('#nbCards .nbcard').forEach(c => { if (nbSt.done.includes(+c.dataset.v)) c.classList.add('used'); });
+  const b = nbBlanks(p);
+  afterCorrectSpeak(p.type === 'train' ? p.arr.join(', ') + '.' : `빈칸은 ${b.join(', ')}${josaYeyo(b[b.length - 1])}.`, 1000);
+}
+/* 수 기차 힌트용 작은 수 모형 — 칸 아래에 매단다(십 막대 파랑 5개씩 줄바꿈 · 낱개 빨강 5개씩) */
+function nbModel(n) {
+  const rows = (cnt, html, cls) => { let s = ''; for (let i = 0; i < cnt; i += 5) s += `<div class="${cls}">${html.repeat(Math.min(5, cnt - i))}</div>`; return s; };
+  return `<div class="nbmodel">${rows(Math.floor(n / 10), '<div class="rod"></div>', 'nbmr')}${rows(n % 10, '<i class="cdot red"></i>', 'nbmd')}</div>`;
+}
+function nbCardHint(p, h, stage) {
+  const cur = nbCur(p); if (cur == null) return;
+  const glow = () => { const c = document.querySelector(`#nbCards .nbcard[data-v="${cur}"]`); if (c) c.classList.add('glow'); };
+  const last = { text: `빈칸은 ${cur}${josaYeyo(cur)}.`, action: glow }, items = [];
+  if (p.type === 'train') {
+    const say = p.kind === 'cross' ? '일의 자리가 하나씩 커져요. 구 다음에는 십 막대가 하나 늘어요.' : '일의 자리가 하나씩 커져요.';
+    h.innerHTML = `<div class="tip">${p.kind === 'cross' ? '일의 자리가 <b>하나씩</b> 커져요. 구 다음에는 <b>십 막대</b>가 하나 늘어요.' : '일의 자리가 <b>하나씩</b> 커져요.'}</div>`;
+    const ws = [...document.querySelectorAll('#nbTrain .nbwag')];
+    ws.forEach(w => { if ((!w.classList.contains('nbslot') || w.classList.contains('done')) && !w.querySelector('.nbmodel')) w.insertAdjacentHTML('beforeend', nbModel(+w.dataset.n)); });
+    const t = $('nbTrain'); if (t) t.classList.add('withmodel');
+    if (stage === 1) { speak(say); return; }
+    for (let j = 0; p.arr[j] < cur; j++) items.push({ text: String(p.arr[j]), action: () => { if (ws[j]) ws[j].classList.add('on'); } });
+  } else {
+    const cell = n => document.querySelector(`#nbGrid .nbcell[data-n="${n}"]`), lower = cur > p.r0 + 9;
+    const say = lower ? '아래로 가면 십 커져요.' : '옆으로 가면 하나 커져요.';
+    h.innerHTML = `<div class="tip">${lower ? '<b>아래로</b> 가면 <b>십</b> 커져요.' : '<b>옆으로</b> 가면 <b>하나</b> 커져요.'}</div>`;
+    document.querySelectorAll('#nbGrid .hl, #nbGrid .on').forEach(e => e.classList.remove('hl', 'on'));
+    [cell(cur - 1), lower ? cell(cur - 10) : null].forEach(e => { if (e) e.classList.add('hl'); });   // 왼쪽 칸(·위 칸)
+    if (stage === 1) { speak(say); return; }
+    for (let n = lower ? p.r0 + 10 : p.r0; n < cur; n++) items.push({ text: String(n), action: () => { const e = cell(n); if (e) e.classList.add('on'); } });
+  }
+  items.push(last); speakSequence(items);
+}
+
+/* =========================================================
+   크기 비교(263~265)
+   ========================================================= */
+/* 수 칸·「같아요」 누르기 — 06 answer()와 같은 문법: 고른 수를 먼저 읽어 주고(늦어도 1.4초 뒤) 판정(judgeAnswer). 판정·힌트·기록은 06의 공통 길을 탄다 */
+function nbPick(btn) {
+  if (locked || ansBusy || !nbSt || nbSt.phase !== 'cmp' || !session || btn.classList.contains('wrong')) return;
+  const p = session.items[session.idx]; if (!p || !NB_CMP.has(p.type) || nbInChal()) return;
+  const v = +btn.dataset.v, n = v === 0 ? p.a : v === 1 ? p.b : 0;
+  if (!n || vol() <= 0 || !('speechSynthesis' in window)) { judgeAnswer(btn, v, p.ans); return; }
+  ansBusy = true; btn.classList.add('picked');
+  let done = false;
+  const go = () => {
+    if (done) return; done = true; ansBusy = false; btn.classList.remove('picked');
+    if (session && session.items[session.idx] === p && !locked) judgeAnswer(btn.isConnected ? btn : null, v, p.ans);
+  };
+  speakFast(String(n), go);
+  setTimeout(go, 1400);
+}
+/* 정답(06 judgeAnswer가 부름): 두 수 사이에 기호를 보여 주고(보여 주기만) 「52가 47보다 커요.」 */
+function nbCmpDone(p) {
+  const s = $('nbSign'); if (s) { s.textContent = p.a === p.b ? '=' : p.a > p.b ? '>' : '<'; s.classList.add('on'); }
+  const c = $('nbCmp'); if (c) c.classList.remove('tensfocus', 'onesfocus');
+  const hi = Math.max(p.a, p.b), lo = Math.min(p.a, p.b);
+  afterCorrectSpeak(p.a === p.b ? `${p.a}${josaGwa(p.a)} ${p.b}${josaEun(p.b)} 같아요.` : `${hi}${josaIga(hi)} ${lo}보다 커요.`);
+}
+/* 오답 진단 말(06 diagnoseWrong이 부름): 낱개(일의 자리)만 보고 고른 경우를 콕 집어 줌. v = 고른 단추(0 왼쪽 · 1 오른쪽 · 2 같아요) */
+function nbCmpDiag(p, v) {
+  const num = p.type === 'cmpnum', side = k => k === 0 ? '왼쪽' : '오른쪽';
+  if ((p.kind === 'trap' || p.kind === 'swap') && v !== 2 && v !== p.ans)
+    return num ? `일의 자리 숫자는 ${side(v)}이 크지만, 십의 자리 숫자는 ${side(p.ans)}이 더 커요.` : `낱개는 ${side(v)}이 많지만, 십 막대는 ${side(p.ans)}이 더 많아요.`;
+  return num ? '십의 자리 숫자부터 견줘 봐요.' : '십 막대부터 견줘 봐요.';
+}
+/* 견주기 힌트 — 1차: 십을 또렷하게(낱개는 흐리게; 265는 십의 자리 숫자를 파랗게 + 「십」 표)
+   2차: 양쪽 십 막대를 하나씩 짝지어 「십, 이십…」 세고 짝 없는 막대에 테두리 → 답 쪽을 가리킴. 십이 같으면 낱개를 같은 방법으로. 265는 이때 블록이 나타남 */
+function nbCmpHint(p, h, stage) {
+  const root = $('nbCmp'); if (!root) return;
+  const num = p.type === 'cmpnum';
+  root.classList.remove('onesfocus'); root.classList.add('tensfocus');
+  if (num) root.querySelectorAll('.nbnum').forEach(e => { if (!e.querySelector('.pvchip')) e.insertAdjacentHTML('afterbegin', plChipHtml(1)); });
+  if (stage <= 1) {
+    const say = num ? '십의 자리 숫자가 큰 쪽이 더 커요. 십의 자리가 같으면 일의 자리를 봐요.' : '십 막대가 많은 쪽이 더 커요. 십 막대가 같으면 낱개를 봐요.';
+    h.innerHTML = `<div class="tip">${num ? '<b>십의 자리</b> 숫자가 큰 쪽이 더 커요. 십의 자리가 같으면 <b>일의 자리</b>를 봐요.' : '<b>십 막대</b>가 많은 쪽이 더 커요. 십 막대가 같으면 <b>낱개</b>를 봐요.'}</div>`;
+    speak(say); return;
+  }
+  root.classList.add('showboard');
+  root.querySelectorAll('.tapped, .extra').forEach(e => e.classList.remove('tapped', 'extra'));
+  root.querySelectorAll('.cmp.cur').forEach(e => e.classList.remove('cur'));
+  h.innerHTML = '<div class="tip">양쪽 <b>십 막대</b>를 하나씩 짝지어 세어 봐요. 십 막대가 같으면 <b>낱개</b>를 짝지어요.</div>';
+  const get = (v, sel) => [...root.querySelectorAll(`.nbside[data-v="${v}"] ${sel}`)];
+  const mark = (els, extra) => els.filter(Boolean).forEach(d => { d.classList.add('tapped'); if (extra) d.classList.add('extra'); d.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 200 }); });
+  const point = v => () => { const w = root.querySelector(`.cmp[data-v="${v}"]`); if (w) w.classList.add('cur'); };
+  const ta = Math.floor(p.a / 10), tb = Math.floor(p.b / 10), oa = p.a % 10, ob = p.b % 10, items = [];
+  const L = get(0, '.nbrods .rod'), Rt = get(1, '.nbrods .rod');
+  for (let i = 0; i < Math.max(ta, tb); i++) items.push({ text: TEN_KO[i + 1], action: () => mark([L[i], Rt[i]], i >= Math.min(ta, tb)) });
+  if (ta !== tb) items.push({ text: `${TEN_KO[Math.max(ta, tb)]}이 ${TEN_KO[Math.min(ta, tb)]}보다 커요. ${ta > tb ? '왼쪽' : '오른쪽'}을 눌러요.`, action: point(p.ans) });
+  else {
+    const Lo = get(0, '.nbones .cdot'), Ro = get(1, '.nbones .cdot');
+    items.push({ text: `십 막대가 똑같이 ${ta}개예요. 이제 낱개를 봐요.`, action: () => { root.classList.remove('tensfocus'); root.classList.add('onesfocus'); } });
+    for (let i = 0; i < Math.max(oa, ob); i++) items.push({ text: KO_NUM[i + 1], action: () => mark([Lo[i], Ro[i]], i >= Math.min(oa, ob)) });
+    items.push(oa === ob ? { text: '낱개도 똑같아요. 두 수는 같아요. 같아요를 눌러요.', action: point(2) }
+      : { text: `낱개는 ${oa > ob ? '왼쪽' : '오른쪽'}이 더 많아요. ${oa > ob ? '왼쪽' : '오른쪽'}을 눌러요.`, action: point(p.ans) });
+  }
+  speakSequence(items);
+}
+
+/* ---- 블록 놓기(263 만들기 단계) — 수 칸마다 「＋ 십 막대」「＋ 낱개」, 놓인 블록 자리를 누르면 마지막 조각이 빠진다. 놓을 때마다 지금 값을 읽어 줌(128 자리값 블록 만들기와 같은 문법).
+   만들기에서 틀린 것은 문제 오답으로 세지 않는다(첫 시도 정답 = 견주기만) — 따로 nbSt.bw로 세고, 견주기로 넘어갈 때 힌트 단계·걸린 시간을 새로 잰다 ---- */
+function nbBuildCounts(v) { const s = $('nbS' + v); return { t: s ? s.querySelectorAll('.nbrods .rod').length : 0, o: s ? s.querySelectorAll('.nbones .cdot').length : 0 }; }
+function nbBuildSay(v) { const c = nbBuildCounts(v), n = c.t * 10 + c.o; if (n) speakFast(String(n)); else tick(); }
+function nbBuildAdd(v, kind) {
+  if (locked || !nbSt || nbSt.phase !== 'build') return;
+  const s = $('nbS' + v), host = s && s.querySelector(kind === 't' ? '.nbrods' : '.nbones'); if (!host) return;
+  if (host.children.length >= 9) { wiggle(host); speak('아홉 개까지만 놓을 수 있어요.'); return; }
+  const d = document.createElement(kind === 't' ? 'div' : 'i'); d.className = kind === 't' ? 'rod' : 'cdot red';
+  host.appendChild(d); d.animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 200 });
+  nbBuildSay(v);
+}
+function nbBuildDel(v, kind) {
+  if (locked || !nbSt || nbSt.phase !== 'build') return;
+  const s = $('nbS' + v), host = s && s.querySelector(kind === 't' ? '.nbrods' : '.nbones');
+  if (!host || !host.lastElementChild) return;
+  host.lastElementChild.remove(); nbBuildSay(v);
+}
+function nbBuildSet(v, n) {   // 판을 n으로 맞춤(오답 상한 뒤 같이 놓기)
+  const s = $('nbS' + v); if (!s) return;
+  s.querySelector('.nbrods').innerHTML = '<div class="rod"></div>'.repeat(Math.floor(n / 10));
+  s.querySelector('.nbones').innerHTML = '<i class="cdot red"></i>'.repeat(n % 10);
+}
+function nbBuildBad(p) {   // 틀린 판 하나: [쪽, 조각 이름, 모자람?] — 왼쪽부터, 십 막대부터. 다 맞으면 null
+  for (const v of [0, 1]) {
+    const c = nbBuildCounts(v), n = v ? p.b : p.a, t = Math.floor(n / 10), o = n % 10;
+    if (c.t !== t) return [v, '십 막대가', c.t < t];
+    if (c.o !== o) return [v, '낱개가', c.o < o];
+  }
+  return null;
+}
+function nbBuildSubmit() {
+  if (locked || !nbSt || nbSt.phase !== 'build') return;
+  const p = session.items[session.idx], bad = nbBuildBad(p);
+  if (!bad) { chime(true); nbToCompare(p); return; }
+  chime(false); nbSt.bw++; nbSt.side = bad[0]; wiggle($('nbS' + bad[0]));
+  if (nbSt.bw >= 3) {   // 오답 상한: 같이 놓아 주고 견주기로
+    const tok = session.idx, st = nbSt, n = bad[0] ? p.b : p.a;
+    [0, 1].forEach(v => nbBuildSet(v, v ? p.b : p.a));
+    locked = true;
+    let done = false; const go = () => { if (done) return; done = true; if (!session || session.idx !== tok || nbSt !== st) return; locked = false; nbToCompare(p); };
+    speak(`같이 놓았어요. ${n}${josaEun(n)} 십 막대 ${Math.floor(n / 10)}개, 낱개 ${n % 10}개예요.`, go);
+    setTimeout(go, lastSpeakMs + 1200);
+    return;
+  }
+  nbWrong(`${bad[0] ? '오른쪽' : '왼쪽'} ${bad[1]} ${bad[2] ? '모자라요' : '너무 많아요'}.`, nbSt.bw);
+}
+function nbBuildHint(p, h, stage) {
+  h.innerHTML = '<div class="tip"><b>앞 숫자</b>만큼 십 막대를, <b>뒷 숫자</b>만큼 낱개를 놓아요</div>';
+  if (stage <= 1) { speak('앞 숫자만큼 십 막대를, 뒷 숫자만큼 낱개를 놓아요.'); return; }
+  const bad = nbBuildBad(p), v = bad ? bad[0] : nbSt.side || 0, n = v ? p.b : p.a;
+  const num = document.querySelector(`#nbS${v} .nbnum`);
+  if (num) num.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 700, iterations: 2 });
+  speak(`${n}${josaEun(n)} 십 막대 ${Math.floor(n / 10)}개, 낱개 ${n % 10}개예요.`);
+}
+/* 만들기 → 견주기: 놓기 단추를 치우고(자리는 그대로 — 화면이 안 움직이게) 수 칸을 고르는 단추로, 「같아요」를 보여 주고 물음을 읽어 줌 */
+function nbToCompare(p) {
+  nbSt.phase = 'cmp'; hintStage = 0; itemStart = Date.now();
+  const root = $('nbCmp'); if (!root) return;
+  root.querySelectorAll('.nbtools').forEach(e => e.classList.add('gone'));
+  root.querySelectorAll('.nbside').forEach(e => { e.classList.add('pick'); e.setAttribute('role', 'button'); e.tabIndex = 0; });
+  const s = root.querySelector('.nbsame'); if (s) s.classList.remove('hidden');
+  const c = $('choices'); if (c) c.innerHTML = '';
+  const h = $('hint'); if (h) { h.classList.add('hidden'); h.innerHTML = ''; }
+  buddySay('어느 수가 더 커요?');
+  setTimeout(() => { if (session && session.items[session.idx] === p && nbSt && nbSt.phase === 'cmp' && !locked) askProblem(); }, 400);
+}
+
+/* =========================================================
+   18 수 기초 · 세 자리(ver 202, 설계_수기초 v2 5장) — 266~268
+   266 백 판 만들기(hmake)        십 막대 n개(10~19)를 틀에 넣는다(누르기 또는 끌기) → 열 개가 차면 붙어서 초록 백 판 → 「모두 얼마예요?」 보기 석 장
+   267 세 자리 수 블록 읽기(pv3read)   백·십·일 세 칸의 블록을 보고(눌러 셀 수 있음) 수를 고른다. 가운데 0(305)·끝 0(350)·몇백(300)을 섞어 낸다
+   268 세 자리 수 블록 만들기(pv3build) 수를 보고 「＋ 백 판」「＋ 십 막대」「＋ 낱개」로 놓는다(놓인 칸을 누르면 마지막 조각이 빠짐) → 「다 만들었어요」
+   문제는 01_levels(hmakeGen·pv3Gen)가 낸다. 연결: 11_early(earlyFace·routeEarlyHint) · 06_study(qStr·paintFace·paintChoices·speakProblem·judgeAnswer).
+   127·128(두 자리 읽기·만들기)은 그대로 두고 따로 만든 화면이다. 화면 상태는 17_numbase의 nbSt를 같이 쓴다(오답 뒤 흐름 nbWrong을 그대로 쓰려고).
+   약속(17과 같음): 판정은 소리와 움직임만 · 자리 색 백=초록, 십=파랑, 일=빨강 · 끌기 좌표는 window._sc 보정 · 끄는 것은 누르기로도 됨.
+   266의 막대와 백 판은 크기 비율을 맞춘다(막대 16×160 열 개 = 백 판 160×160). 267·268은 눌러 세기 좋게 막대를 굵게 그린다(백 판 68, 막대 22×68, 낱개 30).
+   ========================================================= */
+const H3_TYPES = new Set(['hmake', 'pv3read', 'pv3build']);
+let h3Drag = null;   // 266에서 끄는 중인 막대 { el, sx, sy, moved }
+
+/* ---- 기록 문자열·읽어 주는 말 ---- */
+function h3QStr(p) {
+  return p.type === 'hmake' ? `백 판 만들기 ${p.ans}` : p.type === 'pv3read' ? `자리값 읽기 ${p.ans}` : `자리값 만들기 ${p.ans}`;
+}
+function h3Ask(p) {
+  if (p.type === 'hmake') return nbSt && nbSt.phase === 'read' ? '모두 얼마예요?' : '십 막대를 틀에 넣어요.';
+  if (p.type === 'pv3read') return '세 가지 모형을 보고, 얼마인지 골라요.';
+  return `${p.ans}${josaEul(p.ans)} 모형으로 만들어요.`;
+}
+/* 정답 뒤 말(06 judgeAnswer가 부름) — 조각 수와 수를 이어서 들려준다(128과 같은 문법) */
+function h3DoneSay(p) {
+  if (p.type === 'hmake') return p.n > 10 ? `백 판 1개, 십 막대 ${p.n - 10}개는 ${p.ans}${josaYeyo(p.ans)}.` : '십 막대 10개는 100이에요.';
+  return `백 모형 ${p.h}개, 십 모형 ${p.t}개, 일 모형 ${p.o}개는 ${p.ans}${josaYeyo(p.ans)}.`;
+}
+
+/* ---- 얼굴 ---- */
+function h3Face(p) {
+  if (p.type === 'hmake')
+    return `<div class="early nbq h3q h3makeq"><div class="early-q nbq-t" id="h3T">십 막대를 틀에 넣어요</div>
+      <div class="h3make" id="h3Make"><div class="h3frame" id="h3Frame"></div>
+        <div class="h3pool" id="h3Pool" onpointerdown="h3Down(event)" onpointermove="h3Move(event)" onpointerup="h3Up(event)" onpointercancel="h3Cancel()">${'<div class="rod"></div>'.repeat(p.n)}</div></div></div>`;
+  if (p.type === 'pv3read') {
+    const grp = (k, cls, body, lab) => `<div class="h3grp ${k}" id="h3G${k}"><div class="h3area"><div class="${cls}">${body}</div></div><div class="h3lab">${lab}</div></div>`;
+    return `<div class="early nbq h3q h3rq"><div class="h3row">
+      ${grp('h', 'h3flats', '<div class="h3flat"></div>'.repeat(p.h), `백 모형 ${p.h}개`)}
+      ${grp('t', 'h3rods', '<div class="rod"></div>'.repeat(p.t), `십 모형 ${p.t}개`)}
+      ${grp('o', 'h3ones', '<i class="cdot red"></i>'.repeat(p.o), `일 모형 ${p.o}개`)}</div>
+      <div class="early-q">모두 <span class="qblank" id="qslot">?</span></div></div>`;
+  }
+  /* 만들기(268): 수는 자리 색으로 쓰고, 칸마다 놓는 단추 하나. 칸(놓인 자리)을 누르면 마지막 조각이 빠진다 */
+  const grp = (k, cls, btn) => `<div class="h3grp ${k}"><div class="h3area" onclick="h3Del('${k}')"><div class="${cls}" id="h3B${k}"></div></div>
+    <button type="button" class="btn h3add ${k}" onclick="h3Add('${k}')">${btn}</button></div>`;
+  return `<div class="early nbq h3q h3bq"><div class="early-q">수 <b class="pvtarget h3target"><b class="h3dh">${p.h}</b><b class="h3dt">${p.t}</b><b class="h3do">${p.o}</b></b>${josaEul(p.ans)} 모형으로 만들어요</div>
+    <div class="h3row">${grp('h', 'h3flats', '＋ 백 판')}${grp('t', 'h3rods', '＋ 십 막대')}${grp('o', 'h3ones', '＋ 낱개')}</div></div>`;
+}
+function h3Init(p) {
+  h3Drag = null;
+  nbSt = { h3: true, phase: p.type === 'hmake' ? 'put' : 'go', put: 0 };   // put(넣기) → flat(변신 중) → read(읽기) · 267·268은 go
+  if (p.type === 'pv3read') h3TapInit();
+}
+/* 보기 석 장 — 답 + 그 수에서 나올 만한 틀린 읽기 둘(자리 바꿈 350↔305 · 0 빼먹음 35 · 앞뒤 뒤집음 503 / 266은 막대를 일로 센 103 · 막대 수 13).
+   used = 이미 고른 오답(다시 안 냄 — 오답 뒤 보기를 새로 낼 때 06 rerollChoices가 다시 부른다) */
+function h3Opts(p, used) {
+  const a = p.ans, bad = new Set(used || []), c = [];
+  if (p.type === 'hmake') { if (p.n > 10) c.push(100 + (p.n - 10), p.n); else c.push(10, 90); }
+  else if (p.t === 0 && p.o === 0) c.push(p.h * 10, p.h);
+  else c.push(p.h * 100 + p.o * 10 + p.t, p.t === 0 ? p.h * 10 + p.o : p.o === 0 ? p.h * 10 + p.t : p.o * 100 + p.t * 10 + p.h, p.o * 100 + p.t * 10 + p.h, p.t * 100 + p.h * 10 + p.o);
+  c.push(a + 10, a - 10, a + 100, a - 100, a + 1, a - 1, a + 20, a - 20);
+  const out = [a];
+  for (const v of c) { if (out.length >= 3) break; if (v > 0 && v < 1000 && !out.includes(v) && !bad.has(v)) out.push(v); }
+  return out;
+}
+function h3Choices(p) {
+  if (p.type === 'pv3build') return `<button class="btn btn--orange" style="font-size:1.25rem;font-weight:800" onclick="h3Submit()">다 만들었어요 ✓</button>`;
+  if (p.type === 'hmake' && !(nbSt && nbSt.phase === 'read')) return '';   // 넣는 동안은 막대가 조작 대상
+  return shuffle(h3Opts(p, wrongVals)).map(c => `<button class="btn-choice" data-v="${c}" onclick="answer(this,${p.ans})">${c}</button>`).join('');
+}
+/* 오답 진단 말(06 judgeAnswer가 부름) — 고른 수가 알려진 틀린 읽기면 그 까닭을 짚는다. 아니면 빈 값(공통 말로) */
+function h3Diag(p, v) {
+  if (p.type === 'hmake') {
+    if (p.n > 10 && v === 100 + (p.n - 10)) return '막대는 십이에요. 백 다음에 십씩 세어요.';
+    if (v === p.n) return '십 막대 열 개는 백이에요.';
+    return '';
+  }
+  if (p.type !== 'pv3read') return '';
+  if (p.t === 0 && p.o === 0) return v === p.h * 10 || v === p.h ? '초록 판 하나는 백이에요. 백씩 세어요.' : '';
+  if (p.t === 0 && v === p.h * 10 + p.o) return '십 모형이 없어요. 없는 자리에는 영을 써요.';
+  if (p.o === 0 && v === p.h * 10 + p.t) return '일 모형이 없어요. 없는 자리에는 영을 써요.';
+  if (p.t !== p.o && v === p.h * 100 + p.o * 10 + p.t) return `자리를 바꿔 읽었어요. 십 모형이 ${p.t}개, 일 모형이 ${p.o}개예요.`;
+  if (p.h !== p.o && v === p.o * 100 + p.t * 10 + p.h) return `백 판부터 읽어요. 백 모형이 ${p.h}개예요.`;
+  return '';
+}
+
+/* =========================================================
+   266 백 판 만들기 — 막대 줄 어디든 누르면 가장 가까운 막대가 틀로 들어간다. 끌어서 틀 위에 놓아도 된다(틀 밖에 놓으면 제자리).
+   넣을 때마다 「십, 이십 …」, 열 개가 차면 「백」 하며 초록 백 판으로 바뀌고(끝 상태는 타이머로 확정) 남은 막대와 함께 읽기로 넘어간다.
+   넣기에는 틀릴 일이 없다 — 첫 시도 정답은 읽기에서 한 번에 맞힘
+   ========================================================= */
+function h3Rods() { return [...document.querySelectorAll('#h3Pool .rod:not(.gone)')]; }
+function h3OverFrame(x, y) {
+  const f = $('h3Frame'); if (!f) return false;
+  const r = f.getBoundingClientRect(), pad = 24 * (window._sc || 1);
+  return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
+}
+function h3Down(e) {
+  if (locked || h3Drag || !nbSt || nbSt.phase !== 'put') return;
+  const rods = h3Rods(); if (!rods.length) return;
+  const cx = r => { const b = r.getBoundingClientRect(); return b.left + b.width / 2; };
+  const el = rods.reduce((a, b) => Math.abs(cx(b) - e.clientX) < Math.abs(cx(a) - e.clientX) ? b : a);
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { }   // 캡처가 안 돼도 누르기는 되어야 함
+  h3Drag = { el, sx: e.clientX, sy: e.clientY, moved: false }; el.classList.add('lift');
+}
+function h3Move(e) {
+  if (!h3Drag) return;
+  const sc = window._sc || 1, dx = (e.clientX - h3Drag.sx) / sc, dy = (e.clientY - h3Drag.sy) / sc;
+  if (Math.abs(dx) + Math.abs(dy) > 6) h3Drag.moved = true;
+  h3Drag.el.style.transform = `translate(${dx}px,${dy}px)`;
+  const f = $('h3Frame'); if (f) f.classList.toggle('over', h3Drag.moved && h3OverFrame(e.clientX, e.clientY));
+}
+function h3Up(e) {
+  if (!h3Drag) return;
+  const el = h3Drag.el, moved = h3Drag.moved; h3Cancel();
+  if (!moved || h3OverFrame(e.clientX, e.clientY)) h3Put(el);   // 누르기 = 그 막대가 틀로 · 끌기 = 틀 위에 놓았을 때만
+}
+function h3Cancel() {
+  if (h3Drag) { h3Drag.el.classList.remove('lift'); h3Drag.el.style.transform = ''; }
+  h3Drag = null;
+  const f = $('h3Frame'); if (f) f.classList.remove('over');
+}
+function h3Put(el) {
+  if (locked || !nbSt || nbSt.phase !== 'put' || !session) return;
+  const p = session.items[session.idx], f = $('h3Frame');
+  if (!p || p.type !== 'hmake' || !f || !el || nbSt.put >= 10) return;
+  el.classList.add('gone');                                       // 자리는 그대로 비워 둠(남은 막대가 밀리지 않게)
+  const d = document.createElement('div'); d.className = 'rod'; f.appendChild(d);
+  d.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 200 });
+  const k = ++nbSt.put;
+  if (k < 10) { speakFast(String(k * 10)); return; }
+  h3Flat(p);
+}
+function h3Flat(p) {   // 열 개가 찼다 — 붙어서 백 판
+  const tok = session.idx, st = nbSt, f = $('h3Frame');
+  locked = true; nbSt.phase = 'flat';
+  if (f) { f.classList.add('flat'); f.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 500 }); }
+  let done = false;
+  const go = () => { if (done) return; done = true; if (!session || session.idx !== tok || nbSt !== st) return; h3ToRead(p); };
+  speak('100', go);
+  setTimeout(go, lastSpeakMs + 900);
+}
+/* 넣기 → 읽기: 빈 자리를 걷어 남은 막대를 백 판 옆으로 모으고, 물음 줄을 「모두 ?」로 바꾸고 보기를 낸다. 힌트 단계·걸린 시간은 읽기부터 새로 잰다 */
+function h3ToRead(p) {
+  nbSt.phase = 'read'; hintStage = 0; itemStart = Date.now(); locked = false;
+  const pool = $('h3Pool'); if (pool) { pool.querySelectorAll('.rod.gone').forEach(r => r.remove()); pool.classList.add('read'); }
+  const t = $('h3T'); if (t) t.innerHTML = '모두 <span class="qblank" id="qslot">?</span>';
+  const h = $('hint'); if (h) { h.classList.add('hidden'); h.innerHTML = ''; }
+  paintChoices(); buddySay('모두 얼마예요?');
+  setTimeout(() => { if (session && session.items[session.idx] === p && nbSt && nbSt.phase === 'read' && !locked) askProblem(); }, 300);
+}
+
+/* =========================================================
+   267 눌러 세기 — 백 판은 「백, 이백 …」, 십 막대는 「십, 이십 …」, 낱개는 「하나, 둘 …」. 칸마다 따로 세고, 센 조각에는 몇 번째인지 적힌다(한 번 센 것은 다시 눌러도 그대로)
+   ========================================================= */
+function h3TapInit() {
+  [['#h3Gh .h3flat', 100], ['#h3Gt .rod', 10], ['#h3Go .cdot', 1]].forEach(([sel, unit]) => {
+    const els = [...document.querySelectorAll(sel)];
+    els.forEach(d => d.onpointerdown = () => {
+      if (locked) return;
+      if (d.classList.contains('tapped')) { tick(); return; }
+      const k = els.filter(x => x.classList.contains('tapped')).length + 1;
+      d.classList.add('tapped'); d.textContent = k;
+      d.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 200 });
+      speakFast(unit === 1 ? (KO_NUM[k] || String(k)) : String(k * unit));
+    });
+  });
+}
+
+/* =========================================================
+   268 놓기 — 칸마다 아홉 개까지. 놓거나 뺄 때마다 지금 값을 읽어 준다. 틀리면 무엇이 다른지 말하고(백 판 → 십 막대 → 낱개 차례), 세 번 틀리면 같이 놓아 주고 넘어간다
+   ========================================================= */
+const H3_PIECE = { h: ['div', 'h3flat'], t: ['div', 'rod'], o: ['i', 'cdot red'] };
+function h3Count() { const n = k => { const b = $('h3B' + k); return b ? b.children.length : 0; }; return { h: n('h'), t: n('t'), o: n('o') }; }
+function h3Say() { const c = h3Count(), v = c.h * 100 + c.t * 10 + c.o; if (v) speakFast(String(v)); else tick(); }
+function h3Add(k) {
+  if (locked || !nbSt || nbSt.phase !== 'go') return;
+  const host = $('h3B' + k); if (!host) return;
+  if (host.children.length >= 9) { wiggle(host); speak('아홉 개까지만 놓을 수 있어요.'); return; }
+  const d = document.createElement(H3_PIECE[k][0]); d.className = H3_PIECE[k][1];
+  host.appendChild(d); d.animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 200 });
+  h3Say();
+}
+function h3Del(k) {
+  if (locked || !nbSt || nbSt.phase !== 'go') return;
+  const host = $('h3B' + k); if (!host || !host.lastElementChild) return;
+  host.lastElementChild.remove(); h3Say();
+}
+function h3Set(p) {   // 판을 답대로 맞춤(오답 상한 뒤 같이 놓기)
+  for (const k of ['h', 't', 'o']) { const host = $('h3B' + k); if (host) host.innerHTML = `<${H3_PIECE[k][0]} class="${H3_PIECE[k][1]}"></${H3_PIECE[k][0]}>`.repeat(p[k]); }
+}
+function h3BuildMsg(p, c) {   // 무엇이 다른지 — 다 맞으면 빈 글
+  if (c.h !== p.h) return c.h < p.h ? '백 판이 모자라요.' : '백 판이 너무 많아요.';
+  if (c.t !== p.t) return p.t === 0 ? '십의 자리가 영이에요. 십 막대는 놓지 않아요.' : c.t < p.t ? '십 막대가 모자라요.' : '십 막대가 너무 많아요.';
+  if (c.o !== p.o) return p.o === 0 ? '일의 자리가 영이에요. 낱개는 놓지 않아요.' : c.o < p.o ? '낱개가 모자라요.' : '낱개가 너무 많아요.';
+  return '';
+}
+function h3Submit() {
+  if (locked || !nbSt || nbSt.phase !== 'go' || !session) return;
+  const p = session.items[session.idx]; if (!p || p.type !== 'pv3build') return;
+  const c = h3Count(), msg = h3BuildMsg(p, c);
+  if (!msg) {
+    locked = true; chime(true); celebrate($('qface'));
+    const h = $('hint'); if (h) h.classList.add('hidden');
+    afterCorrectSpeak(`백 판 ${p.h}개, 십 막대 ${p.t}개, 낱개 ${p.o}개는 ${p.ans}${josaYeyo(p.ans)}.`);
+    return;
+  }
+  chime(false); wrongCount++; wrongVals.push(c.h * 100 + c.t * 10 + c.o); wiggle($('qface'));
+  if (wrongCount >= 3) {   // 오답 상한: 같이 놓아 주고 다음 문제
+    locked = true; h3Set(p);
+    afterCorrectSpeak(`같이 놓았어요. ${p.ans}${josaEun(p.ans)} 백 판 ${p.h}개, 십 막대 ${p.t}개, 낱개 ${p.o}개예요.`, 1000);
+    return;
+  }
+  nbWrong(msg, wrongCount);
+}
+
+/* ---- 힌트(공통 문법: 1차 = 단서만, 2차 = 세어 주며 답까지) ---- */
+function h3Hint(p, h, stage) {
+  const mark = (d, txt) => { if (!d) return; if (txt !== undefined) d.textContent = txt; d.classList.add('tapped'); d.animate([{ transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 200 }); };
+  if (p.type === 'hmake') {
+    if (!nbSt || nbSt.phase === 'flat') return;
+    if (nbSt.phase === 'put') {
+      h.innerHTML = '<div class="tip"><b>막대를 눌러</b> 틀에 넣어요. <b>열 개</b>가 모이면 <b>백</b>이 돼요.</div>';
+      if (stage <= 1) { speak('막대를 눌러 틀에 넣어요. 열 개가 모이면 백이 돼요.'); return; }
+      h3Put(h3Rods()[0]);   // 2차: 하나를 넣어 보여 줌
+      return;
+    }
+    h.innerHTML = '<div class="tip"><b>초록 백 판</b>은 백, <b>파란 막대</b>는 십이에요. 백 판부터 읽어요.</div>';
+    if (stage <= 1) { speak('초록 백 판은 백, 파란 막대는 십이에요. 백 판부터 읽어요.'); return; }
+    const f = $('h3Frame'), rods = h3Rods(), items = [];
+    document.querySelectorAll('#h3Make .tapped').forEach(e => e.classList.remove('tapped'));
+    items.push({ text: '100', action: () => mark(f) });
+    rods.forEach((r, i) => items.push({ text: String(100 + (i + 1) * 10), action: () => mark(r) }));
+    items.push({ text: h3DoneSay(p) });
+    speakSequence(items);
+    return;
+  }
+  if (p.type === 'pv3read') {
+    h.innerHTML = '<div class="tip"><b>초록 판은 백</b>, <b>파란 막대는 십</b>, <b>빨간 동그라미는 일</b>이에요. 백 판부터 세어 봐요.</div>';
+    if (stage <= 1) { speak('초록 판은 백, 파란 막대는 십, 빨간 동그라미는 일이에요. 백 판부터 세어 봐요.'); return; }
+    const get = sel => [...document.querySelectorAll(sel)], flats = get('#h3Gh .h3flat'), rods = get('#h3Gt .rod'), dots = get('#h3Go .cdot'), items = [];
+    [...flats, ...rods, ...dots].forEach(d => { d.classList.remove('tapped'); d.textContent = ''; });
+    flats.forEach((d, i) => items.push({ text: String((i + 1) * 100), action: () => mark(d, i + 1) }));
+    rods.forEach((d, i) => items.push({ text: String(p.h * 100 + (i + 1) * 10), action: () => mark(d, i + 1) }));
+    dots.forEach((d, i) => items.push({ text: String(p.h * 100 + p.t * 10 + i + 1), action: () => mark(d, i + 1) }));
+    items.push({ text: h3DoneSay(p) });
+    speakSequence(items);
+    return;
+  }
+  h.innerHTML = '<div class="tip"><b>첫 숫자</b>만큼 백 판을, <b>가운데 숫자</b>만큼 십 막대를, <b>끝 숫자</b>만큼 낱개를 놓아요</div>';
+  if (stage <= 1) { speak('첫 숫자만큼 백 판을, 가운데 숫자만큼 십 막대를, 끝 숫자만큼 낱개를 놓아요.'); return; }
+  const tgt = document.querySelector('#qface .h3target');
+  if (tgt) tgt.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 700, iterations: 2 });
+  speak(`${p.ans}${josaEun(p.ans)} 백 판 ${p.h}개, 십 막대 ${p.t}개, 낱개 ${p.o}개예요.`);
 }
 
 /* 내장 이미지 (v3에서 이관) */
