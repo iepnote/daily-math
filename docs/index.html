@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 194 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 195 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2101,7 +2101,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 194';   // v194(사용자 지시 「받아내림에서 먼저 4 − 5를 시도해 보도록 허용」 — 번호 193은 아직 옮기지 않은 클라우드 곱셈 보강 묶음이 씀): 받아내림 큐브 ② — 앱이 먼저 「낱개가 모자라요」를 말하지 않고 「b개 빼요.」만 말한 뒤 기다림. 위 낱개를 눌러 내려 보다가 다 내려가면 빈 점선 칸이 빛나며 「낱개가 모자라요.」 → 내린 낱개가 제자리로 → 「십의 자리에서 받아내림해요.」 + 막대 깜빡임(그 뒤는 그대로, 세로셈 14 − 5 순서 유지). 낱개 없는 식은 빈 일 칸을 누르면 「낱개가 없어요. 십의 자리에서 받아내림해요.」. 십 칸을 바로 눌러도 풀림(시도는 강제 아님)·오답 아님. 시도 중 「도와줘」 = 「4에서 5를 뺄 수 없어요. 받아내림이 필요해요.」. 받아내림 큐브 전 단계(241~244·252) 공통. 검사 tests/v194_check.js / v192(사용자 지시 「두 자리 수 덧셈과 뺄셈도 처음 시작할 때 수블럭을 이용하는 걸 추가」 · 「받아올림·받아내림 앞에만」): 두 자리 수끼리 큐브 단계 둘 — 251 「받아올림 · 두 자리 수끼리 놓기」(27 + 35 · 148 바로 앞: 십 막대 놓기 → 낱개 놓기 → 10 만들기 → 낱개 답 → 막대 모으기 → 십 답) · 252 「받아내림 · 두 자리 수끼리 빼기」(52 − 27 · 149 바로 앞: 막대 풀기 → 낱개 빼기 → 낱개 답 → 막대 빼기 → 십 답). 옛 큐브 181~184·241~244는 그대로(둘째 수 낱개를 cbB로 읽게만 바꿈). 큐브 화면 아래 십 칸에 막대 자리(#cbRodsB)·식 둘째 줄 십 자리(#cbRbT) 추가. 인쇄 안 함 목록·승급 계산의 큐브 목록에 251·252 추가. 검사 tests/v192_check.js / v191(사용자 지시 「다음 작업 진행해」 — 설계_교사화면_개편 4장 「빠진 계단」 둘째 묶음 ㉯): 새 일반 단계 셋 — 248 「합이 100을 넘는 덧셈」(70 + 50, 67 + 58 · 149 바로 뒤) · 249 「(세 자리)+(세 자리) 받아올림 2번」(151 바로 뒤) · 250 「(세 자리)−(세 자리) 받아내림 2번」(402 − 156 같은 가운데 0 포함 · 153 바로 뒤). 기존 `binary` 문제(인쇄됨). 248의 힌트는 세 자리 단계와 같은 길(색 띠 → 자리별 계산) — 십 막대가 열 개를 넘으면 막대 모형으로 백의 자리를 못 그려서(06_study `routeHint`·`startColumn`), 그래서 교사 화면 전략 줄(`STRAT_ROWS`)에는 넣지 않음. 06_study `renderColStep`: 윗수가 0인 자리가 아랫자리에 이미 빌려줘 9가 된 경우(402 − 156의 십의 자리) 안내 말이 「-1에서 5을 뺄 수 없어요」로 나오던 것을 「십의 자리. 9 빼기 5는?」으로(164 종합에도 있던 문제). `tests/v191_check.js`. 화면 번호는 248 뒤부터 밀림(id는 그대로) ← v190(사용자 승인 — 설계_교사화면_개편 4장 「빠진 계단」 첫 묶음 ㉮): 새 일반 단계 셋 — 245 「몇십몇 + 몇」(23 + 4, 129 바로 뒤) · 246 「몇십몇 + 몇 받아올림」(28 + 5, 148 바로 앞) · 247 「몇십몇 − 몇 받아내림」(32 − 7, 149 바로 앞). 기존 `binary` 문제·기존 힌트 그대로(01_levels 생성기 한 줄씩, 인쇄됨), 09_teacher `STRAT_ROWS`·`STRAT_AUTO`에 추가, `tests/v190_check.js`. 화면 번호는 245 뒤부터 밀림(id는 그대로) · 보이는 단계(lvSet)를 정해 둔 학생은 교사가 넣어야 보임 ← v189(사용자 지시 — 「박스들이 옆으로 길어서 공간이 낭비」): 학생 상세를 6칸 타일 격자로(매일국어 학생 상세와 같은 짜임, `style.css` `.tgrid`·`.tile`) — 요약 = 지금 단계·하루 문제 수·누적 학습일·정답률·오류 분석 한 줄, 맞춤 설정 = 힌트 지원·보이는 단계·학생 관리 한 줄 + 지금 단계 설정. 기능·저장은 그대로. ← v188(사용자 지시): 추천 설정 — 학생 추가 창에서 시작 단계를 고르면 그 영역의 추천 하루 문제 수가 들어감(09_teacher `recDaily`·`recFillT`), 요약 탭 「추천 N문제로」 단추(앱이 스스로 바꾸지 않음), 맞춤 설정의 전략 줄에 「지금 단계 추천」 한 줄·「추천」 꼬리표·이 단계가 읽지 않는 칸은 흐리게·「선생님이 정함/추천으로 되돌리기」(`STRAT_AUTO`·`recStrat`·`resetStratT`). 전략은 보여 주기만(저장 안 함) — 학생이 받는 힌트·저장 구조는 그대로. ← v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
+const APP_VERSION = 'ver 195';   // v195(사용자 지시 「모자란 1개만 풀린 열 개에서 가져오면」 — 먼저 내린 낱개를 되돌리지 않고 이어서 뺌) · v194(사용자 지시 「받아내림에서 먼저 4 − 5를 시도해 보도록 허용」 — 번호 193은 아직 옮기지 않은 클라우드 곱셈 보강 묶음이 씀): 받아내림 큐브 ② — 앱이 먼저 「낱개가 모자라요」를 말하지 않고 「b개 빼요.」만 말한 뒤 기다림. 위 낱개를 눌러 내려 보다가 다 내려가면 빈 점선 칸이 빛나며 「낱개가 모자라요.」 → 내린 낱개가 제자리로 → 「십의 자리에서 받아내림해요.」 + 막대 깜빡임(그 뒤는 그대로, 세로셈 14 − 5 순서 유지). 낱개 없는 식은 빈 일 칸을 누르면 「낱개가 없어요. 십의 자리에서 받아내림해요.」. 십 칸을 바로 눌러도 풀림(시도는 강제 아님)·오답 아님. 시도 중 「도와줘」 = 「4에서 5를 뺄 수 없어요. 받아내림이 필요해요.」. 받아내림 큐브 전 단계(241~244·252) 공통. 검사 tests/v194_check.js / v192(사용자 지시 「두 자리 수 덧셈과 뺄셈도 처음 시작할 때 수블럭을 이용하는 걸 추가」 · 「받아올림·받아내림 앞에만」): 두 자리 수끼리 큐브 단계 둘 — 251 「받아올림 · 두 자리 수끼리 놓기」(27 + 35 · 148 바로 앞: 십 막대 놓기 → 낱개 놓기 → 10 만들기 → 낱개 답 → 막대 모으기 → 십 답) · 252 「받아내림 · 두 자리 수끼리 빼기」(52 − 27 · 149 바로 앞: 막대 풀기 → 낱개 빼기 → 낱개 답 → 막대 빼기 → 십 답). 옛 큐브 181~184·241~244는 그대로(둘째 수 낱개를 cbB로 읽게만 바꿈). 큐브 화면 아래 십 칸에 막대 자리(#cbRodsB)·식 둘째 줄 십 자리(#cbRbT) 추가. 인쇄 안 함 목록·승급 계산의 큐브 목록에 251·252 추가. 검사 tests/v192_check.js / v191(사용자 지시 「다음 작업 진행해」 — 설계_교사화면_개편 4장 「빠진 계단」 둘째 묶음 ㉯): 새 일반 단계 셋 — 248 「합이 100을 넘는 덧셈」(70 + 50, 67 + 58 · 149 바로 뒤) · 249 「(세 자리)+(세 자리) 받아올림 2번」(151 바로 뒤) · 250 「(세 자리)−(세 자리) 받아내림 2번」(402 − 156 같은 가운데 0 포함 · 153 바로 뒤). 기존 `binary` 문제(인쇄됨). 248의 힌트는 세 자리 단계와 같은 길(색 띠 → 자리별 계산) — 십 막대가 열 개를 넘으면 막대 모형으로 백의 자리를 못 그려서(06_study `routeHint`·`startColumn`), 그래서 교사 화면 전략 줄(`STRAT_ROWS`)에는 넣지 않음. 06_study `renderColStep`: 윗수가 0인 자리가 아랫자리에 이미 빌려줘 9가 된 경우(402 − 156의 십의 자리) 안내 말이 「-1에서 5을 뺄 수 없어요」로 나오던 것을 「십의 자리. 9 빼기 5는?」으로(164 종합에도 있던 문제). `tests/v191_check.js`. 화면 번호는 248 뒤부터 밀림(id는 그대로) ← v190(사용자 승인 — 설계_교사화면_개편 4장 「빠진 계단」 첫 묶음 ㉮): 새 일반 단계 셋 — 245 「몇십몇 + 몇」(23 + 4, 129 바로 뒤) · 246 「몇십몇 + 몇 받아올림」(28 + 5, 148 바로 앞) · 247 「몇십몇 − 몇 받아내림」(32 − 7, 149 바로 앞). 기존 `binary` 문제·기존 힌트 그대로(01_levels 생성기 한 줄씩, 인쇄됨), 09_teacher `STRAT_ROWS`·`STRAT_AUTO`에 추가, `tests/v190_check.js`. 화면 번호는 245 뒤부터 밀림(id는 그대로) · 보이는 단계(lvSet)를 정해 둔 학생은 교사가 넣어야 보임 ← v189(사용자 지시 — 「박스들이 옆으로 길어서 공간이 낭비」): 학생 상세를 6칸 타일 격자로(매일국어 학생 상세와 같은 짜임, `style.css` `.tgrid`·`.tile`) — 요약 = 지금 단계·하루 문제 수·누적 학습일·정답률·오류 분석 한 줄, 맞춤 설정 = 힌트 지원·보이는 단계·학생 관리 한 줄 + 지금 단계 설정. 기능·저장은 그대로. ← v188(사용자 지시): 추천 설정 — 학생 추가 창에서 시작 단계를 고르면 그 영역의 추천 하루 문제 수가 들어감(09_teacher `recDaily`·`recFillT`), 요약 탭 「추천 N문제로」 단추(앱이 스스로 바꾸지 않음), 맞춤 설정의 전략 줄에 「지금 단계 추천」 한 줄·「추천」 꼬리표·이 단계가 읽지 않는 칸은 흐리게·「선생님이 정함/추천으로 되돌리기」(`STRAT_AUTO`·`recStrat`·`resetStratT`). 전략은 보여 주기만(저장 안 함) — 학생이 받는 힌트·저장 구조는 그대로. ← v187(사용자 지시): 교사 화면 개편 — 우리 반을 표에서 학생 카드로(09_teacher `renderDashboard`), 학생 상세를 「요약」·「맞춤 설정」 두 탭으로(지금 단계에 쓰는 설정만 `stratRows`, 나머지는 접음), 단계 바꾸기 창 `openLevelPickerT`, 학생 추가 창 `openAddStudentT`. 저장 구조·학생 화면은 그대로. ← v186(사용자 지시): 이름 지름길 — 학습 화면 상단·홈 띠의 학생 이름을 누르면 교사 비밀번호를 묻고 그 학생 상세로(09_teacher `teacherQuick`), 「▶ 학습으로 돌아가기」로 나오면 다시 잠기고 바뀐 설정으로 이어하기/새 회차(`tqKey`)
 // v184(사용자 지시): 받아내림 큐브 앞의 수(몇십)를 교사가 학생 상세에서 「○부터 ○까지」로 정함(strat.borrowLo·borrowHi, 16_borrow `borrowT` — 기본 20~90 무작위, 같게 두면 그 수만 · 241·242·243 공통)
 // v183(사용자 지시): 큐브 여덟 단계(받아올림 181~184·받아내림 241~244)는 한 회차 5문제 고정(01_levels `count: 5`) — 몇십 − 9 회차가 하루 문제 수 20이면 약 180번 누르기라서
 // v182(사용자 지시): 받아내림 큐브 빼는 수 순서를 몇십 − 9 → 8 → 7 → 6 → 무작위로(옛 1 → … → 9 → 무작위, 옛 1~5 저장값은 처음(9)으로 읽음 — 교사 고르기도 다섯 칸), ④ 덜어 내기에서 위 일 칸 어디를 눌러도 낱개 하나가 내려감
@@ -3133,6 +3133,7 @@ const TRX_RX = [
   [/^(\d+)[을를] 놓아요\.$/, m => ({ en: `Place ${m[1]}.`, zh: `摆出 ${m[1]}。`, vi: `Hãy xếp ${m[1]}.`, ja: `${m[1]}を おこう。`, ru: `Выложи ${m[1]}.` })],   // ver 181 받아내림 · 모형 놓고 빼기
   [/^(\d+) 더하기 (\d+)[을를] 만들어요\.$/, m => ({ en: `Make ${m[1]} plus ${m[2]}.`, zh: `摆出 ${m[1]} 加 ${m[2]}。`, vi: `Hãy xếp ${m[1]} cộng ${m[2]}.`, ja: `${m[1]} たす ${m[2]}を つくろう。`, ru: `Собери ${m[1]} плюс ${m[2]}.` })],
   [/^(\d+)에서 (\d+)[을를] 뺄 수 없어요\. 받아내림이 필요해요\.$/, m => ({ en: `We can't take ${m[2]} from ${m[1]}. We need to regroup.`, zh: `${m[1]} 减 ${m[2]} 不够减。要退位。`, vi: `${m[1]} không trừ được ${m[2]}. Cần mượn.`, ja: `${m[1]}から ${m[2]}は ひけないよ。くりさげが いるよ。`, ru: `Из ${m[1]} нельзя вычесть ${m[2]}. Нужно занять.` })],   // ver 194 받아내림 큐브 시도 중 「도와줘」
+  [/^(?:낱개 )?(.+?) 개 더 빼요\.$/, m => { const n = cntToNum(m[1]) || m[1]; return { en: `Take away ${n} more.`, zh: `再拿走 ${n} 个。`, vi: `Bớt thêm ${n} khối.`, ja: `あと ${n}こ とろう。`, ru: `Убери ещё ${n}.` }; }],   // ver 195 먼저 내려 둔 낱개에 이어서
   [/^(.+?) 개 빼요\.$/, m => { const n = cntToNum(m[1]) || m[1]; return { en: `Take away ${n}.`, zh: `拿走 ${n} 个。`, vi: `Bớt đi ${n} khối.`, ja: `${n}こ とろう。`, ru: `Убери ${n}.` }; }],   // ver 180 받아내림 큐브
   [/^(.+?) 개 놓아요\.$/, m => { const n = cntToNum(m[1]) || m[1]; return { en: `Place ${n}.`, zh: `放 ${n} 个。`, vi: `Đặt ${n} khối.`, ja: `${n}こ おこう。`, ru: `Положи ${n}.` }; }],
   [/^(\d+) 더하기 (\d+)[은는] (\d+)\.$/, m => ({ en: `${m[1]} plus ${m[2]} is ${m[3]}.`, zh: `${m[1]} 加 ${m[2]} 等于 ${m[3]}。`, vi: `${m[1]} cộng ${m[2]} bằng ${m[3]}.`, ja: `${m[1]} たす ${m[2]}は ${m[3]}。`, ru: `${m[1]} плюс ${m[2]} будет ${m[3]}.` })],
@@ -10466,7 +10467,7 @@ function carryHelp() {
   if (ph === 'place' || ph === 'raise') { say('여기를 눌러요.', $('cbOB')); return; }
   if (ph === 'placeT' || ph === 'gather') { say('여기를 눌러요.', $('cbTB')); return; }   // ver 192 두 자리 수끼리: 십 막대 놓기·모으기
   if (ph === 'takeT') { say('십 막대를 눌러서 빼요.', $('cbTT')); return; }             // ver 192 두 자리 수끼리 빼기: 막대 덜어 내기
-  if (ph === 'try') {   // ver 194 받아내림 ②-1 시도 중: 뺄 수 없음을 말해 주고(사용자 문장) 내려 둔 낱개를 되돌린 뒤 풀 막대를 짚음 — ②의 힌트를 이미 준 것이라 다음 누름은 자동 실행
+  if (ph === 'try') {   // ver 194 받아내림 ②-1 시도 중: 뺄 수 없음을 말해 주고(사용자 문장) 풀 막대를 짚음(ver 195: 내려 둔 낱개는 그대로) — ②의 힌트를 이미 준 것이라 다음 누름은 자동 실행
     const p = carry.p, b = cbB(p), t = p.u ? `${p.u}에서 ${b}${josaEul(b)} 뺄 수 없어요. 받아내림이 필요해요.` : bwLackSay(p);
     carry.help.short = 1; buddySay(t); cbHot(carry.rod); borrowLack(t, true); return;
   }
@@ -11905,7 +11906,7 @@ function clockMount(p, H) {
    16 받아내림 연결큐브 (ver 180 · 네 유형 ver 181 · 빼는 수 9부터·④ 칸 어디든 누르기 ver 182) — 받아올림 큐브(14_carry)의 짝. 설계: 설계_받아내림_큐브.md · 시안: _점검/시안_받아내림_v1.html
    단계(진급 순서대로): 244 「자유롭게 식 만들기」(kind free) → 243 「모형 놓고 빼기」(build) → 242 「모형 보고 식 쓰기」(model) → 241 「식 보고 빼기」(expr). 몇십몇 − 몇.
      문제 타입은 carry 그대로 두고 op:'-'로 가름(06_study 연결 지점을 함께 씀)
-   흐름(expr): ①제시 → ②모자람(ver 194: 있는 낱개를 먼저 빼 보고 모자람을 본 뒤 낱개가 돌아옴 → 막대 누르기) → ③풀기(자동: 막대가 일 칸으로 건너가 빨갛게 → 낱개 10개 → 「10」이 세로셈으로, 십 자리 빗금 + 작은 t−1)
+   흐름(expr): ①제시 → ②모자람(ver 194: 있는 낱개를 먼저 빼 보고 모자람을 봄 → 막대 누르기 · ver 195: 내린 낱개는 그대로 두고 ④에서 모자란 만큼만 더 뺌) → ③풀기(자동: 막대가 일 칸으로 건너가 빨갛게 → 낱개 10개 → 「10」이 세로셈으로, 십 자리 빗금 + 작은 t−1)
       → ④덜어 내기(낱개를 누르면 아래 점선 칸으로, b개면 잠김) → ⑤일 입력 → ⑥십 입력 → ⑦완료
    앞부분만 다른 유형(ver 181 — 14_carry의 식 읽기·쟁반 놓기·✓를 함께 씀, ②부터는 같음: borrowStart)
      model: 세로셈이 「−」만 → 십 막대는?(rt) · 낱개는?(ro) · 몇 개 빼요?(rb = 「뺄 자리」 점선 칸 세기)
@@ -12032,9 +12033,9 @@ function borrowTap(cell, e) {
   }
   if (ph === 'build') { if (!locked && cell === 'ob' && carry.p.kind === 'free') bwSlotTap(e); return; }
   if (cbIsRead(ph)) { if (!locked) cbCountTap(cell === 'tt' ? 'rt' : cell === 'ot' ? 'ro' : 'rb'); return; }
-  if (ph === 'try') {   // ver 194 ②-1 시도: 위 일 칸 = 낱개 하나 내려 보기(낱개가 없으면 「없어요」) · 십 칸 = 시도 없이 바로 풀기 · 낱개가 남았는데 아래 칸 = 딱 소리만
+  if (ph === 'try') {   // ver 194 ②-1 시도: 위 일 칸 = 낱개 하나 내려 보기(낱개가 없으면 「없어요」) · 십 칸 = 바로 풀기(ver 195: 내린 낱개는 그대로) · 낱개가 남았는데 아래 칸 = 딱 소리만
     if (locked) return;
-    if (cell === 'tt') { locked = true; const n = bwTryBack(); carry.phase = 'short'; if (n) cbTimer(borrowBreak, 450); else borrowBreak(); return; }
+    if (cell === 'tt') { locked = true; bwTryEnd(); carry.phase = 'short'; borrowBreak(); return; }
     const c = (cell === 'ot' || !carry.p.u) && bwPick(e && e.target);
     if (c) borrowTakeOne(c); else if (cell === 'ot' || !carry.p.u) borrowLack(bwLackSay(carry.p)); else tick();
     return;
@@ -12065,16 +12066,17 @@ function bwSlotTap(e) {
   cbBuildUpdate(false);
 }
 /* 식이 정해진 뒤(식 읽기 끝·놓기 끝·✓) 이어 갈 곳 — 낱개가 넉넉한 자유 식은 풀기 없이 ④, 나머지는 ② */
-function borrowStart() { $('cbPad').classList.add('hidden'); if (carry.p.noBorrow) borrowTake(); else borrowShort(); }
+function borrowStart() { $('cbPad').classList.add('hidden'); carry.placed = 0; if (carry.p.noBorrow) borrowTake(); else borrowShort(); }
 /* ---- ② 모자람(ver 194 사용자 지시 — 앱이 먼저 「모자라요」를 알려 주지 않고, 있는 낱개를 먼저 빼 보게 함):
    ②-1 시도(phase try): 「b개 빼요.」만 말하고 기다림(막대는 안 깜빡임). 위 낱개를 누르면 ④처럼 아래 점선 칸으로 내려감(borrowTakeOne).
-   ②-2 모자람: 위 낱개가 다 내려가면 빈 점선 칸만 빛나고(.lack) 「낱개가 모자라요.」 → 내려 둔 낱개가 제자리로 돌아감(bwTryBack — 세로셈의 14 − 5 순서를 지킴, 설계 4장 B안 그대로)
-   ②-3 받아내림(phase short, 옛 ②): 풀 막대가 깜빡임 + 「십의 자리에서 받아내림해요.」 → 막대 누르기.
-   낱개가 없는 식(몇십 − 몇)은 빈 일 칸(또는 점선 칸)을 누르면 「낱개가 없어요. 십의 자리에서 받아내림해요.」. 시도는 강제가 아님 — try에서 십 칸을 누르면 바로 풀림.
+   ②-2 모자람: 위 낱개가 다 내려가면 빈 점선 칸만 빛나고(.lack) 「낱개가 모자라요.」 — **ver 195(사용자 지시): 내려 둔 낱개는 돌아가지 않는다.** 그대로 두고 풀린 열 개에서 모자란 만큼만 더 가져온다(ver 194는 되돌렸음)
+   ②-3 받아내림(phase short): 풀 막대가 깜빡임 + 「십의 자리에서 받아내림해요.」 → 막대 누르기. 내린 낱개가 있으면 빈 점선 칸만 계속 빛나고(.lack), 없으면 옛 ② 화면(.short).
+   ④는 내린 개수(carry.placed)에서 이어 감 — 「한 개 더 빼요.」, 세기도 이어서(다섯).
+   낱개가 없는 식(몇십 − 몇)은 빈 일 칸(또는 점선 칸)을 누르면 「낱개가 없어요. 십의 자리에서 받아내림해요.」. 시도는 강제가 아님 — try에서 십 칸을 누르면 바로 풀림(말 없음 — 사용자 결정).
    오답으로 세지 않음. 자동 실행은 시도 없이 옛 문장 그대로. 풀 막대(맨 오른쪽)는 여기서 확정 ---- */
 const bwLackSay = p => `낱개가 ${p.u ? '모자라요' : '없어요'}. 십의 자리에서 받아내림해요.`;
 function borrowShort() {
-  const p = carry.p; locked = true; carry.phase = 'present'; carry.placed = 0;
+  const p = carry.p; locked = true; carry.phase = 'present';
   $('cbVCarry').querySelector('.dt').textContent = p.t - 1;   // 받아내림 줄의 작은 십 숫자(자유 식은 여기서야 수가 정해짐)
   const rods = $('cbRods').querySelectorAll('.cb-rod'); carry.rod = rods[rods.length - 1];
   cbAsk(`${p.tb != null ? '낱개 ' : ''}${koCnt(cbB(p))} 개 빼요.`, () => {
@@ -12084,21 +12086,19 @@ function borrowShort() {
     $('cbFrameB').children[0].classList.add('next'); cbUnlock();
   });
 }
-/* 시도한 낱개를 제자리(c._home — 내려갈 때 적어 둔 위 칸)로 되돌리고 시도 표시를 지움. 되돌린 개수를 돌려줌 */
-function bwTryBack() {
-  $('carryq').classList.remove('try', 'lack');
+/* 시도 표시(누를 수 있는 낱개·다음 점선 칸)를 지움 — 내린 낱개는 그대로 둔다(ver 195) */
+function bwTryEnd() {
+  $('carryq').classList.remove('try');
   $('cbFrameT').querySelectorAll('.cb-cube').forEach(c => c.classList.remove('tap'));
-  [...$('cbFrameB').children].forEach(f => { f.classList.remove('next'); const c = f.firstElementChild; if (c) { const from = cbRect(c); c._home.appendChild(c); cbFlip(c, from); } });
-  const n = carry.placed; carry.placed = 0; return n;
+  [...$('cbFrameB').children].forEach(f => f.classList.remove('next'));
 }
-/* 모자람이 드러난 뒤 — 낱개를 되돌리고(돌아가는 동안은 번갈아 빛남을 미룸: CSS animation이 미끄러짐을 덮음) 옛 ② 화면 + text → 막대 누르기를 기다림. hint = 「도와줘」가 부름(안내 말 건너뛰기와 무관하게 말함) */
+/* 모자람이 드러난 뒤 — 막대 깜빡임 + text → 막대 누르기를 기다림. 내린 낱개가 있으면 빈 점선 칸만 빛남(.lack — .short는 찬 칸까지 빛나므로 안 씀), 없으면 옛 ② 화면.
+   hint = 「도와줘」가 부름(안내 말 건너뛰기와 무관하게 말함) */
 function borrowLack(text, hint) {
-  const p = carry.p, q = $('carryq'); locked = true;
-  const go = () => {
-    q.classList.add('short'); q.classList.toggle('empty', !p.u); carry.rod.classList.add('tap');
-    (hint ? cbSay : cbAsk)(text, () => { carry.phase = 'short'; cbUnlock(); if (carryDemoOn) cbTimer(borrowBreak, 800); });
-  };
-  if (bwTryBack()) cbTimer(go, 450); else go();
+  const p = carry.p, q = $('carryq'); locked = true; bwTryEnd();
+  if (carry.placed) q.classList.add('lack'); else { q.classList.add('short'); q.classList.toggle('empty', !p.u); }
+  carry.rod.classList.add('tap');
+  (hint ? cbSay : cbAsk)(text, () => { carry.phase = 'short'; cbUnlock(); if (carryDemoOn) cbTimer(borrowBreak, 800); });
 }
 /* ---- ③ 풀기(자동): 막대가 일 칸 왼쪽 틀 자리로 건너감 → 빨갛게 → 낱개 10개. 그다음 틀 위 「10」이 세로셈 일 자리 위로 날아가고 십 자리 숫자에 빗금 + 작은 t−1.
    건너간 막대 자리는 .cb-rodslot으로 비워 둠(남은 막대가 밀리지 않고, .cb-rod가 아니라서 십 막대 세기에서 빠짐). 길이는 아래 BW_MS 한 줄 ---- */
@@ -12107,7 +12107,7 @@ function borrowBreak() {
   if (!carry || carry.phase !== 'short') return;
   carry.phase = 'break'; locked = true;
   const q = $('carryq'), rod = carry.rod, fl = $('cbFrameL'), bd = $('cbCarryPv');
-  q.classList.remove('short', 'empty'); rod.classList.remove('tap', 'cb-hot');
+  q.classList.remove('short', 'empty', 'lack'); rod.classList.remove('tap', 'cb-hot');
   const from = bwPos(rod), to = bwPos(fl), x = to.x + to.w / 2 - from.w / 2, y = to.y + to.h / 2 - from.h / 2;
   const slot = document.createElement('div'); slot.className = 'cb-rodslot'; rod.replaceWith(slot);
   const m = cbRod(); m.classList.add('bw-mover'); m.style.left = x + 'px'; m.style.top = y + 'px'; m.style.transform = `translate(${from.x - x}px,${from.y - y}px)`; q.appendChild(m);
@@ -12125,21 +12125,21 @@ function borrowBreak() {
 }
 /* ---- ④ 덜어 내기: 위 일 칸을 누르면(낱개 = 그 낱개, 빈 곳 = 끝 낱개 — borrowTap·bwPick) 아래 점선 칸으로 차례로 내려감(내려갈 칸은 누르는 순간 확정), b개면 잠김 ---- */
 function borrowTake() {
-  carry.phase = 'take'; carry.placed = 0; locked = true;
+  const p = carry.p, k = carry.placed;   // ver 195: 먼저 내려 둔 낱개(k개)에서 이어 감 — 처음 값 0은 borrowStart
+  carry.phase = 'take'; locked = true;
   $('carryq').classList.add('take');
   $('cbOT').querySelectorAll('.cb-cube').forEach(c => c.classList.add('tap'));
-  $('cbFrameB').children[0].classList.add('next');
-  cbAsk(`${carry.p.tb != null ? '낱개 ' : ''}${koCnt(cbB(carry.p))} 개 빼요.`, () => { cbUnlock(); if (carryDemoOn) bwDemoTake(); });
+  $('cbFrameB').children[k].classList.add('next');
+  cbAsk(`${p.tb != null ? '낱개 ' : ''}${koCnt(cbB(p) - k)} 개 ${k ? '더 ' : ''}빼요.`, () => { cbUnlock(); if (carryDemoOn) bwDemoTake(); });
 }
 function borrowTakeOne(c) {
   const p = carry.p, fb = $('cbFrameB'), nb = cbB(p), tr = carry.phase === 'try';
   if ((carry.phase !== 'take' && !tr) || carry.placed >= nb) { tick(); return; }
   const slot = fb.children[carry.placed];
   c.classList.remove('tap', 'pop'); const from = cbRect(c);
-  if (tr) c._home = c.parentNode;   // ver 194 시도: 돌아갈 자리
   slot.classList.remove('next'); slot.appendChild(c); cbFlip(c, from);
   const n = ++carry.placed;
-  if (tr && !$('cbFrameT').querySelector('.cb-cube')) {   // ver 194 ②-2: 있는 낱개를 다 내렸는데 점선 칸이 남음(시도는 u < b인 식뿐) — 빈 칸만 빛나고 「모자라요」, 잠깐 보여 준 뒤 되돌림
+  if (tr && !$('cbFrameT').querySelector('.cb-cube')) {   // ver 194 ②-2: 있는 낱개를 다 내렸는데 점선 칸이 남음(시도는 u < b인 식뿐) — 빈 칸만 빛나고 「모자라요」, 잠깐 보여 준 뒤 막대로(낱개는 그대로)
     locked = true; tick();
     cbSay(KO_NUM[n], () => { $('carryq').classList.add('lack'); const t0 = Date.now(); cbAsk('낱개가 모자라요.', () => cbTimer(() => borrowLack('십의 자리에서 받아내림해요.'), Math.max(400, 1300 - (Date.now() - t0)))); });
     return;
