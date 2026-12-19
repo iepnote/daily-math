@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 205 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 207 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2290,7 +2290,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 206';   // v206(사용자 지시 「충동탭 끄면 정답단추도 잠그지 말자. 피드백 끝나면 바로 잠금 풀어줘. 딜레이 있는 구간 전체 점검」): ① ⚙ 「충동 탭 막기」를 끄면 블록 계산(숫자 단추)과 시계(숫자판·바늘·확인·카드)도 오답 힌트 동안 잠그지 않는다 — 누르면 힌트를 끊고 받는다(세 번째 오답의 정답 공개는 그대로 잠금). ② 세어 주는 시연(speakSequence) 뒤의 잠금을 어림한 길이 + 0.5초가 아니라 말이 실제로 끝난 순간에 푼다(afterSequence) — 가상 화면에서 2~14초 남던 잠금이 0초. ③ 오답 피드백 말이 끊기면(🔊) 바로 푼다. ④ 늦게 온 보루 타이머가 다음 잠금·정답 칭찬 중의 잠금을 풀거나 보기를 한 번 더 섞던 것을 막음(판정 번호 fbTok). 15_clock.js는 생성물인데 직접 덧댐(「ver 206」 표시 줄) — 다시 생성하면 사라지므로 tests/v206_check.js가 잡는다. / v205(사용자 지시): ① 자리값 블록 만들기(128)의 − ＋ 단추를 96px → 52px로 줄임(「50 정도」). 기호 색은 자리 색(파랑·빨강) 대신 차분한 회색, 옅은 테두리와 낮은 그림자로 살짝 입체감. 누르는 자리는 둘레 8px씩 넓혀 68px. ② 자리값 블록 읽기(127)의 이름표 「십 막대 N개」「낱개 N개」를 두 상자 모두 바닥 한 줄에 맞춤(낱개 상자의 이름표가 가운데에 떠 있었음). style.css 만 고침.
+const APP_VERSION = 'ver 207';   // v207(Codex 전체 리뷰 후속 — 설계_코덱스리뷰_수정.md, 사용자 승인): ① 마지막 문제 정답 직후·재도전 화면에서 닫아도 회차가 남음(다 푼 상태의 이어하기를 받아 마무리, 회차·도장을 기기와 대기열에 먼저 적고 이어하기를 지움, 서버 쓰기는 대기열에 먼저) ② 재도전 등록을 저장 앞으로·진행 중인 재도전도 저장 ③ 정답 뒤 「이전」·「홈」과 늦은 타이머가 엉키지 않음, 마지막 문제 건너뛰기도 재도전을 거침 ④ 오프라인 대기열: 겹쳐 돌지 않음·보내는 도중 쌓인 기록 보존·서버가 거절한 기록은 버리지 않고 보관(queueDead) ⑤ 학생 화면은 자기가 바꾼 열만 서버에 보냄(patchStudent — 교사가 다른 기기에서 바꾼 단계·전략을 덮지 않음) ⑥ 못 보낸 회차를 조회·진급에 합침 ⑦ 학교 이름·오류 꼬리표 esc, 이상한 학생 id 줄 버림 ⑧ 사용자 결정: 「이전」으로 돌아가 다시 풀어도 처음 기록 유지 · 풀던 문제의 오답 수·힌트 단계를 이어하기에 저장 · 독립 정답 = 오답 없이, 도와줘 없이(진급·교사 화면 정답률 — 큐브 열 단계와 학생이 보는 ⭐는 그대로). 15_clock.js는 직접 덧댐(clockSaveRungs 한 줄). / v206(사용자 지시 「충동탭 끄면 정답단추도 잠그지 말자. 피드백 끝나면 바로 잠금 풀어줘. 딜레이 있는 구간 전체 점검」): ① ⚙ 「충동 탭 막기」를 끄면 블록 계산(숫자 단추)과 시계(숫자판·바늘·확인·카드)도 오답 힌트 동안 잠그지 않는다 — 누르면 힌트를 끊고 받는다(세 번째 오답의 정답 공개는 그대로 잠금). ② 세어 주는 시연(speakSequence) 뒤의 잠금을 어림한 길이 + 0.5초가 아니라 말이 실제로 끝난 순간에 푼다(afterSequence) — 가상 화면에서 2~14초 남던 잠금이 0초. ③ 오답 피드백 말이 끊기면(🔊) 바로 푼다. ④ 늦게 온 보루 타이머가 다음 잠금·정답 칭찬 중의 잠금을 풀거나 보기를 한 번 더 섞던 것을 막음(판정 번호 fbTok). 15_clock.js는 생성물인데 직접 덧댐(「ver 206」 표시 줄) — 다시 생성하면 사라지므로 tests/v206_check.js가 잡는다. / v205(사용자 지시): ① 자리값 블록 만들기(128)의 − ＋ 단추를 96px → 52px로 줄임(「50 정도」). 기호 색은 자리 색(파랑·빨강) 대신 차분한 회색, 옅은 테두리와 낮은 그림자로 살짝 입체감. 누르는 자리는 둘레 8px씩 넓혀 68px. ② 자리값 블록 읽기(127)의 이름표 「십 막대 N개」「낱개 N개」를 두 상자 모두 바닥 한 줄에 맞춤(낱개 상자의 이름표가 가운데에 떠 있었음). style.css 만 고침.
 // v204(사용자 지시 셋): ① 타이틀 글자는 검정, 숫자만 색 — ver 203에서 검정이 된 .early-q 타이틀에 더해, 회색으로 남아 있던 타이틀 줄 넷도 검정(style.css: 13번 화면 .seqcap · 109번 .gq-txt · 111·113·115·117번 .chant-head · 시계 여덟 단계 #ck-ask). 숫자 색은 그대로. ② 수 기차(261): 기관차를 좌우로 뒤집음(🚂를 뒤집던 scaleX(-1)을 없앰 — 이제 기관차가 왼쪽(앞)을 봄), 빈칸을 다 채우면 기차가 출발해 왼쪽으로 지나감(17_numbase nbDepart — 제자리 흔들림 nbChug는 없앰 · 저자극 모드에서는 안 움직임 · 06_study afterCorrectSpeak에 minMs 더함). ③ 용어 통일: 「십 모형」→「십 막대」, 「일 모형」→「낱개」, 「백 모형」→「백 판」 — 127 읽기·128 만들기·267 세 자리 읽기의 이름표, 정답 말·힌트 말, 다른 언어 말하기 사전의 열쇠(03_audio), 인쇄 안내(10_print pvread). 128 만들기의 「동그라미」도 「낱개」. 뜻이 넓은 「모형」(「모형을 보고」·「모형으로 만들어요」·단계 이름)과 생김새 설명(「파란 막대는 십, 빨간 동그라미는 일」)은 그대로. ④ 자리값 블록 만들기(128): 「십 모형」·「일 모형」 이름표와 작은 ＋ 단추를 없애고, 상자 아래 한 줄에 [−] 십 막대 [＋] · [−] 낱개 [＋] — 단추는 96px 동그라미, − 는 마지막 조각 하나를 뺌(pvbDel). 상자 너비 고정(십 440px · 일 350px). 다음 새 단계 id는 269부터
 // v203(타이틀 크기 전수조사 v1 · 사용자 지시 「모두 30px로」): 🔊 단추가 타이틀을 읽어 주므로 큰 타이틀을 문장제·나눗셈의 뜻 화면과 같은 30px·굵기 700으로 줄임(작게 26 · 크게 34 — style.css 의 --t-q). 48px이던 열여덟 단계(105~112 · 115 · 116 · 127 · 128 · 138 · 139 · 166 · 234 · 224 · 226)와 32px이던 다섯 단계(261 · 262 · 266~268 — 이제 글자 크기 설정을 따름). 한글은 검정, 숫자만 색(ver 198과 같게) · 빈칸은 글의 1.3배(ver 197) · 타이틀 안 숫자는 모두 글의 1.15배(수직선의 찾을 수 · 자리값 만들 수 포함). ⚡도전 화면의 같은 타이틀(265 「더 큰 수」 포함)도 같이 줄어듦. 시계 여덟 단계와 그 밖의 글·단계·문제는 그대로(JS는 이 줄만 바뀜). 다음 새 단계 id는 269부터
 // v202(설계_수기초 v2 5장 — 수 기초 세 자리): 새 단계 셋(248 다음, 150 앞 · 모두 일반 단계 · 화면과 힌트는 새 모듈 18_hundred). 266 「백 판 만들기 (십 막대 열 개는 백)」 — 십 막대 10~19개를 틀에 넣으면(누르기·끌기) 열 개가 붙어 초록 백 판, 그다음 「모두 얼마예요?」 보기 석 장(type 'hmake' · 한 회 5문제 · 첫 문제는 늘 막대 10개 = lead). 267 「세 자리 수 블록 읽기」 — 백·십·일 세 칸의 블록을 보고 수 고르기, 눌러 세기(type 'pv3read' · 가운데 0 20%·끝 0 15%·몇백 20%). 268 「세 자리 수 블록 만들기」 — 「＋ 백 판」「＋ 십 막대」「＋ 낱개」로 놓고 「다 만들었어요」(type 'pv3build' · 조각 18개 이하 · 한 회 5문제 · 세 번 틀리면 같이 놓아 줌). 보기의 오답 = 자리 바꿈(350↔305)·0 빼먹음(35)·뒤집음(503), 오답 진단 말 h3Diag. 기록은 「백 판 만들기 130」「자리값 읽기 305」「자리값 만들기 305」. 인쇄·한글 파일은 267만(266·268은 조작 활동), ⚡도전 없음. 단계에 lead(첫 문제 고정)를 둘 수 있게 됨(06 startSession). 127·128(두 자리)은 그대로. 다음 새 단계 id는 269부터
@@ -2848,7 +2848,7 @@ const fmtDate = s => { if (!s) return "—"; const d = new Date(s); return (d.ge
 
 /* ---- localStorage 헬퍼 ---- */
 const lsGet = (k, def) => { try { const r = localStorage.getItem(LS + k); return r ? JSON.parse(r) : def; } catch (e) { return def; } };
-const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) { } };
+const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); return true; } catch (e) { return false; } };   // ver 207: 적혔는지 돌려줌(저장 공간이 찼으면 false)
 const lsDel = k => { try { localStorage.removeItem(LS + k); } catch (e) { } };
 
 /* ---- 기기 설정 (화면 모드·크기·소리, 마지막 교실) ---- */
@@ -2917,6 +2917,14 @@ const parseStrat = v => { if (!v) return null; if (typeof v === 'object') return
 const parseLvSet = v => { if (!v) return null; try { const a = typeof v === 'string' ? JSON.parse(v) : v; return Array.isArray(a) && a.length ? [...new Set(a.map(migrateLv))] : null; } catch (e) { return null; } };
 /* ver 172(사용자 결정): 힌트 기본값 = 1차부터 단서. 저장값 'fade'는 옛 기본값이 자동으로 저장된 것이라(교사가 고른 것과 구별 불가) 기본으로 읽는다.
    '첫 오답은 발문만'을 고른 학생은 새 값 'wait' — 앱 안에서는 종전 이름 'fade'로 동작한다. 반환: 'normal' | 'fade' | 'strong' | 'off' */
+/* ver 207(사용자 결정 「도와줘 힌트를 사용한 건 독립정답에 넣지 말자」): 독립 정답 = 오답 없이, 도와줘도 받지 않고 맞힌 문제 — 진급(06_study checkPromotion)과
+   교사 화면 정답률·좌절 신호(09_teacher)가 이 둘만 쓴다. 큐브 열 단계는 옛 결정대로 저장된 firstTry(도와줘가 활동의 일부), 문항 기록이 없는 옛 회차도 firstTry.
+   저장되는 firstTry(오답 0인 문제 수 = 학생이 보는 ⭐)의 뜻은 그대로 */
+const CUBE_LV = [181, 182, 183, 184, 241, 242, 243, 244, 251, 252];
+const indepItem = it => !!it && it.wrongs === 0 && !it.hint;
+const indepCount = s => !CUBE_LV.includes(s.levelId) && Array.isArray(s.items) && s.items.length ? s.items.filter(indepItem).length : (s.firstTry || 0);
+/* ver 207: 서버에서 온 학생 id는 단추의 onclick 코드 자리에 들어간다 — 그 자리를 깨뜨릴 수 있는 글자(따옴표·꺾쇠·&·역슬래시·공백)가 든 줄은 버린다. 앱이 만드는 id(uid — 영문 소문자·숫자)에는 없는 글자 */
+const okId = v => typeof v === 'string' && !!v && !/['"<>&\\\s]/.test(v);
 const hintLvOf = s => { const v = s && s.hintLv; return v === 'wait' ? 'fade' : (v === 'strong' || v === 'off') ? v : 'normal'; };
 /* ver 179 학생 사진(문장제 접시 이름표): 128px JPEG data URL. 서버에서 온 값도 img src에 그대로 들어가므로 모양을 검사한다(아니면 빈 값) */
 const okPhoto = v => typeof v === 'string' && v.length < 60000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(v) ? v : '';
@@ -2939,27 +2947,40 @@ const rowToSession = r => r && { id: r.id, classCode: r.class_code, studentId: r
 const sessionToRow = s => ({ id: s.id, class_code: s.classCode, student_id: s.studentId, sdate: s.sdate, level_id: s.levelId, level_name: s.levelName, total: s.total, first_try: s.firstTry, hint_used: s.hintUsed, duration_ms: s.durationMs, items: s.items, finished_at: s.finishedAt });
 
 /* ---- 오프라인 큐 ---- */
-function enqueue(job) { const q = lsGet('queue', []); q.push(job); lsSet('queue', q); }
-async function flushQueue() {
+/* ver 207(Codex 리뷰): ① 한 번에 하나만 돈다(flushP 줄 세우기) — online 이벤트·30초 타이머·쓰기가 겹쳐 같은 일을 두 번 보내지 않게
+   ② 보내는 동안 새로 쌓인 일(대기열 뒤쪽)을 지키고 저장 — 옛 코드는 처음 읽은 목록으로 통째 덮어 새 기록을 지웠다
+   ③ 서버가 거절한 일(4xx)을 버리지 않고 queueDead에 보관(408·429는 다시 보냄) — 옛 코드는 키 교체·서버 점검 때의 401·403도 버렸다
+   ④ 연결이 끊긴 것(HTTP 답이 아닌 실패)이면 거기서 멈추고 남은 일을 그대로 둠(순서 유지) */
+function enqueue(job) { const q = lsGet('queue', []); q.push(job); return lsSet('queue', q); }
+let flushP = Promise.resolve();
+function flushQueue() { return flushP = flushP.then(flushOnce, flushOnce); }
+async function flushOnce() {
   if (!IS_REMOTE() || !navigator.onLine) return;
-  let q = lsGet('queue', []); if (!q.length) return;
-  const rest = [];
-  for (const j of q) {
-    try { await sbFetch(j.method, j.path, j.body, j.code); }
-    catch (e) { if (String(e).includes('DB 4')) { /* 4xx: 재시도해도 실패 → 버림 */ } else rest.push(j); }
+  const q = lsGet('queue', []); if (!q.length) return;
+  const rest = [], dead = [];
+  for (let i = 0; i < q.length; i++) {
+    try { await sbFetch(q[i].method, q[i].path, q[i].body, q[i].code); }
+    catch (e) {
+      const m = /DB (\d{3})/.exec(String(e)), c = m ? +m[1] : 0;
+      if (!c) { rest.push(...q.slice(i)); break; }                       // 연결 실패 — 나머지는 다음에
+      (c >= 400 && c < 500 && c !== 408 && c !== 429 ? dead : rest).push(q[i]);
+    }
   }
-  lsSet('queue', rest);
+  lsSet('queue', rest.concat(lsGet('queue', []).slice(q.length)));
+  if (dead.length) lsSet('queueDead', lsGet('queueDead', []).concat(dead).slice(-200));
   syncBadge();
 }
 addEventListener('online', flushQueue);
 setInterval(flushQueue, 30000);
 function pendingCount() { return lsGet('queue', []).length; }
-function syncBadge() { const b = document.getElementById('syncbadge'); if (b) { const n = pendingCount(); b.textContent = n ? `⏳ 저장 대기 ${n}` : ''; } }
-/* 원격 쓰기: 성공하면 그대로, 실패하면 큐에 넣음(로컬 캐시는 항상 즉시 갱신) */
+function syncBadge() { const b = document.getElementById('syncbadge'); if (b) { const n = pendingCount(), d = lsGet('queueDead', []).length; b.textContent = (n ? `⏳ 저장 대기 ${n}` : '') + (d ? ` ⚠ 저장 실패 ${d}` : ''); } }
+/* 원격 쓰기(로컬 캐시는 항상 즉시 갱신) — ver 207: **대기열에 먼저 적고 나서 보낸다.** 옛 코드는 보내기에 실패했을 때만 대기열에 넣어서,
+   보내는 도중에 창을 닫으면 기록이 서버에도 대기열에도 없었다. 같은 id는 서버가 한 줄로 합치므로(merge-duplicates) 두 번 보내도 해가 없다.
+   저장 공간이 차서 대기열에 못 적으면 옛 방식대로 바로 보낸다 */
 async function sbWrite(method, path, body, code) {
-  if (!navigator.onLine) { enqueue({ method, path, body, code }); syncBadge(); return; }
-  try { await sbFetch(method, path, body, code); }
-  catch (e) { enqueue({ method, path, body, code }); syncBadge(); }
+  if (!enqueue({ method, path, body, code })) { try { await sbFetch(method, path, body, code); } catch (e) { } return; }
+  if (!navigator.onLine) { syncBadge(); return; }
+  await flushQueue();
 }
 
 /* =========================================================
@@ -2997,7 +3018,7 @@ const Store = {
         /* ver 179 사진: 서버에 photo 열이 아직 없으면(undefined) 이 기기에 둔 사진을 지키고, 열이 생긴 뒤 처음 읽을 때 못 올린 사진(photoPend)을 올린다 —
            안 그러면 SQL 실행 전에 등록한 사진이 실행 직후 서버의 빈 값에 덮여 사라진다 */
         const old = cache.students(code), pend = lsGet('photoPend', []);
-        const arr = mig((rows || []).map(rowToStudent)).map(s => {
+        const arr = mig((rows || []).filter(r => okId(r.id)).map(rowToStudent)).map(s => {
           const mine = okPhoto((old.find(o => o.id === s.id) || {}).photo);
           if (s.photo === undefined) s.photo = mine;
           else if (mine && pend.includes(s.id)) { s.photo = mine; lsSet('photoPend', lsGet('photoPend', []).filter(i => i !== s.id)); sbWrite('PATCH', 'students?id=eq.' + encodeURIComponent(s.id), { photo: mine }, code); }
@@ -3016,6 +3037,14 @@ const Store = {
   async updateStudent(st) {
     const arr = cache.students(st.classCode).map(x => x.id === st.id ? st : x); cache.setStudents(st.classCode, arr);
     if (IS_REMOTE()) await sbWrite('PATCH', 'students?id=eq.' + encodeURIComponent(st.id), studentToRow(st), st.classCode);
+  },
+  /* ver 207: 학생 화면의 저장 — 이 기기 캐시는 통째로, **서버에는 고른 열만**(cols = studentToRow의 열 이름). updateStudent는 줄 전체를 보내서,
+     교사가 다른 기기에서 방금 바꾼 단계·전략을 학생 기기의 옛 값이 덮었다. 교사 화면(09_teacher)은 지금처럼 updateStudent(교사가 정본) */
+  async patchStudent(st, cols) {
+    cache.setStudents(st.classCode, cache.students(st.classCode).map(x => x.id === st.id ? st : x));
+    if (!IS_REMOTE()) return;
+    const row = studentToRow(st), body = {}; cols.forEach(c => { if (c in row) body[c] = row[c]; });
+    if (Object.keys(body).length) await sbWrite('PATCH', 'students?id=eq.' + encodeURIComponent(st.id), body, st.classCode);
   },
   /* ver 179 학생 사진 — data = data URL(지우기는 ''). 저장됐으면 true(lsSet은 실패를 삼키므로 되읽어 확인) */
   async setPhoto(st, data) {
@@ -3044,7 +3073,11 @@ const Store = {
         if (opt.studentId) path += '&student_id=eq.' + encodeURIComponent(opt.studentId);
         if (opt.since) path += '&sdate=gte.' + opt.since;
         const rows = await sbFetch('GET', path, undefined, code);
-        return (rows || []).map(rowToSession);
+        const got = (rows || []).map(rowToSession), ids = new Set(got.map(s => s.id));
+        /* ver 207: 아직 못 보낸 회차(대기열에 남은 것)를 합친다 — 방금 끝낸 회차가 진급 판정·교사 화면에서 빠지지 않게 */
+        const pend = lsGet('queue', []).filter(j => j.method === 'POST' && j.path === 'sessions' && j.body && j.body.class_code === code && !ids.has(j.body.id)
+          && (!opt.studentId || j.body.student_id === opt.studentId) && (!opt.since || j.body.sdate >= opt.since)).map(j => rowToSession(j.body));
+        return pend.length ? pend.concat(got).sort((a, b) => (b.finishedAt || '').localeCompare(a.finishedAt || '')) : got;
       } catch (e) { }
     }
     let arr = cache.sessions(code).slice().reverse();
@@ -4303,19 +4336,37 @@ function warmAnswer(btn, ans) {
     else setTimeout(() => warm && renderWarmProblem(false), 350);
   } else { btn.classList.add('wrong'); btn.disabled = true; chime(false); }   // 힌트 없이 재시도(타임어택)
 }
-function saveResume() {
-  if (!current || !session || current.guest) return;   // 손님: 기록 저장 안 함
-  lsSet('resume:' + current.id, { date: todayStr(), items: session.items, idx: session.idx, levelId: session.levelId, levelName: session.levelName, log: session.log, startAt: session.startAt, retryQ: session.retryQ || [] });
+/* ver 207(Codex 리뷰): ① 끝난 회차(session.done)는 다시 저장하지 않는다 — 아니면 화면을 떠날 때의 저장이 지운 이어하기를 되살려 같은 회차가 두 번 저장된다
+   ② 지금 하고 있는 재도전(rt)을 큐 맨 앞에 넣어 저장 — 옛 코드는 큐에서 꺼낸 뒤 저장해서, 재도전 화면에서 닫으면 그 문제도 회차도 사라졌다
+   ③ withCur: 풀던 문제의 오답 수·힌트 단계·고른 오답(새 칸 cur — 옛 이어하기에는 없음). 홈으로 나가거나 화면이 가려질 때만 적는다(saveLeaving).
+      문제가 끝나 넘어가는 중(advancing)·재도전 중에는 그 값들이 앞 문제의 것이라 적지 않는다 */
+function saveResume(withCur) {
+  if (!current || !session || current.guest || session.done) return;   // 손님: 기록 저장 안 함
+  const cur = withCur && !advancing && !rt && session.idx < session.items.length ? { idx: session.idx, wc: wrongCount, hs: hintStage, wv: wrongVals.slice(0, 5), wt: wrongTags.slice(0, 6) } : null;
+  lsSet('resume:' + current.id, { date: todayStr(), items: session.items, idx: session.idx, levelId: session.levelId, levelName: session.levelName, log: session.log, startAt: session.startAt, retryQ: (rt ? [rt.oi] : []).concat(session.retryQ || []), cur });
 }
+function saveLeaving() { if ($('trail')) saveResume(true); }   // 문제 화면(징검다리 #trail이 있는 화면)에 있을 때만 — 달력·교사 화면·도전·워밍업·재도전에서는 앞서 적은 것을 그대로 둔다
+/* 마지막 문제까지 다 풀고 재도전도 없는데 아직 마무리 전(칭찬 말이 나오는 3~4초)인가 */
+function sessionOver() { return !!(current && session && !session.done && !rt && session.idx >= session.items.length && !(session.retryQ || []).length); }
+/* 창을 닫거나 앱을 내릴 때: 다 푼 회차는 그 자리에서 마무리한다(finishSession은 기다림 없이 기기와 대기열에 적는다) — 이어하기에만 남기면 그날 다시 열지 않을 때 회차가 사라진다 */
+function leavePage() { if ($('trail') && sessionOver()) finishSession(); else saveLeaving(); }
+addEventListener('pagehide', leavePage);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leavePage(); });
 function clearResume() { if (current) lsDel('resume:' + current.id); }
 function tryResume() {
   if (!current) return false;
   const r = lsGet('resume:' + current.id, null);
-  /* 재도전 큐만 남은 상태(문제는 다 풀었음)도 이어하기 대상 — 아니면 그날 기록 전체가 유실 */
-  if (r && r.date === todayStr() && (r.idx < r.items.length || (r.retryQ && r.retryQ.length)) && !r.items.some(it => it.type === 'clock' && !it.group)) {   // v129: 옛 시계 단계(185~215, group 없음) 이어하기는 버림
+  /* 재도전 큐만 남은 상태(문제는 다 풀었음)도 이어하기 대상 — 아니면 그날 기록 전체가 유실.
+     ver 207: **다 풀고 재도전도 없는 상태도 받는다**(바로 마무리로) — 마지막 문제를 맞힌 직후 칭찬 말 사이에 닫으면 이 상태만 남는데, 옛 조건은 이것을 버려 회차가 통째로 사라졌다.
+     이어하기는 회차를 저장한 뒤에 지우므로(finishSession), 남아 있다는 것은 아직 저장되지 않았다는 뜻 */
+  if (r && r.date === todayStr() && Array.isArray(r.items) && r.items.length && !r.items.some(it => it.type === 'clock' && !it.group)) {   // v129: 옛 시계 단계(185~215, group 없음) 이어하기는 버림
     session = { items: r.items, idx: r.idx, levelId: migrateLv(r.levelId), levelName: r.levelName, log: r.log || [], startAt: r.startAt || Date.now(), retryQ: r.retryQ || [] };
-    if (session.idx < session.items.length) renderProblem(); else advanceProblem();
-    speak('이어서 해 볼까요?');
+    if (session.idx < session.items.length) {
+      renderProblem();
+      const c = r.cur;   // ver 207: 풀던 문제의 오답 수·힌트 단계를 되살림(renderProblem이 0으로 돌린 뒤) — 틀린 뒤 홈 → 이어하기로 처음 푸는 문제가 되던 것
+      if (c && c.idx === session.idx) { wrongCount = c.wc | 0; hintStage = c.hs | 0; wrongVals = Array.isArray(c.wv) ? c.wv : []; wrongTags = Array.isArray(c.wt) ? c.wt : []; }
+      speak('이어서 해 볼까요?');
+    } else advanceProblem();   // 재도전 또는 마무리 — 그쪽이 제 말을 한다
     return true;
   }
   return false;
@@ -4328,7 +4379,7 @@ const hasVMode = p => !!p && p.type !== 'carry' && p.type !== 'clock' && !EARLY_
 function studyNav() {
   const who = rt ? '💪 아까 문제, 한 번 더!'                      // 재도전 화면도 같은 네비(v107, 사용자 지시) — 이전·다시·다음은 rt 분기
     : current && current.guest ? '🎈 손님 · 기록 저장 안 함'
-    : current ? `${schoolShort(klass && klass.school)} ${esc(current.name)}`.trim() : '';
+    : current ? `${esc(schoolShort(klass && klass.school))} ${esc(current.name)}`.trim() : '';   // ver 207: 학교 이름도 esc(서버에서 온 글)
   /* ver 186: 학생 이름 = 교사 지름길(09_teacher teacherQuick — 비밀번호 뒤 이 학생 상세). 손님·재도전 화면은 글자 그대로 */
   return `${!rt && current && !current.guest ? `<button class="nav-student" onclick="teacherQuick()" title="선생님 — 이 학생 설정 열기">🧑‍🎓 ${who}</button>` : `<span class="nav-student">${rt ? '' : '🧑‍🎓 '}${who}</span>`}
     <button class="home" onclick="goHome()">🏠 홈</button>
@@ -4391,6 +4442,7 @@ function helpHint() {
 }
 function renderProblem() {
   wrongCount = 0; wrongVals = []; wrongTags = []; locked = false; guide = null; mguide = null; cadd = null; curCirc = null; itemStart = Date.now();
+  advancing = false;                                        // ver 207: 새 문제를 그렸으면 「넘어가는 중」 끝 — 단계 바꾸기 등으로 새로 그린 뒤 도착한 옛 타이머(nextStep)는 아무것도 안 함
   retryArm = false; rt = null;                             // ③(v100) 재도전 예약·상태 초기화
   hintStage = 0;                                           // ①(v106) 힌트 실측 초기화
   /* 낮은 단계(5 이하 연산)는 문제부터 그림+식(CRA 구체물, 토도 B레벨) — 뺄셈 뒷수는 회색(제거 의미) */
@@ -4695,7 +4747,8 @@ function fillSlot(slot, ans) {
 let wrongVals = [];
 let wrongTags = [];   // v124: 오답마다 오류 태그(받아올림 큐브 carryDiag) — 기록 item.tags(선택 필드, 구 기록은 없음)
 function logItem() {
-  const p = session.items[session.idx];
+  const p = session.items[session.idx], had = session.log[session.idx];
+  if (had && !had.skipped) return;   // ver 207(사용자 결정): 「◀ 이전」으로 돌아와 다시 푼 문제는 처음 푼 기록을 그대로 둔다(건너뛴 기록만 덮음 — ver 176 logSkip과 같은 규칙). 옛 코드는 오답·힌트 기록을 「한 번에 정답」으로 덮었다
   /* hint = 실제 실행된 힌트 단계(v106 ① — 구 기록은 오답 수 기반이라 fade에서 과대 표기됐다) */
   session.log[session.idx] = { q: qStr(p), ans: p.type === 'mulpick' ? p.a * p.b : p.ans, wrongs: wrongCount, hint: hintStage, ms: Date.now() - itemStart, given: wrongVals.slice(0, 5) };
   if (NB_CMP.has(p.type)) Object.assign(session.log[session.idx], nbCmpLog(p, wrongVals));   // ver 201 수 기초 크기 비교: 답·고른 값을 단추 번호가 아니라 수로
@@ -4704,7 +4757,14 @@ function logItem() {
 /* 문제 하나 끝(정답) — 기록·다음 칸·모험 길·별 주머니·연속 정답 보너스를 한곳에서(v155).
    ver 175: 정답 경로마다 따로 하던 것을 모음 — afterCorrectSpeak·자유 가르기 등은 보너스·징검다리 갱신이 빠져 있었음 */
 function markSolved() {
-  logItem(); session.idx++; saveResume();
+  /* ver 207: ① 「넘어가는 중」 표시를 여기서 켠다 — 자리별 입력 끝(finishColumnAdd)은 안 켜서 칭찬 말 동안 「건너뛰기」가 한 문제를 더 넘겼다
+     ② 재도전 등록을 이어하기 저장 앞으로(옛 자리는 nextStep — 저장보다 늦어, 그 사이에 닫으면 재도전이 빠졌다) */
+  const p = session.items[session.idx];
+  advancing = true;
+  logItem();
+  if ((retryArm || wrongCount >= 2) && p && p.type === 'binary' && !(session.retryQ || []).includes(session.idx)) (session.retryQ = session.retryQ || []).push(session.idx);
+  retryArm = false;
+  session.idx++; saveResume();
   if (sessionStreak() > 0 && sessionStreak() % 3 === 0) { session.bonus = (session.bonus || 0) + 1; refreshAdventure(true); buddySay('3번 연속! 별 하나 더!'); } else { refreshAdventure(false); buddySay(session.log[session.idx - 1] && session.log[session.idx - 1].wrongs === 0 ? '잘했어요!' : '같이 해냈어요!'); }
 }
 function afterCorrect(ms) {
@@ -4715,11 +4775,9 @@ function afterCorrect(ms) {
    오답 2회 이상으로 끝난(보기 소거로 마지막 버튼만 남은) 연산 문제는 큐에 모아 두고,
    **오늘 문제를 다 푼 뒤** 동형 문제를 숫자패드로 스스로 푼다(사용자 지시 — 흐름 중간 난이도 급변 방지) */
 function nextStep() {
+  if (!advancing) return;   // ver 207: 그 사이 홈으로 나갔거나(goHome) 다른 문제를 새로 그렸으면(renderProblem) 늦은 타이머는 아무것도 안 함 — 달력 위에 문제를 그리던 것
   advancing = false;
-  const p = session && session.items[session.idx - 1];
-  if ((retryArm || wrongCount >= 2) && p && p.type === 'binary') (session.retryQ = session.retryQ || []).push(session.idx - 1);
-  retryArm = false;
-  advanceProblem();
+  advanceProblem();         // 재도전 등록은 markSolved로 옮김(ver 207)
 }
 function advanceProblem() {
   if (session.idx < session.items.length) { renderProblem(); return; }
@@ -4975,7 +5033,7 @@ function rtFollowKey(k) {
 }
 function finishRetry(n, msg) {
   const it = session.log[rt.oi]; if (it) it.retry = n;
-  saveResume(); rt = null;
+  rt = null; saveResume();   // ver 207: 끝난 재도전은 큐에 다시 넣지 않게 rt를 먼저 비움(saveResume이 진행 중인 재도전을 큐 앞에 넣는다)
   const s = $('qslot'); if (s) { s.classList.add('answered'); celebrate(s); }
   chime(true);
   let moved = false; const go = () => { if (moved) return; moved = true; setTimeout(advanceProblem, 800); };
@@ -7139,14 +7197,22 @@ function animateStep(p, step) {
 /* =========================================================
    세션 이동·전환·종료
    ========================================================= */
-function goHome() { cadd = null; guide = null; mguide = null; rt = null; if (current) renderCalendar(false); else renderStart(); }   // 진행 중 힌트 상태 해제(v107)
-function prevProblem() { if (rt) return; if (session.idx > 0) { session.idx--; renderProblem(); } }   // 재도전 화면: 이전 문제 없음
+function goHome() {
+  /* ver 207: ① 나가기 전에 풀던 문제의 오답 수·힌트 단계를 이어하기에 적는다 ② 「넘어가는 중」을 꺼서 늦은 타이머(nextStep)가 달력 위에 문제를 그리지 않게 한다
+     ③ 그 타이머가 하던 마무리는 여기서 — 마지막 문제까지 다 풀고 재도전도 없으면(칭찬 말 사이에 홈을 누른 경우) 회차를 저장하고 달력으로 */
+  saveLeaving();
+  const over = sessionOver();
+  advancing = false; cadd = null; guide = null; mguide = null; rt = null;
+  if (over) { finishSession(); return; }
+  if (current) renderCalendar(false); else renderStart();   // 진행 중 힌트 상태 해제(v107)
+}
+function prevProblem() { if (rt || advancing) return; if (session.idx > 0) { session.idx--; renderProblem(); } }   // 재도전 화면: 이전 문제 없음
 let advancing = false;   // v164: 정답 처리 뒤 다음 문제로 넘어가는 중(그 사이 「다음」은 무시)
 function nextProblem() {
   if (rt) { rt = null; advanceProblem(); return; }        // 재도전 건너뛰기 → 남은 재도전 또는 세션 마무리
   if (freeSt && freeSt.rec && freeSt.p === session.items[session.idx]) { freeNext(); return; }   // ver 176 자유 가르기: 다 나눈 뒤(단추 대기·다르게 나누기 중)엔 무응답이 아니라 「다음」
   if (advancing) return;
-  logSkip(); session.idx++; saveResume(); if (session.idx >= session.items.length) finishSession(); else renderProblem();   // v164: 「다음」은 정답이 아니라 무응답(사용자 지시)
+  logSkip(); session.idx++; saveResume(); advanceProblem();   // ver 207: 마지막 문제를 건너뛰어도 모아 둔 재도전을 거친다(옛 코드는 바로 finishSession)   // v164: 「다음」은 정답이 아니라 무응답(사용자 지시)
 }
 /* v164 무응답 기록 — wrongs -1·skipped: 첫 시도 정답(wrongs 0)으로 세지 않고, 대시보드에서 오류로도 세지 않는다. 다시 돌아와 답하면 덮어씀.
    ver 176: 이미 답한 문제로 ◀ 돌아와 건너뛰면 그 답 기록을 그대로 둠(무응답으로 덮던 것) */
@@ -7180,17 +7246,18 @@ async function checkPromotion() {
     .sort((a, b) => (b.finishedAt || '').localeCompare(a.finishedAt || ''));
   /* ver 175: 「도와줘」 2차까지 받고 오답 없이 푼 문제는 진급의 첫 시도 정답에서 뺌(시계 칸 승급과 같은 규칙, 점수 화면은 그대로).
      받아올림 큐브(181~184)·받아내림 큐브(241~244, ver 180·181)는 결정대로 빼지 않음. 문항 기록이 없는 옛 세션은 저장된 firstTry 그대로 */
-  const indep = s => ![181, 182, 183, 184, 241, 242, 243, 244, 251, 252].includes(s.levelId) && Array.isArray(s.items) && s.items.length
-    ? s.items.filter(it => it && it.wrongs === 0 && !(it.hint >= 2)).length : s.firstTry;
-  const ok = s => s && (indep(s) / s.total) >= .8;
-  if (ok(ss[0]) && ok(ss[1])) { current.level = nx; await Store.updateStudent(current); return 2; }
+  /* ver 207(사용자 결정): 도와줘를 받은 문제는 1차 단서만 받았어도 독립 정답이 아니다 — 세는 법은 02_store indepCount 한곳(큐브 예외·옛 회차 포함) */
+  const ok = s => s && (indepCount(s) / s.total) >= .8;
+  if (ok(ss[0]) && ok(ss[1])) { current.level = nx; await Store.patchStudent(current, ['level']); return 2; }   // ver 207: 단계 열만 보냄
   return ok(ss[0]) ? 1 : 0;
 }
 async function finishSession() {
+  if (session.done) return;   // ver 207: 한 회차는 한 번만 마무리
+  session.done = true;
   const t = todayStr();
   const log = session.log.filter(Boolean);
   const got = log.filter(it => it.wrongs === 0).length;
-  clearResume();
+  if (current.guest) clearResume();
   chantAfterSession(session.items, log);   // v161
   if (current.guest) {                                  // 손님: 달력 도장·세션 기록 없이 점수만
     lastScore = { got, total: session.items.length, promo: 0, levelName: levelById(current.level).name };
@@ -7200,8 +7267,9 @@ async function finishSession() {
   }
   if (!current.completedDates.includes(t)) current.completedDates.push(t);
   current.lastAccess = new Date().toISOString();
-  await Store.updateStudent(current);
-  await Store.saveSession({
+  /* ver 207(Codex 리뷰): 회차 기록과 도장을 이 기기와 대기열에 **먼저** 적고(두 호출 모두 기다림 없이 바로 적힌다) 나서 이어하기를 지운다.
+     옛 순서(이어하기 지움 → 학생 저장 응답 기다림 → 회차 저장)는 그 사이에 창을 닫으면 도장만 남고 회차가 없었다. 학생 줄은 도장·마지막 접속 열만 보낸다 */
+  const w1 = Store.saveSession({
     id: uid(), classCode: current.classCode, studentId: current.id, sdate: t,
     levelId: session.levelId, levelName: session.levelName,
     total: session.items.length, firstTry: got,
@@ -7209,6 +7277,9 @@ async function finishSession() {
     durationMs: Date.now() - session.startAt,
     items: log, finishedAt: new Date().toISOString(),
   });
+  const w2 = Store.patchStudent(current, ['completed_dates', 'last_access']);
+  clearResume();
+  await w1; await w2;
   const promo = await checkPromotion();
   if (typeof carryAdapt === 'function') await carryAdapt(session.levelId, got, session.items.length);   // v125 받아올림 큐브: 80%↑면 일의 자리 하나 작아짐
   if (typeof borrowAdapt === 'function') await borrowAdapt(session.levelId, got, session.items.length);   // ver 180 받아내림 큐브: 80%↑면 빼는 수 한 칸(ver 182: 9 → 8 → 7 → 6 → 무작위)
@@ -7271,7 +7342,7 @@ async function chooseLevel(id, rung) {
       if (current.guest) clockPick = { [g]: r };   // 손님: 세션 칸(clockSess.rungs)은 새 세션마다 새로 만들어지므로 고른 칸을 따로 들고 가 세션 생성 때 넣음
       else { const R = clockRungs(); R[g] = r; if (g === 'face') R._bh = R._bm = 0; }
     }
-    current.level = id; if (!current.guest) await Store.updateStudent(current);
+    current.level = id; if (!current.guest) await Store.patchStudent(current, ['level', 'strat']);   // ver 207: 단계와 시계 칸(strat)만
   }
   closeModal(); clearResume(); startSession();
 }
@@ -7375,9 +7446,9 @@ function renderCalendar(justFinished, keepMonth) {
   document.querySelectorAll('#stage .grpring, #stage .gbox').forEach(e => e.remove());   // 마지막 문제의 힌트 잔여물 정리(노란 묶음이 완료 화면에 남던 버그)
   if (!keepMonth) { const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); }
   const now = new Date(); const atCurrent = (calY > now.getFullYear()) || (calY === now.getFullYear() && calM >= now.getMonth());
-  const resumable = !!(current && (() => { const r = lsGet('resume:' + current.id, null); return r && r.date === todayStr() && r.idx < r.items.length; })());
+  const resumable = !!(current && (() => { const r = lsGet('resume:' + current.id, null); return r && r.date === todayStr() && Array.isArray(r.items) && r.items.length; })());   // ver 207: 재도전만 남았거나 다 풀고 마무리만 남은 회차도 이어하기(06_study tryResume과 같은 조건)
   setNav(`<button class="home" onclick="renderCalendar(false)">🏠 홈</button>
-          <button class="next" onclick="${resumable ? 'tryResume()' : 'startSession()'}">${resumable ? '▶ 이어하기' : '➕ 더하기'}</button>
+          <button class="next" onclick="${resumable ? 'tryResume() || startSession()' : 'startSession()'}">${resumable ? '▶ 이어하기' : '➕ 더하기'}</button>
           <button class="quit" onclick="logoutStudent()">🚪 나가기</button>
           <button class="set" onclick="openSettings()" title="설정" aria-label="설정">⚙️</button>`);
   /* 손님: 저장되는 진도가 없어 달력이 무의미 → 점수·안내만 보여주고 단계 다시 고르기 */
@@ -7563,7 +7634,7 @@ async function pickStudent(id) {
   const s = students.find(x => x.id === id); if (!s) { renderStudentPick(); return; }
   current = s; device.lastStudentId = id; saveDevice();
   current.lastAccess = new Date().toISOString();
-  await Store.updateStudent(current);
+  await Store.patchStudent(current, ['last_access']);   // ver 207: 마지막 접속 열만(줄 전체를 보내면 교사가 다른 기기에서 바꾼 설정을 덮는다)
   speak(`${current.name} 어린이, 반가워요!`);
   if (tryResume()) return;
   if (current.completedDates.includes(todayStr())) renderCalendar(false);
@@ -7625,7 +7696,7 @@ const ERR_TIP = {
 /* ④(v102) 부주의 보수화 — 빠른 오답은 '개념은 아는데 급했다'가 성립할 때만(첫 시도 정답률 70%↑) 부주의로 센다 */
 function errAccuracy(win) {
   let ft = 0, tot = 0;
-  win.forEach(ss => (ss.items || []).forEach(it => { if (!it) return; tot++; if (it.wrongs === 0) ft++; }));
+  win.forEach(ss => (ss.items || []).forEach(it => { if (!it) return; tot++; if (indepItem(it)) ft++; }));   // ver 207: 독립 정답(도와줘 없이)
   return tot >= 10 && ft / tot >= 0.7;
 }
 /* 문항 1개 → 오류 유형 키 배열(오답 값마다 최대 1개) */
@@ -7705,7 +7776,7 @@ function frustSignal(sessions, s) {
   const ss = sessions.filter(x => !/^⚡/.test(x.levelName || '') && (x.total || 0) >= 3)
     .sort((a, b) => (b.finishedAt || '').localeCompare(a.finishedAt || ''));
   if (ss.length < 2) return null;
-  const r = x => (x.firstTry || 0) / x.total;
+  const r = x => indepCount(x) / x.total;   // ver 207: 독립 정답 기준(02_store indepCount)
   if (r(ss[0]) >= .4 || r(ss[1]) >= .4) return null;
   if (ss[0].levelId && migrateLv(ss[0].levelId) !== migrateLv(s.level)) return null;   // ver 187: 그 뒤 단계를 바꿨으면(낮췄든 올렸든) 지난 단계의 신호 — 카드 배지·「한 단계 낮추기」가 이미 한 일을 또 권하지 않게
   let i = LEVEL_ORDER.indexOf(migrateLv(s.level)) - 1;
@@ -7756,7 +7827,8 @@ function renderClassCreate() {
       <button class="btn btn--gray" onclick="renderTeacherLogin()">← 돌아가기</button>
     </div>
     <p class="note">만들면 6자리 <b>교실 코드</b>가 생겨요. 학생들은 이 코드로 들어옵니다.<br>
-    학생 개인정보 보호를 위해 이름은 별명·이니셜 사용을 권합니다.</p>
+    학생 개인정보 보호를 위해 이름은 별명·이니셜 사용을 권합니다.<br>
+    교실 코드를 아는 사람은 이 교실의 학생 이름·학습 기록·사진을 보고 고칠 수 있어요. 코드는 우리 반 학생과 보호자에게만 알려 주세요.</p>
   </div>`;
 }
 async function createClass() {
@@ -7798,7 +7870,7 @@ async function renderDashboard() {
   const doneToday = students.filter(s => (s.completedDates || []).includes(t)).length;
   const cards = students.map(r => {
     const ss = sessions.filter(s => s.studentId === r.id), sw = ss.filter(s => s.sdate >= week);
-    const rate = pct(sw.reduce((a, s) => a + (s.firstTry || 0), 0), sw.reduce((a, s) => a + (s.total || 0), 0));
+    const rate = pct(sw.reduce((a, s) => a + indepCount(s), 0), sw.reduce((a, s) => a + (s.total || 0), 0));
     const onT = (r.completedDates || []).includes(t), fr = frustSignal(ss, r);
     const last7 = [...Array(7)].map((_, i) => `<i class="${(r.completedDates || []).includes(daysAgoStr(6 - i)) ? 'on' : ''}"></i>`).join('');
     return `<button class="scard${fr ? ' warn' : ''}" onclick="renderStudentDetail('${r.id}','sum')">
@@ -8100,17 +8172,17 @@ async function renderStudentDetail(id, tab) {
   const sessions = await Store.listSessions(klass.code, { studentId: id });
   const week = daysAgoStr(6);
   const sw = sessions.filter(x => x.sdate >= week);
-  const rate7 = pct(sw.reduce((a, x) => a + (x.firstTry || 0), 0), sw.reduce((a, x) => a + (x.total || 0), 0));
+  const rate7 = pct(sw.reduce((a, x) => a + indepCount(x), 0), sw.reduce((a, x) => a + (x.total || 0), 0));
   const mkSess = x => {
     const items = (x.items || []).map(it =>
       `<tr class="itemrow"><td>${esc(it.q)} = ${it.ans}</td>
-        <td>${it.skipped || it.wrongs < 0 ? `<span class="tag dim">무응답${it.given && it.given.length ? ` (오답 ${it.given.length}회 뒤)` : ''}</span>` : it.wrongs === 0 ? (isSlowItem(it) ? '<span class="tag mid">🐢 맞았지만 느림</span>' : '<span class="tag on">한 번에 정답</span>') : `<span class="tag low">오답 ${it.wrongs}회</span>`}${Array.isArray(it.tags) && it.tags.length ? ` <span class="dim">${[...new Set(it.tags)].map(t => CARRY_TAG_KO[t] || CLOCK_TAG_KO[t] || t).join(' · ')}</span>` : ''}${it.ways ? ` <span class="dim">나눈 방법 ${it.ways}가지</span>` : ''}</td>
+        <td>${it.skipped || it.wrongs < 0 ? `<span class="tag dim">무응답${it.given && it.given.length ? ` (오답 ${it.given.length}회 뒤)` : ''}</span>` : it.wrongs === 0 ? (it.hint ? '<span class="tag mid">도움받아 정답</span>' : isSlowItem(it) ? '<span class="tag mid">🐢 맞았지만 느림</span>' : '<span class="tag on">한 번에 정답</span>') : `<span class="tag low">오답 ${it.wrongs}회</span>`}${Array.isArray(it.tags) && it.tags.length ? ` <span class="dim">${[...new Set(it.tags)].map(t => esc(CARRY_TAG_KO[t] || CLOCK_TAG_KO[t] || t)).join(' · ')}</span>` : ''}${it.ways ? ` <span class="dim">나눈 방법 ${it.ways}가지</span>` : ''}</td>
         <td>${it.hint ? (it.hint >= 2 ? '정답까지 유도' : '단서 힌트') : '—'}${retryTag(it)}</td>
         <td>${it.ms ? Math.round(it.ms / 1000) + '초' : '—'}</td></tr>`).join('');
     const nSlow = (x.items || []).filter(isSlowItem).length;
     return `<details class="sess">
       <summary><b>${x.sdate}</b> · ${esc(x.levelName || ('단계 ' + x.levelId))} ·
-        <span class="tag ${x.firstTry === x.total ? 'on' : 'mid'}">⭐ ${x.firstTry} / ${x.total}</span> ·
+        <span class="tag ${indepCount(x) === x.total ? 'on' : 'mid'}" title="오답 없이, 도와줘 없이 맞힌 문제">⭐ 스스로 ${indepCount(x)} / ${x.total}</span> ·
         힌트 ${x.hintUsed || 0}문제${nSlow ? ` · <span class="tag mid">🐢 느림 ${nSlow}</span>` : ''} · ${fmtDur(x.durationMs)}</summary>
       <table class="itemtbl"><thead><tr><th>문제</th><th>결과</th><th>힌트</th><th>시간</th></tr></thead><tbody>${items}</tbody></table>
     </details>`;
@@ -8320,7 +8392,8 @@ function renderClassSettings() {
       <button class="btn btn--gray btn-sm" style="font-weight:800" onclick="copyInvite()">🔗 초대 링크</button>
     </div>
     <p class="note">저장 방식: <b>${Store.mode() === 'remote' ? '온라인(Supabase) — 모든 기기에서 함께 보여요' : '이 기기에만 저장 — 온라인 설정은 설계.md 6장 참고'}</b><br>
-    민감한 개인정보(주민번호·연락처 등)는 절대 입력하지 마세요.</p>
+    민감한 개인정보(주민번호·연락처 등)는 절대 입력하지 마세요.<br>
+    교실 코드를 아는 사람은 이 교실의 학생 이름·학습 기록·사진을 보고 고칠 수 있어요(선생님 비밀번호는 이 기기의 선생님 화면을 잠그는 용도예요). 코드는 우리 반 학생과 보호자에게만 알려 주세요.</p>
   </div>`;
 }
 async function saveClassSettings() {
@@ -9711,7 +9784,7 @@ function omUpdate() {
   chime(true); celebrate($('omrow'));
   markSolved();
   let done = false;
-  const go = () => { if (done) return; done = true; if (session.idx >= session.items.length) finishSession(); else renderProblem(); };
+  const go = () => { if (done) return; done = true; nextStep(); };   // ver 207: 다른 정답 경로와 같은 길(nextStep — 넘어가는 중 표시를 끄고, 마지막 문제면 재도전·마무리)
   speak('접시마다 하나씩, 골고루 나눴어요. ' + praise(), () => setTimeout(go, 700));
   setTimeout(go, lastSpeakMs + 1200);   // 보루(발화 끝 이벤트가 안 올 때만)
 }
@@ -10779,7 +10852,7 @@ function carryNextU(u, got, total) { return total >= 3 && got / total >= .8 && u
 async function carryAdapt(levelId, got, total) {
   if (!current || current.guest || ![181, 182, 183].includes(levelId)) return 0;
   const nu = carryNextU(carryU(current), got, total); if (nu == null) return 0;   // ver 175: 0(랜덤)도 저장 — 옛 `!nu`는 1에서 멈췄음
-  (current.strat || (current.strat = {})).carryU = nu; await Store.updateStudent(current); return nu;
+  (current.strat || (current.strat = {})).carryU = nu; await Store.patchStudent(current, ['strat']); return nu;   // ver 207: 전략 열만
 }
 /* 생성기 — a = 10t + u(t 1~8 — ver 185부터 그 안에서 교사가 정한 범위 carryT). u ≥ 1이면 b = 10 − u(일의 자리 답 0), u = 0(랜덤)이면 u 1~9·b는 10−u~9(받아올림 보장). 01_levels 181~184가 noRep으로 감싸 호출.
    free(184)는 학생이 놓은 뒤 carryFreeDone이 수를 채움 */
@@ -11385,7 +11458,7 @@ const clockRungOf = (rungs, g) => { const rs = CLOCK_GROUPS[CLOCK_GROUPS[g].foll
 /* ver 171: 분 사다리 앞 단계가 2 → 22개로 늘어남 — 옛 저장값(_bm 2~6 = 넣기 단계)을 새 번호(22~26)로 한 번만 옮긴다(_bv = 사다리 판 번호). 눈금 세기(0·1)는 그대로 */
 function clockBmFix(r) { if (r && !r._bv) { if ((+r._bm | 0) >= 2) r._bm = (+r._bm | 0) + 20; r._bv = 2; } return r; }
 function clockRungs() { if (!current || current.guest) return clockSessState().rungs; const st = current.strat || (current.strat = {}); return clockBmFix(st.clock || (st.clock = {})); }
-async function clockSaveRungs() { if (current && !current.guest) await Store.updateStudent(current); }
+async function clockSaveRungs() { if (current && !current.guest) await Store.patchStudent(current, ['strat']); }   // ver 207: 전략 열만(직접 고친 줄 — 다시 생성하면 사라짐)
 function clockDayLen() { const r = clockRungOf(current && !current.guest ? (current.strat && current.strat.clock) || {} : clockPick, 'day'); return clockDayUnitLen(r.unit); }   // 하루 일과 세션 문제 수 = 지금 칸의 장면 수(06_study startSession). 손님은 단계 창에서 고른 칸(v169), 없으면 첫 칸
 function clockRungName(s, levelId) { const l = levelById(levelId), r = l && l.group ? clockRungOf((s.strat || {}).clock || {}, l.group) : null; return r ? ' · ' + r.label : ''; }   // 대시보드 "바늘 돌리기 · 30분"
 function clockFace(p) {
@@ -12678,7 +12751,7 @@ const borrowNextB = (b, got, total) => total >= 3 && got / total >= .8 && b > 0 
 async function borrowAdapt(levelId, got, total) {
   if (!current || current.guest || !BORROW_IDS.includes(levelId)) return null;
   const nb = borrowNextB(borrowB(current), got, total); if (nb == null) return null;
-  (current.strat || (current.strat = {})).borrowB = nb; await Store.updateStudent(current); return nb;
+  (current.strat || (current.strat = {})).borrowB = nb; await Store.patchStudent(current, ['strat']); return nb;   // ver 207: 전략 열만
 }
 /* 생성기 — a = 10t + u(t 2~9 — ver 184부터 그 안에서 교사가 정한 범위 borrowT), u < b ≤ 9(답의 십 자리 1 이상·일 자리 1 이상). 칸 9·8·7·6은 몇십 − b, 0은 u 0~8·b u+1~9. 01_levels가 noRep으로 감싸 호출.
    kind 기본 expr. free(244)는 학생이 놓은 뒤 14_carry carryFreeDone이 수를 채움 */
