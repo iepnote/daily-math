@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 매일매일 수학 · ver 207 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
+<!-- 매일매일 수학 · ver 208 · 단일 파일 앱(docs/index.html 을 직접 수정) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2267,6 +2267,40 @@ body{ word-break:keep-all; overflow-wrap:break-word; }
 .btn.h3add.o{ background:#FDECEA; color:#C62828; box-shadow:inset 0 0 0 3px #E53935, 0 4px 0 #EBC4C0; }
 .h3target{ font-size:3rem; letter-spacing:.03em; line-height:1; }
 .h3target .h3dh{ color:#2E7D32; } .h3target .h3dt{ color:#1565C0; } .h3target .h3do{ color:#C62828; }
+/* =========================================================
+   ver 208 자릿값 다리 · 십 막대 묶기(269·271과 272·273의 첫 문제, 19_bundle) — 왼쪽부터 있던 막대 · 틀(열 칸) · 낱개 칸 · 묶기 단추.
+   틀과 막대는 크기가 같다(안쪽 34×270, 한 칸 27px) — 묶으면 틀이 그 자리에서 막대가 되고(.tied), 풀면 낱개 열 개가 다시 보인다.
+   끌기·누르기는 266의 것을 함께 써서 틀·낱개 칸의 id가 h3Frame·h3Pool이다.
+   ========================================================= */
+.bdrow{ display:flex; align-items:flex-end; justify-content:center; gap:18px; min-height:286px; }
+.bdtens{ display:flex; align-items:flex-end; gap:10px; } .bdtens:empty{ display:none; }
+.bdq .bdtens .rod, .bdframe{ position:relative; flex:none; box-sizing:content-box; width:34px; height:270px; border:4px solid #1565C0; border-radius:8px; box-shadow:none; }
+.bdq .bdtens .rod, .bdframe.tied{ background-color:#1E88E5; background-image:repeating-linear-gradient(to bottom, transparent 0 25px, rgba(255,255,255,.75) 25px 27px); }
+.bdframe{ display:flex; flex-direction:column-reverse; align-items:center; border-style:dashed; border-color:#1E88E5; background-color:#EEF6FE;
+  background-image:repeating-linear-gradient(to bottom, transparent 0 25px, rgba(30,136,229,.3) 25px 27px); transition:background-color .35s; }
+.bdframe.over{ background-color:#D6E9FB; }
+.bdframe.tied{ border-style:solid; border-color:#1565C0; }
+.bdframe .cdot{ flex:none; width:21px; height:21px; margin:3px 0; transition:opacity .35s; }
+.bdframe.tied .cdot{ opacity:0; }
+.bdframe.need::before{ content:''; position:absolute; left:2px; right:2px; bottom:calc(var(--k, 0) * 27px + 1px); height:25px; border-radius:6px;
+  outline:3px solid var(--amber); animation:pulseSoft 1.1s ease-in-out infinite; }   /* 열 개가 안 됐는데 묶기를 누름 — 다음 빈칸 */
+.bdpool{ display:grid; grid-template-columns:repeat(5, 40px); grid-auto-rows:40px; gap:8px; align-content:end; justify-items:center; align-items:center;
+  box-sizing:content-box; min-height:250px; padding:10px 12px; border:3px solid #E53935; border-radius:14px; background:#FEF1EF;
+  touch-action:none; cursor:pointer; user-select:none; -webkit-user-select:none; }
+.bdpool .cdot{ width:36px; height:36px; }
+.bdpool .cdot.gone{ visibility:hidden; }
+.bdpool .cdot.lift{ z-index:60; filter:drop-shadow(0 8px 8px rgba(0,0,0,.3)); cursor:grabbing; }
+.bdpool.read{ cursor:default; touch-action:manipulation; }
+.bdside{ align-self:stretch; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:14px; min-width:160px; }
+.bdsum{ font-size:3.2rem; font-weight:800; line-height:1; color:var(--ink); }
+.btn.bdbtn{ min-width:160px; min-height:96px; padding:.3rem .6rem; font-size:1.5rem; font-weight:800; white-space:nowrap;
+  background:#E3F2FD; color:#1565C0; box-shadow:inset 0 0 0 3px #1E88E5, 0 4px 0 #BBD3EC; }
+.btn.bdbtn.ready{ animation:pulseSoft 1.1s ease-in-out infinite; }
+.bdq .tapped{ outline:4px solid var(--amber); outline-offset:2px; }
+.bdq [data-n]::after{ content:attr(data-n); position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:800; font-size:1.05rem; font-style:normal; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+.bdq .rod[data-n]::after, .bdframe[data-n]::after{ padding-bottom:27px; }   /* 막대의 수는 눈금 선이 아니라 칸 가운데에 */
+.study.calm .bdbtn.ready, .study.calm .bdframe.need::before{ animation:none; }
 /* 인쇄(267): 백 판(초록 네모, 다섯 개씩 두 줄) + 십 막대 + 낱개 + 답칸 */
 .wpv3q{ gap:5mm; }
 .wflats{ display:grid; grid-template-columns:repeat(5, 8mm); gap:1mm; }
@@ -2290,7 +2324,7 @@ const HWPX_TPL=[["mimetype", "YXBwbGljYXRpb24vaHdwK3ppcA=="], ["version.xml", "P
    - 비워 두면 "로컬 모드"(이 기기에만 저장, 즉시 사용 가능)
    자세한 설정 방법: 설계.md 6장 참고
    ========================================================= */
-const APP_VERSION = 'ver 207';   // v207(Codex 전체 리뷰 후속 — 설계_코덱스리뷰_수정.md, 사용자 승인): ① 마지막 문제 정답 직후·재도전 화면에서 닫아도 회차가 남음(다 푼 상태의 이어하기를 받아 마무리, 회차·도장을 기기와 대기열에 먼저 적고 이어하기를 지움, 서버 쓰기는 대기열에 먼저) ② 재도전 등록을 저장 앞으로·진행 중인 재도전도 저장 ③ 정답 뒤 「이전」·「홈」과 늦은 타이머가 엉키지 않음, 마지막 문제 건너뛰기도 재도전을 거침 ④ 오프라인 대기열: 겹쳐 돌지 않음·보내는 도중 쌓인 기록 보존·서버가 거절한 기록은 버리지 않고 보관(queueDead) ⑤ 학생 화면은 자기가 바꾼 열만 서버에 보냄(patchStudent — 교사가 다른 기기에서 바꾼 단계·전략을 덮지 않음) ⑥ 못 보낸 회차를 조회·진급에 합침 ⑦ 학교 이름·오류 꼬리표 esc, 이상한 학생 id 줄 버림 ⑧ 사용자 결정: 「이전」으로 돌아가 다시 풀어도 처음 기록 유지 · 풀던 문제의 오답 수·힌트 단계를 이어하기에 저장 · 독립 정답 = 오답 없이, 도와줘 없이(진급·교사 화면 정답률 — 큐브 열 단계와 학생이 보는 ⭐는 그대로). 15_clock.js는 직접 덧댐(clockSaveRungs 한 줄). / v206(사용자 지시 「충동탭 끄면 정답단추도 잠그지 말자. 피드백 끝나면 바로 잠금 풀어줘. 딜레이 있는 구간 전체 점검」): ① ⚙ 「충동 탭 막기」를 끄면 블록 계산(숫자 단추)과 시계(숫자판·바늘·확인·카드)도 오답 힌트 동안 잠그지 않는다 — 누르면 힌트를 끊고 받는다(세 번째 오답의 정답 공개는 그대로 잠금). ② 세어 주는 시연(speakSequence) 뒤의 잠금을 어림한 길이 + 0.5초가 아니라 말이 실제로 끝난 순간에 푼다(afterSequence) — 가상 화면에서 2~14초 남던 잠금이 0초. ③ 오답 피드백 말이 끊기면(🔊) 바로 푼다. ④ 늦게 온 보루 타이머가 다음 잠금·정답 칭찬 중의 잠금을 풀거나 보기를 한 번 더 섞던 것을 막음(판정 번호 fbTok). 15_clock.js는 생성물인데 직접 덧댐(「ver 206」 표시 줄) — 다시 생성하면 사라지므로 tests/v206_check.js가 잡는다. / v205(사용자 지시): ① 자리값 블록 만들기(128)의 − ＋ 단추를 96px → 52px로 줄임(「50 정도」). 기호 색은 자리 색(파랑·빨강) 대신 차분한 회색, 옅은 테두리와 낮은 그림자로 살짝 입체감. 누르는 자리는 둘레 8px씩 넓혀 68px. ② 자리값 블록 읽기(127)의 이름표 「십 막대 N개」「낱개 N개」를 두 상자 모두 바닥 한 줄에 맞춤(낱개 상자의 이름표가 가운데에 떠 있었음). style.css 만 고침.
+const APP_VERSION = 'ver 208';   // v208(자릿값 활동 개선 — 제안서 검토 뒤 사용자 결정 2026-12-21 「구간은 새 단계로, 구간 수는 5개로 · 묶기 방식은 제안대로 · 진급기준은 우선 그대로 · 십틀 위치는 앞으로」): ① 십틀 두 단계(138·139)를 진급 순서에서 자리값 앞으로(63·64번 → 46·47번) ② 새 단계 다섯(269~273, 화면 48~52번 · 새 모듈 19_bundle): 269 「십 막대 묶기 (낱개 열 개는 십)」 — 낱개를 열 칸 틀에 넣고 「묶기」 단추로 그 자리에서 십 막대, 회차 첫 문제는 묶기 → 풀어 보기 → 다시 묶기 · 270 「십몇 읽고 만들기」 · 271 「19에서 20 만들기」 · 272 「이십몇 읽고 만들기」(첫 문제 19 → 20, 12와 21 섞음) · 273 「50까지 읽고 만들기」(첫 문제 29 → 30 · 39 → 40 · 49 → 50). 270·272·273은 읽기와 만들기를 번갈아 내고 첫 짝은 같은 수 ③ 구간 단계의 읽기: 보기에 조각을 하나씩 센 수(막대 1 + 낱개 3 → 4), 이름표에 개수 숫자 없음, 막대를 짚으면 「십, 이십」. 127·128(이제 53·54번)은 그대로 — 다섯째 구간(10~99) ④ 말: 문장은 회차 첫 묶음 한 번, 그 뒤는 「십 막대 한 개!」·「낱개 열 개!」. 진급 기준·저장 방식은 그대로. / v207(Codex 전체 리뷰 후속 — 설계_코덱스리뷰_수정.md, 사용자 승인): ① 마지막 문제 정답 직후·재도전 화면에서 닫아도 회차가 남음(다 푼 상태의 이어하기를 받아 마무리, 회차·도장을 기기와 대기열에 먼저 적고 이어하기를 지움, 서버 쓰기는 대기열에 먼저) ② 재도전 등록을 저장 앞으로·진행 중인 재도전도 저장 ③ 정답 뒤 「이전」·「홈」과 늦은 타이머가 엉키지 않음, 마지막 문제 건너뛰기도 재도전을 거침 ④ 오프라인 대기열: 겹쳐 돌지 않음·보내는 도중 쌓인 기록 보존·서버가 거절한 기록은 버리지 않고 보관(queueDead) ⑤ 학생 화면은 자기가 바꾼 열만 서버에 보냄(patchStudent — 교사가 다른 기기에서 바꾼 단계·전략을 덮지 않음) ⑥ 못 보낸 회차를 조회·진급에 합침 ⑦ 학교 이름·오류 꼬리표 esc, 이상한 학생 id 줄 버림 ⑧ 사용자 결정: 「이전」으로 돌아가 다시 풀어도 처음 기록 유지 · 풀던 문제의 오답 수·힌트 단계를 이어하기에 저장 · 독립 정답 = 오답 없이, 도와줘 없이(진급·교사 화면 정답률 — 큐브 열 단계와 학생이 보는 ⭐는 그대로). 15_clock.js는 직접 덧댐(clockSaveRungs 한 줄). / v206(사용자 지시 「충동탭 끄면 정답단추도 잠그지 말자. 피드백 끝나면 바로 잠금 풀어줘. 딜레이 있는 구간 전체 점검」): ① ⚙ 「충동 탭 막기」를 끄면 블록 계산(숫자 단추)과 시계(숫자판·바늘·확인·카드)도 오답 힌트 동안 잠그지 않는다 — 누르면 힌트를 끊고 받는다(세 번째 오답의 정답 공개는 그대로 잠금). ② 세어 주는 시연(speakSequence) 뒤의 잠금을 어림한 길이 + 0.5초가 아니라 말이 실제로 끝난 순간에 푼다(afterSequence) — 가상 화면에서 2~14초 남던 잠금이 0초. ③ 오답 피드백 말이 끊기면(🔊) 바로 푼다. ④ 늦게 온 보루 타이머가 다음 잠금·정답 칭찬 중의 잠금을 풀거나 보기를 한 번 더 섞던 것을 막음(판정 번호 fbTok). 15_clock.js는 생성물인데 직접 덧댐(「ver 206」 표시 줄) — 다시 생성하면 사라지므로 tests/v206_check.js가 잡는다. / v205(사용자 지시): ① 자리값 블록 만들기(128)의 − ＋ 단추를 96px → 52px로 줄임(「50 정도」). 기호 색은 자리 색(파랑·빨강) 대신 차분한 회색, 옅은 테두리와 낮은 그림자로 살짝 입체감. 누르는 자리는 둘레 8px씩 넓혀 68px. ② 자리값 블록 읽기(127)의 이름표 「십 막대 N개」「낱개 N개」를 두 상자 모두 바닥 한 줄에 맞춤(낱개 상자의 이름표가 가운데에 떠 있었음). style.css 만 고침.
 // v204(사용자 지시 셋): ① 타이틀 글자는 검정, 숫자만 색 — ver 203에서 검정이 된 .early-q 타이틀에 더해, 회색으로 남아 있던 타이틀 줄 넷도 검정(style.css: 13번 화면 .seqcap · 109번 .gq-txt · 111·113·115·117번 .chant-head · 시계 여덟 단계 #ck-ask). 숫자 색은 그대로. ② 수 기차(261): 기관차를 좌우로 뒤집음(🚂를 뒤집던 scaleX(-1)을 없앰 — 이제 기관차가 왼쪽(앞)을 봄), 빈칸을 다 채우면 기차가 출발해 왼쪽으로 지나감(17_numbase nbDepart — 제자리 흔들림 nbChug는 없앰 · 저자극 모드에서는 안 움직임 · 06_study afterCorrectSpeak에 minMs 더함). ③ 용어 통일: 「십 모형」→「십 막대」, 「일 모형」→「낱개」, 「백 모형」→「백 판」 — 127 읽기·128 만들기·267 세 자리 읽기의 이름표, 정답 말·힌트 말, 다른 언어 말하기 사전의 열쇠(03_audio), 인쇄 안내(10_print pvread). 128 만들기의 「동그라미」도 「낱개」. 뜻이 넓은 「모형」(「모형을 보고」·「모형으로 만들어요」·단계 이름)과 생김새 설명(「파란 막대는 십, 빨간 동그라미는 일」)은 그대로. ④ 자리값 블록 만들기(128): 「십 모형」·「일 모형」 이름표와 작은 ＋ 단추를 없애고, 상자 아래 한 줄에 [−] 십 막대 [＋] · [−] 낱개 [＋] — 단추는 96px 동그라미, − 는 마지막 조각 하나를 뺌(pvbDel). 상자 너비 고정(십 440px · 일 350px). 다음 새 단계 id는 269부터
 // v203(타이틀 크기 전수조사 v1 · 사용자 지시 「모두 30px로」): 🔊 단추가 타이틀을 읽어 주므로 큰 타이틀을 문장제·나눗셈의 뜻 화면과 같은 30px·굵기 700으로 줄임(작게 26 · 크게 34 — style.css 의 --t-q). 48px이던 열여덟 단계(105~112 · 115 · 116 · 127 · 128 · 138 · 139 · 166 · 234 · 224 · 226)와 32px이던 다섯 단계(261 · 262 · 266~268 — 이제 글자 크기 설정을 따름). 한글은 검정, 숫자만 색(ver 198과 같게) · 빈칸은 글의 1.3배(ver 197) · 타이틀 안 숫자는 모두 글의 1.15배(수직선의 찾을 수 · 자리값 만들 수 포함). ⚡도전 화면의 같은 타이틀(265 「더 큰 수」 포함)도 같이 줄어듦. 시계 여덟 단계와 그 밖의 글·단계·문제는 그대로(JS는 이 줄만 바뀜). 다음 새 단계 id는 269부터
 // v202(설계_수기초 v2 5장 — 수 기초 세 자리): 새 단계 셋(248 다음, 150 앞 · 모두 일반 단계 · 화면과 힌트는 새 모듈 18_hundred). 266 「백 판 만들기 (십 막대 열 개는 백)」 — 십 막대 10~19개를 틀에 넣으면(누르기·끌기) 열 개가 붙어 초록 백 판, 그다음 「모두 얼마예요?」 보기 석 장(type 'hmake' · 한 회 5문제 · 첫 문제는 늘 막대 10개 = lead). 267 「세 자리 수 블록 읽기」 — 백·십·일 세 칸의 블록을 보고 수 고르기, 눌러 세기(type 'pv3read' · 가운데 0 20%·끝 0 15%·몇백 20%). 268 「세 자리 수 블록 만들기」 — 「＋ 백 판」「＋ 십 막대」「＋ 낱개」로 놓고 「다 만들었어요」(type 'pv3build' · 조각 18개 이하 · 한 회 5문제 · 세 번 틀리면 같이 놓아 줌). 보기의 오답 = 자리 바꿈(350↔305)·0 빼먹음(35)·뒤집음(503), 오답 진단 말 h3Diag. 기록은 「백 판 만들기 130」「자리값 읽기 305」「자리값 만들기 305」. 인쇄·한글 파일은 267만(266·268은 조작 활동), ⚡도전 없음. 단계에 lead(첫 문제 고정)를 둘 수 있게 됨(06 startSession). 127·128(두 자리)은 그대로. 다음 새 단계 id는 269부터
@@ -2449,6 +2483,33 @@ function gridGen() {
 /* 크기 비교 짝(263~265) — 두 자리 수 둘. 섞는 비율: 십 다름 35% · 낱개 함정 30%(29·31 — 낱개는 작은 수가 더 많음) · 십 같음 25% · 같은 수 10%.
    swap(265만): 십 다름의 40%를 자리 바꾼 짝(37·73)으로. lim = 두 수의 자리 숫자 합 상한(263은 블록을 직접 놓으므로 20 — 조각 20개 이하).
    ans: 0 왼쪽 · 1 오른쪽 · 2 같아요(114 크기 비교와 같은 약속). 같은 짝은 이어서 안 냄 */
+/* ver 208 자릿값 다리(269~273) — 화면은 19_bundle.js. 46번(127) 앞에 놓는 다섯 단계: 십 막대 묶기 → 십몇 → 19에서 20 → 이십몇 → 50까지.
+   bundleGen(t0, pre, n): 십 막대가 이미 t0개 있고, 틀에 낱개 pre개가 차 있고, 낱개는 모두 n개(10~19). 묶은 뒤 = 십 막대 t(t0+1)개 · 낱개 o(n−10)개.
+     explore = 회차 첫 문제(묶기 → 풀어 보기 → 다시 묶기를 한 번 거침).
+   pvMixGen(pick, rng): 읽기(pvread) → 만들기(pvbuild)를 번갈아 낸다. 첫 짝은 같은 수(읽고 곧바로 만듦), 그 뒤는 바로 앞과 다른 수.
+   tenUpGen: 271 — 묶어서 20(막대 1개 + 낱개 9 → 8 → 7개에서 시작)과 20 만들기·20 읽기를 번갈아.
+   rng = 그 단계까지 배운 범위 [가장 작은 수, 가장 큰 수] — 보기의 오답이 이 안에서 나오고(19_bundle bdOpts), 읽기 화면의 이름표에서 개수 숫자를 뺀다.
+   차례는 생성기에 붙인 번호(k)로 센다 — 회차 첫 문제(lead)가 0으로 되돌린다(이어하기는 저장된 문제를 그대로 쓰므로 번호와 무관) */
+function bundleGen(t0, pre, n, rng, explore) {
+  const t = t0 + 1, o = n - 10;
+  return { type: 'bundle', t0, pre, n, t, o, rng, explore: !!explore, ans: t * 10 + o };
+}
+function bundleNGen() {   // 269: 낱개 11~19개(바로 앞 문제와 같은 수는 안 냄)
+  let n; do { n = R(11, 19); } while (n === bundleNGen.last);
+  bundleNGen.last = n; return bundleGen(0, 0, n, [10, 19]);
+}
+function pvMixGen(pick, rng) {
+  const k = pvMixGen.k = (pvMixGen.k || 0) + 1; let v, i = 0;
+  if (k === 2 && pvMixGen.last) v = pvMixGen.last; else do { v = pick(k); } while (v === pvMixGen.last && ++i < 50);
+  pvMixGen.last = v;
+  return { type: k % 2 ? 'pvread' : 'pvbuild', t: Math.floor(v / 10), o: v % 10, rng, ans: v };
+}
+const pvMixLead = p => { pvMixGen.k = 0; pvMixGen.last = p.ans; return p; };   // 회차 첫 문제: 차례를 되돌리고 그 문제를 낸다
+function tenUpGen(first) {
+  const k = tenUpGen.k = first ? 0 : (tenUpGen.k || 0) + 1, rng = [10, 20];
+  if (k % 2 === 0) return bundleGen(1, 9 - (k / 2) % 3, 10, rng);
+  return { type: k % 4 === 1 ? 'pvbuild' : 'pvread', t: 2, o: 0, rng, ans: 20 };
+}
 /* ver 202 수 기초(세 자리) 문제 — 화면은 18_hundred.js.
    hmakeGen: 십 막대 n개(첫 문제는 늘 10개 = 백 판 하나, 그 뒤 11~19 — 바로 앞 문제와 같은 수는 안 냄). 답 = n × 10
    pv3Gen: 세 자리 수 h·t·o. 가운데 0(305) 20% · 끝 0(350) 15% · 몇백(300) 20% · 나머지 45%는 세 자리 모두 1~9. lim = 조각 수 상한(만들기 18) */
@@ -2676,6 +2737,12 @@ const LEVELS = [
  { id: 126, g: "1학년 · 문장제", name: "덧셈·뺄셈 문장제", gen: wordGen },
  { id: 235, g: "1학년 · 문장제", name: "비교하기 문장제", gen: wordCmpGen },   // ver 177 선택 단계(OPT_LEVELS)
  { id: 236, g: "1학년 · 문장제", name: "변한 양 찾기 문장제", gen: wordChgGen },   // ver 177 선택 단계 — □(54~56단계) 다음
+ /* ver 208 자릿값 다리(사용자 결정 2026-12-21: 구간은 새 단계로 · 다섯 구간 · 단추로 묶기 · 진급 기준은 그대로) — 십틀(138·139) 다음·127 앞. 다섯째 구간(10~99)은 127·128이 그대로 맡는다. 화면은 19_bundle.js */
+ { id: 269, g: "기초 · 자리값", name: "십 막대 묶기 (낱개 열 개는 십)", gen: () => bundleNGen(), lead: () => bundleGen(0, 9, 10, [10, 19], true), count: 5 },   // lead = 아홉 칸이 찬 틀에 한 개 넣고 묶기 → 풀기 → 다시 묶기
+ { id: 270, g: "기초 · 자리값", name: "십몇 읽고 만들기", gen: () => pvMixGen(() => R(11, 19), [10, 19]), lead: () => pvMixLead({ type: 'pvread', t: 1, o: 0, rng: [10, 19], ans: 10 }) },   // lead = 막대 하나만 보고 10
+ { id: 271, g: "기초 · 자리값", name: "19에서 20 만들기", gen: () => tenUpGen(), lead: () => tenUpGen(true), count: 5 },
+ { id: 272, g: "기초 · 자리값", name: "이십몇 읽고 만들기", gen: () => pvMixGen(k => k > 2 && R(1, 4) === 1 ? [12, 21][R(0, 1)] : R(20, 29), [10, 29]), lead: () => pvMixLead(bundleGen(1, 9, 10, [10, 29])) },   // lead = 19에서 20 · 셋째 문제부터 12와 21을 섞음(자리 바꿈)
+ { id: 273, g: "기초 · 자리값", name: "50까지 읽고 만들기", gen: () => pvMixGen(k => { const r = R(1, 10); return k <= 2 || r <= 2 ? R(3, 5) * 10 : r <= 4 ? R(10, 29) : R(31, 49); }, [10, 50]), lead: () => pvMixLead(bundleGen(R(2, 4), 9, 10, [10, 50])) },   // lead = 29 → 30 · 39 → 40 · 49 → 50 · 첫 짝은 몇십(30·40·50)
  /* 59: 자리값 블록 읽기 — 두 자리 수 진입 전 다리(십 모형·일 모형 → 수). 61↔16 전사 오류를 보기·힌트에서 직접 다룸 */
  { id: 127, g: "기초 · 자리값", name: "자리값 블록 읽기", gen: () => { const t = R(1, 9), o = R(0, 9); return { type: 'pvread', t, o, ans: t * 10 + o }; } },
  /* 61: 자리값 블록 만들기(v94, 수감각도구 잔여) — 읽기(59)의 역방향: 수를 보고 십 막대·낱개로 직접 구성(각 9개 상한 = 유일해) */
@@ -2797,7 +2864,7 @@ const migrateLv = v => (CLOCK_OLD2NEW[v] || (v >= 101 ? v : (OLD2NEW[v] || LEVEL
 const levelById = id => LEVELS.find(l => l.id === migrateLv(id)) || LEVELS[0];
 /* v101 재부여 후 id = 101 + 교육과정 순이라 지금은 오름차순과 같다.
    새 단계는 165+ 번호로 만들고 이 배열의 원하는 위치에 삽입한다(기존 id 재부여 금지). */
-const LEVEL_ORDER = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 258, 259, 126, 235, 127, 128, 261, 262, 263, 264, 265, 129, 245, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 236, 165, 166, 143, 144, 145, 260, 146, 184, 183, 181, 182, 239, 147, 246, 251, 148, 244, 243, 242, 241, 247, 252, 149, 248, 266, 267, 268, 150, 151, 249, 152, 153, 250, 154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 253, 159, 160, 216, 217, 218, 219, 220, 221, 222, 223, 254, 161, 162, 255, 256, 163, 257, 164];
+const LEVEL_ORDER = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 258, 259, 126, 235, 138, 139, 269, 270, 271, 272, 273, 127, 128, 261, 262, 263, 264, 265, 129, 245, 130, 131, 132, 133, 134, 135, 136, 137, 140, 141, 142, 236, 165, 166, 143, 144, 145, 260, 146, 184, 183, 181, 182, 239, 147, 246, 251, 148, 244, 243, 242, 241, 247, 252, 149, 248, 266, 267, 268, 150, 151, 249, 152, 153, 250, 154, 234, 224, 225, 226, 227, 240, 228, 229, 230, 155, 231, 156, 232, 157, 233, 158, 253, 159, 160, 216, 217, 218, 219, 220, 221, 222, 223, 254, 161, 162, 255, 256, 163, 257, 164];
 /* 표시 번호 = 교육과정 순(LEVEL_ORDER 위치) */
 const lvlNo = id => LEVEL_ORDER.indexOf(id) + 1;
 const orderedLevels = () => LEVEL_ORDER.map(levelById);
@@ -2805,8 +2872,8 @@ const orderedLevels = () => LEVEL_ORDER.map(levelById);
 const LEVEL_BANDS = [
   /* 수 감각 활동 탭 배치(사용자 지정): 크기 비교(114)는 수 기초 탭의 수 배열(113) 옆 — 진급 순서도 수 배열 바로 다음 */
   { name: '수 감각', ids: [101, 102, 103, 104, 105, 111, 115, 116] },
-  /* 십틀(138)·자리값 블록(127)은 수 기초 탭에(사용자 지정) — 진급 순서상 위치(10의 보수 앞·두 자리 앞)는 유지 */
-  { name: '수 기초', ids: [106, 107, 108, 109, 110, 112, 113, 114, 117, 118, 119, 138, 139, 127, 128, 261, 262, 263, 264, 265] },
+  /* 십틀(138)·자리값 블록(127)은 수 기초 탭에(사용자 지정) · ver 208(사용자 지시 「십틀 위치는 앞으로 옮겨줘」): 진급 순서도 십틀(138·139)을 십 막대 묶기(269) 바로 앞으로 — 탭과 진급 순서가 같아짐 */
+  { name: '수 기초', ids: [106, 107, 108, 109, 110, 112, 113, 114, 117, 118, 119, 138, 139, 269, 270, 271, 272, 273, 127, 128, 261, 262, 263, 264, 265] },
   { name: '한 자리 수 덧셈·뺄셈', ids: [237, 167, 168, 169, 120, 238, 174, 175, 176, 121, 122, 170, 171, 172, 173, 123, 177, 178, 179, 180, 124, 125, 258, 259, 126, 235] },   // ver 177: 그림 보고 식(237·238)
   /* v119: 덧셈 세분(167~173)으로 탭이 27개가 되어 둘로 나눔 — 세 수·10의 보수·덧셈 전략·십몇 */
   { name: '세 수·10 만들기·십몇', ids: [135, 136, 137, 140, 141, 142, 236, 165, 166, 143, 144, 145, 260, 146, 239, 147] },
@@ -2817,7 +2884,7 @@ const LEVEL_BANDS = [
 ];
 /* 학습지 인쇄 비지원 유형 — 번쩍 보기(105·111)는 잠깐 보여주는 화면 전용 활동이라 지필 불가.
    십틀 10 만들기(139)·자리값 블록 만들기(128)는 조작 활동이라 지면 미지원(v94 규칙: 신규 유형은 NO_PRINT) */
-const NO_PRINT_IDS = new Set([255, 256, 105, 111, 166, 139, 128, 262, 263, 264, 266, 268, 181, 182, 183, 184, 241, 242, 243, 244, 251, 252, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 216, 217, 218, 219, 220, 221, 222, 223, 237, 238]);   // v129 시계놀이 216~223도 화면 조작 활동(옛 185~215 삭제)   // 181~184 받아올림 큐브(v124·125)도 조작 활동   // ver 177: 그림 보고 식(237·238)도 눌러 여는 조작 활동
+const NO_PRINT_IDS = new Set([255, 256, 105, 111, 166, 139, 128, 262, 263, 264, 266, 268, 181, 182, 183, 184, 241, 242, 243, 244, 251, 252, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 216, 217, 218, 219, 220, 221, 222, 223, 237, 238, 269, 270, 271, 272, 273]);   // v129 시계놀이 216~223도 화면 조작 활동(옛 185~215 삭제)   // 181~184 받아올림 큐브(v124·125)도 조작 활동   // ver 177: 그림 보고 식(237·238)도 눌러 여는 조작 활동
 /* 같은 수 더하기 계열 단계(v112 사용자 지시, v114에 144 합류): 받아올림 단원이 아니므로 정답칸은 자릿값 칸 없이 **한 칸**,
    전략은 항상 double/near(10 만들기는 자리칸이 필요) */
 const DBL_LEVELS = new Set([143, 165, 144]);
@@ -3511,6 +3578,14 @@ const TRX = {
   '십 막대부터 견줘 봐요.': { en: 'Compare the tens rods first.', zh: '先比一比十的小棒。', vi: 'Hãy so sánh thanh chục trước.', ja: '10の ぼうから くらべよう。', ru: 'Сначала сравни палочки-десятки.' },
   '낱개도 똑같아요. 두 수는 같아요. 같아요를 눌러요.': { en: 'The ones are the same too. The two numbers are equal. Tap the equal button.', zh: '小方块也一样多。两个数一样大。按“一样”按钮。', vi: 'Các khối lẻ cũng bằng nhau. Hai số bằng nhau. Hãy bấm nút bằng nhau.', ja: 'ばらも おなじだね。ふたつの かずは おなじ。「おなじ」の ボタンを おしてね。', ru: 'Единиц тоже поровну. Числа равны. Нажми кнопку «равно».' },
   '앞 숫자만큼 십 막대를, 뒷 숫자만큼 낱개를 놓아요.': { en: 'Place as many tens rods as the first digit, and as many ones as the second digit.', zh: '前面的数字是几，就放几根十的小棒；后面的数字是几，就放几个小方块。', vi: 'Đặt số thanh chục bằng chữ số đầu, và số khối lẻ bằng chữ số sau.', ja: 'まえの すうじの かずだけ 10の ぼうを、うしろの すうじの かずだけ ばらを おこう。', ru: 'Положи столько палочек-десятков, сколько показывает первая цифра, и столько единиц, сколько вторая.' },
+  /* ---- ver 208 자릿값 다리(269~273, 19_bundle) — 「모두 얼마예요?」「십 막대 한 개!」「낱개 열 개!」는 이미 있는 줄을 함께 쓴다 ---- */
+  '낱개 열 개를 모아서 묶어요.': { en: 'Gather ten ones and bundle them.', zh: '把十个小方块放在一起，捆起来。', vi: 'Hãy gom mười khối lẻ và bó lại.', ja: 'ばらを 10こ あつめて まとめよう。', ru: 'Собери десять единиц и свяжи их.' },
+  '낱개 열 개를 묶었어요. 십 막대 한 개예요.': { en: 'You bundled ten ones. It is one tens rod.', zh: '把十个小方块捆起来了。是一根十的小棒。', vi: 'Con đã bó mười khối lẻ. Đó là một thanh chục.', ja: 'ばら 10こを まとめたよ。10の ぼう 1ぽんだよ。', ru: 'Ты связал десять единиц. Это одна палочка-десяток.' },
+  '아직 열 개가 아니에요. 더 놓아 봐요.': { en: 'That is not ten yet. Put in more.', zh: '还不到十个。再放一些吧。', vi: 'Chưa đủ mười. Hãy đặt thêm.', ja: 'まだ 10こじゃ ないよ。もっと おいてみよう。', ru: 'Ещё не десять. Положи ещё.' },
+  '풀어 보기를 눌러요. 막대가 낱개 열 개로 돌아가요.': { en: 'Press Unbundle. The rod turns back into ten ones.', zh: '按“解开看看”。小棒会变回十个小方块。', vi: 'Hãy bấm Tháo ra. Thanh sẽ trở lại thành mười khối lẻ.', ja: '「ほどいてみる」を おそう。ぼうが ばら 10こに もどるよ。', ru: 'Нажми «Развязать». Палочка снова станет десятью единицами.' },
+  '열 개가 모였어요. 묶기를 눌러요.': { en: 'You have ten. Press Bundle.', zh: '有十个了。按“捆起来”。', vi: 'Đã đủ mười. Hãy bấm Bó lại.', ja: '10こ あつまったよ。「まとめる」を おそう。', ru: 'Набралось десять. Нажми «Связать».' },
+  '낱개를 눌러 틀에 넣어요. 열 개가 모이면 묶기를 눌러요.': { en: 'Tap the ones to put them into the frame. When there are ten, press Bundle.', zh: '点小方块，把它放进框里。满十个就按“捆起来”。', vi: 'Chạm vào khối lẻ để đặt vào khung. Khi đủ mười thì bấm Bó lại.', ja: 'ばらを おして わくに いれよう。10こ あつまったら 「まとめる」を おそう。', ru: 'Нажимай на единицы, чтобы положить их в рамку. Когда будет десять, нажми «Связать».' },
+  '막대 하나는 십이에요.': { en: 'One rod is ten.', zh: '一根小棒是十。', vi: 'Một thanh là mười.', ja: 'ぼう 1ぽんは 10だよ。', ru: 'Одна палочка — это десять.' },
   /* ---- ver 202 수 기초 세 자리(266~268, 18_hundred) ---- */
   '십 막대를 틀에 넣어요.': { en: 'Put the tens rods into the frame.', zh: '把十的小棒放进框里。', vi: 'Hãy đặt các thanh chục vào khung.', ja: '10の ぼうを わくに いれよう。', ru: 'Положи палочки-десятки в рамку.' },
   '모두 얼마예요?': { en: 'How much in all?', zh: '一共是多少？', vi: 'Tất cả là bao nhiêu?', ja: 'ぜんぶで いくつ？', ru: 'Сколько всего?' },
@@ -3659,6 +3734,8 @@ const TRX_RX = [
   [/^십 막대가 똑같이 (\d+)개예요\. 이제 낱개를 봐요\.$/, m => ({ en: `Both have ${m[1]} tens rods. Now look at the ones.`, zh: `十的小棒都是 ${m[1]} 根。现在看小方块。`, vi: `Cả hai đều có ${m[1]} thanh chục. Bây giờ hãy nhìn các khối lẻ.`, ja: `10の ぼうは どちらも ${m[1]}本。こんどは ばらを みよう。`, ru: `Палочек-десятков поровну: ${m[1]}. Теперь смотри на единицы.` })],
   [/^낱개는 (왼쪽|오른쪽)이 더 많아요\. (?:왼쪽|오른쪽)을 눌러요\.$/, m => { const L = m[1] === '왼쪽';
     return { en: `There are more ones on the ${L ? 'left' : 'right'}. Tap the ${L ? 'left' : 'right'} one.`, zh: `小方块是${L ? '左边' : '右边'}多。按${L ? '左边' : '右边'}。`, vi: `Bên ${L ? 'trái' : 'phải'} nhiều khối lẻ hơn. Hãy bấm bên ${L ? 'trái' : 'phải'}.`, ja: `ばらは ${L ? 'ひだり' : 'みぎ'}が おおいよ。${L ? 'ひだり' : 'みぎ'}を おしてね。`, ru: `Единиц больше ${L ? 'слева' : 'справа'}. Нажми ${L ? 'слева' : 'справа'}.` }; }],
+  /* ---- ver 208 자릿값 다리(19_bundle) — 묶은 뒤 정답 말·세어 주는 힌트의 맺음말 ---- */
+  [/^십 막대 (\d+)개, 낱개 (\d+)개는 (\d+)(?:이에요|예요)\.$/, m => ({ en: `${m[1]} tens rods and ${m[2]} ones make ${m[3]}.`, zh: `${m[1]} 根十的小棒和 ${m[2]} 个小方块是 ${m[3]}。`, vi: `${m[1]} thanh chục và ${m[2]} khối lẻ là ${m[3]}.`, ja: `10の ぼう ${m[1]}本、ばら ${m[2]}こで ${m[3]}だよ。`, ru: `${m[1]} палочек-десятков и ${m[2]} единиц — это ${m[3]}.` })],
   /* ---- ver 202 수 기초 세 자리(266~268, 18_hundred) ---- */
   [/^백 판 1개, 십 막대 (\d+)개는 (\d+)(?:이에요|예요)\.$/, m => ({ en: `One hundred flat and ${m[1]} tens rods make ${m[2]}.`, zh: `1 块百的板和 ${m[1]} 根十的小棒是 ${m[2]}。`, vi: `1 tấm trăm và ${m[1]} thanh chục là ${m[2]}.`, ja: `100の いた 1まいと 10の ぼう ${m[1]}本で ${m[2]}だよ。`, ru: `1 пластина-сотня и ${m[1]} палочек-десятков — это ${m[2]}.` })],
   [/^백 판 (\d+)개, 십 막대 (\d+)개, 낱개 (\d+)개는 (\d+)(?:이에요|예요)\.$/, m => ({ en: `${m[1]} hundred flats, ${m[2]} tens rods and ${m[3]} ones make ${m[4]}.`, zh: `${m[1]} 块百的板、${m[2]} 根十的小棒和 ${m[3]} 个小方块是 ${m[4]}。`, vi: `${m[1]} tấm trăm, ${m[2]} thanh chục và ${m[3]} khối lẻ là ${m[4]}.`, ja: `100の いた ${m[1]}まい、10の ぼう ${m[2]}本、ばら ${m[3]}こで ${m[4]}だよ。`, ru: `${m[1]} пластин-сотен, ${m[2]} палочек-десятков и ${m[3]} единиц — это ${m[4]}.` })],
@@ -4226,6 +4303,7 @@ const qStr = p => {
   if (p.type === 'compare') return `크기 비교 ${p.a} : ${p.b}`;
   if (NB_TYPES.has(p.type)) return nbQStr(p);   // ver 201 수 기초(17_numbase)
   if (H3_TYPES.has(p.type)) return h3QStr(p);   // ver 202 수 기초 세 자리(18_hundred)
+  if (BD_TYPES.has(p.type)) return bdQStr(p);   // ver 208 십 막대 묶기(19_bundle)
   if (p.type === 'bigpick') return `큰 것 고르기 (${p.item})`;
   if (p.type === 'more') return `많은 쪽 ${p.a} : ${p.b}`;
   if (p.type === 'onemap') return `하나씩 나눠 주기 (${p.n})`;
@@ -4541,6 +4619,7 @@ function paintFace(flip) {
   if (p.type === 'put') initPut();                // 담기: 드래그/탭 상호작용 연결
   if (NB_TYPES.has(p.type)) initNb(p);            // ver 201 수 기초: 화면 상태 새로(17_numbase)
   if (H3_TYPES.has(p.type)) h3Init(p);            // ver 202 수 기초 세 자리: 화면 상태 새로(18_hundred)
+  if (BD_TYPES.has(p.type)) bdInit(p);            // ver 208 십 막대 묶기: 화면 상태 새로(19_bundle)
   if (p.type === 'count') initCount();            // 세기: 동그라미 누르면 "하나, 둘…" 소리
   /* 탭 세기는 상자별 독립 카운터 — 모으기만 위 두 상자를 이어 셈(2+3=5), 아래·가르기는 상자마다 1부터 */
   if (p.type === 'gather' || p.type === 'split') initGS();   // v148: 동그라미 옮기기(끌기·탭) + 도착 상자에서 탭 세기
@@ -4558,7 +4637,8 @@ function paintFace(flip) {
   if (p.type === 'samepick') initTapCount('#smp .cdot');   // 위 상자는 짚으며 셀 수 있음
   if (p.type === 'nle') initNle();                // 수직선 추정: 선 눌러 깃발 놓기
   if (p.type === 'tenfill') initTenFill();        // 십틀 채우기: 칸 눌러 연속 채움
-  if (p.type === 'pvread') { initTapCount('#pvT .rod'); initTapCount('#pvU .cdot'); }   // 막대·낱개 각각 짚어 세기
+  if (p.type === 'pvread' && p.rng) bdTapInit([...document.querySelectorAll('#pvT .rod')], [...document.querySelectorAll('#pvU .cdot')]);   // ver 208 구간 단계(270~273): 막대는 「십, 이십」으로 짚어 센다(19_bundle)
+  else if (p.type === 'pvread') { initTapCount('#pvT .rod'); initTapCount('#pvU .cdot'); }   // 막대·낱개 각각 짚어 세기
   if (p.type === 'carry') initCarry();            // 받아올림 연결큐브(v124): 모형 그리기 + 상태 초기화
   if (p.type === 'clock') initClock();            // 시계놀이(v127): 엔진 마운트
 }
@@ -4594,6 +4674,8 @@ function paintChoices() {
   if (p.type === 'put') { $('choices').innerHTML = `<button class="btn btn--orange" style="font-size:1.25rem;font-weight:800" onclick="putSubmit()">다 담았어요 ✓</button>`; return; }
   if (NB_TYPES.has(p.type)) { $('choices').innerHTML = nbChoices(p); return; }   // ver 201 수 기초: 숫자 카드 / 다 만들었어요 / 없음(수 칸이 단추)
   if (H3_TYPES.has(p.type)) { $('choices').innerHTML = h3Choices(p); return; }   // ver 202 수 기초 세 자리: 보기 석 장 / 다 만들었어요 / 없음(막대 넣는 동안)
+  if (BD_TYPES.has(p.type)) { $('choices').innerHTML = bdChoices(p); return; }   // ver 208 십 막대 묶기: 묶은 뒤에 보기 석 장
+  if (p.type === 'pvread' && p.rng) { $('choices').innerHTML = bdCards(p); return; }   // ver 208 구간 단계의 읽기: 조각을 하나씩 센 수를 보기에 넣음(19_bundle bdOpts)
   if (p.type === 'nle') { $('choices').innerHTML = ''; return; }   // 수직선: 선에서 손을 떼는 순간 판정(v116) — 확인 버튼 없음
   if (p.type === 'tenfill') { $('choices').innerHTML = `<button class="btn btn--orange" style="font-size:1.25rem;font-weight:800" onclick="tfSubmit()">다 채웠어요 ✓</button>`; return; }
   if (p.type === 'pvbuild') { $('choices').innerHTML = `<button class="btn btn--orange" style="font-size:1.25rem;font-weight:800" onclick="pvbSubmit()">다 만들었어요 ✓</button>`; return; }
@@ -4694,6 +4776,7 @@ function speakProblem(onEnd) {
   else if (p.type === 'compare') t = '더 많은 쪽은? 똑같으면 같아요를 눌러요.';
   else if (NB_TYPES.has(p.type)) t = nbAsk(p);   // ver 201 수 기초
   else if (H3_TYPES.has(p.type)) t = h3Ask(p);   // ver 202 수 기초 세 자리
+  else if (BD_TYPES.has(p.type)) t = bdAsk(p);   // ver 208 십 막대 묶기
   else if (p.type === 'more') t = '더 많은 쪽을 눌러요.';
   else if (p.type === 'nle') t = `${p.ans}${josaEun(p.ans)} 어디? 선을 눌러요.`;
   else if (p.type === 'tenfill') t = p.pre ? '10이 되게 빈칸을 채워요.' : `십틀에 ${p.n}개를 채워요.`;
@@ -4824,6 +4907,7 @@ function judgeAnswer(btn, v, ans) {
     chime(true);
     if (p.stepAns && p.step < p.stepAns.length - 1) { stepAdvance(p); return; }   // v161: 빈칸이 여럿인 문제는 다음 빈칸으로
     if (NB_CMP.has(p.type)) { nbCmpDone(p); return; }   // ver 201 수 기초 크기 비교: 기호(> < =)를 보여 주고 「52가 47보다 커요.」
+    if (BD_TYPES.has(p.type)) { afterCorrectSpeak(bdDoneSay(p)); return; }   // ver 208 십 막대 묶기: 「십 막대 1개, 낱개 3개는 13이에요.」
     if (H3_TYPES.has(p.type)) { afterCorrectSpeak(h3DoneSay(p)); return; }   // ver 202 수 기초 세 자리: 「백 판 3개, 십 막대 0개, 낱개 모형 5개는 305예요.」
     if (p.type === 'divput') divEq(p);   // ver 198: 정답이면 물음 줄을 나눗셈식으로(12 ÷ 3 = 4 개)
     if (p.type === 'divput' || p.type === 'mulpick' || p.type === 'mulput' || p.type === 'addmul' || p.type === 'gridread' || p.type === 'chant' || p.type === 'seqfill' || p.type === 'piceq' || p.form === 'addBlank' || p.form === 'subFirst' || p.form === 'mulFirst') { if (p.type === 'mulpick') mkLight(p.ans); afterCorrectSpeak(eqSay(p)); return; }   // v142·v161: 식으로 잇는 종결 음성(ver 177 piceq도)
@@ -4864,7 +4948,7 @@ function judgeAnswer(btn, v, ans) {
     const stage = lv === 'fade' ? wrongCount - 1 : wrongCount + (lv === 'strong' ? 1 : 0);
     /* 오류 유형 판정(v86) > 전략 발문(v81) > 공통 멘트 순 — 오답값이 알려진 오류 패턴이면 특정 피드백.
        (A, v102) 발문과 동시에 관련 토큰을 시각 강조(cueFlash) — 청각 단서만으로는 자폐 학생이 놓친다 */
-    const diag = NB_CMP.has(p.type) ? nbCmpDiag(p, v) : H3_TYPES.has(p.type) ? h3Diag(p, v) : diagnoseWrong(p, v);   // ver 201 수 기초 크기 비교: 낱개(일의 자리)만 보고 고른 경우를 짚어 줌(diagnoseWrong은 연산 전용 그대로)
+    const diag = NB_CMP.has(p.type) ? nbCmpDiag(p, v) : p.rng ? bdDiag(p, v) : H3_TYPES.has(p.type) ? h3Diag(p, v) : diagnoseWrong(p, v);   // ver 201 수 기초 크기 비교: 낱개(일의 자리)만 보고 고른 경우를 짚어 줌(diagnoseWrong은 연산 전용 그대로)
     let cue = diag || hintCueFor(p, lv === 'strong') || '다시 한 번 해 볼까요?';   // v121: 전략 발문은 strong 명령형을 스스로 만든다
     /* ④(v106) strong 학생은 명령형 — 의문형('~볼까요?')을 '선택 가능'으로 해석하는 자폐 학생 배려.
        외국어는 trKo가 원 의문형 번역으로 폴백 */
@@ -8640,7 +8724,7 @@ const EARLY_TYPES = new Set(['count', 'put', 'gather', 'split', 'compare', 'seq'
   'mulput', 'mulmach', 'mulpick', 'divput',                    // v142 곱셈의 뜻(224~226): 접시에 담기·곱셈 기계·곱셈식 고르기
   'addmul', 'gridfill', 'gridread', 'chant', 'seqfill',     // v161 학습지 반영(227~234)
   'piceq',   // ver 177 그림 보고 식 만들기(237·238)
-  'train', 'ngrid', 'cmpbuild', 'cmpblock', 'cmpnum', 'hmake', 'pv3read', 'pv3build']);   // ver 201 수 기초 두 자리(261~265) — 화면·힌트는 17_numbase
+  'train', 'ngrid', 'cmpbuild', 'cmpblock', 'cmpnum', 'hmake', 'pv3read', 'pv3build', 'bundle']);   // ver 201 수 기초 두 자리(261~265) — 화면·힌트는 17_numbase
 
 /* 주사위 눈 배치(1~6) — 직산·같은 수 찾기: 줄 세기와 다른 배열로 '양이 같음'을 보게 함 */
 const DICE_POS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -8802,6 +8886,7 @@ function hintPicEq(p, h, stage) {
 function earlyFace(p) {
   if (NB_TYPES.has(p.type)) return nbFace(p);   // ver 201 수 기초(17_numbase)
   if (H3_TYPES.has(p.type)) return h3Face(p);   // ver 202 수 기초 세 자리(18_hundred)
+  if (BD_TYPES.has(p.type)) return bdFace(p);   // ver 208 십 막대 묶기(19_bundle)
   if (p.type === 'count')
     return `<div class="early"><div class="plate${p.n > 10 ? ' big' : ''}" id="cplate">${circleStack(p.n, 'red')}</div>
       <div class="early-q">모두 <span class="qblank" id="qslot">?</span> 개</div></div>`;
@@ -8921,8 +9006,8 @@ function earlyFace(p) {
   if (p.type === 'pvread')   /* 자리값 블록 읽기 — 자리 색 약속: 십=파란 막대, 일=빨간 동그라미 */
     return `<div class="early pvrq">
       <div class="pvbrow">
-        <div class="pvgrp" id="pvT"><div class="pvrods">${'<div class="rod"></div>'.repeat(p.t)}</div><div class="pvglab t">십 막대 ${p.t}개</div></div>
-        <div class="pvgrp" id="pvU">${circleStack(p.o, 'red')}<div class="pvglab u">낱개 ${p.o}개</div></div>
+        <div class="pvgrp" id="pvT"><div class="pvrods">${'<div class="rod"></div>'.repeat(p.t)}</div><div class="pvglab t">십 막대${p.rng ? '' : ` ${p.t}개`}</div></div>
+        <div class="pvgrp" id="pvU">${circleStack(p.o, 'red')}<div class="pvglab u">낱개${p.rng ? '' : ` ${p.o}개`}</div></div>
       </div>
       <div class="early-q">모두 <span class="qblank" id="qslot">?</span></div></div>`;
   if (p.type === 'pvbuild')   /* 자리값 블록 만들기(v94) — 수를 보고 십 막대·낱개를 직접 놓아 구성(읽기 59의 역방향) */
@@ -9077,6 +9162,7 @@ function putSubmit() {
 function routeEarlyHint(p, h, stage) {
   if (NB_TYPES.has(p.type)) return nbHint(p, h, stage);   // ver 201 수 기초(17_numbase)
   if (H3_TYPES.has(p.type)) return h3Hint(p, h, stage);   // ver 202 수 기초 세 자리(18_hundred)
+  if (BD_TYPES.has(p.type)) return bdHint(p, h, stage);   // ver 208 십 막대 묶기(19_bundle)
   if (p.type === 'bigpick') return hintBig(p, h, stage);
   if (p.type === 'more') return hintMore(p, h, stage);
   if (p.type === 'onemap') return hintOneMap(p, h, stage);
@@ -9429,7 +9515,7 @@ function hintPvRead(p, h, stage) {
   const swapped = p.o * 10 + p.t;
   if (stage === 1) {
     /* 61을 16으로 읽는 전사 오류 — 그 보기를 눌렀을 때만 콕 집어 교정 */
-    const pickedSwap = p.o > 0 && swapped !== p.ans && document.querySelector(`#choices .btn-choice.wrong[data-v="${swapped}"]`);
+    const pickedSwap = p.o > 0 && swapped !== p.ans && wrongVals.includes(swapped);   // ver 208: 틀린 단추를 찾지 않고 고른 값으로 — 힌트 앞에서 보기를 새로 내므로(v152 rerollChoices) 단추는 이미 없다(그래서 이 말이 안 나오고 있었음)
     h.innerHTML = `<div class="tip"><b>파란 막대는 십</b>, <b>빨간 동그라미는 일</b>이에요. 막대부터 세어 봐요</div>`;
     speak(pickedSwap
       ? `자리를 바꿔 읽었어요. 십 막대가 ${p.t}개니까 앞자리는 ${p.t}${josaYeyo(p.t)}.`
@@ -13446,7 +13532,7 @@ function h3Diag(p, v) {
    넣을 때마다 「십, 이십 …」, 열 개가 차면 「백」 하며 초록 백 판으로 바뀌고(끝 상태는 타이머로 확정) 남은 막대와 함께 읽기로 넘어간다.
    넣기에는 틀릴 일이 없다 — 첫 시도 정답은 읽기에서 한 번에 맞힘
    ========================================================= */
-function h3Rods() { return [...document.querySelectorAll('#h3Pool .rod:not(.gone)')]; }
+function h3Rods() { return [...document.querySelectorAll('#h3Pool .rod:not(.gone), #h3Pool .cdot:not(.gone)')]; }   // ver 208: 십 막대 묶기(19_bundle)의 낱개도 같은 끌기·누르기를 쓴다
 function h3OverFrame(x, y) {
   const f = $('h3Frame'); if (!f) return false;
   const r = f.getBoundingClientRect(), pad = 24 * (window._sc || 1);
@@ -13455,8 +13541,8 @@ function h3OverFrame(x, y) {
 function h3Down(e) {
   if (locked || h3Drag || !nbSt || nbSt.phase !== 'put') return;
   const rods = h3Rods(); if (!rods.length) return;
-  const cx = r => { const b = r.getBoundingClientRect(); return b.left + b.width / 2; };
-  const el = rods.reduce((a, b) => Math.abs(cx(b) - e.clientX) < Math.abs(cx(a) - e.clientX) ? b : a);
+  const far = r => { const b = r.getBoundingClientRect(); return Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY); };   // ver 208: 가로만 → 거리(낱개는 여러 줄) — 한 줄인 막대는 결과가 같다
+  const el = rods.reduce((a, b) => far(b) < far(a) ? b : a);
   try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { }   // 캡처가 안 돼도 누르기는 되어야 함
   h3Drag = { el, sx: e.clientX, sy: e.clientY, moved: false }; el.classList.add('lift');
 }
@@ -13480,6 +13566,7 @@ function h3Cancel() {
 function h3Put(el) {
   if (locked || !nbSt || nbSt.phase !== 'put' || !session) return;
   const p = session.items[session.idx], f = $('h3Frame');
+  if (p && p.type === 'bundle') return bdPut(el);   // ver 208 십 막대 묶기(19_bundle)
   if (!p || p.type !== 'hmake' || !f || !el || nbSt.put >= 10) return;
   el.classList.add('gone');                                       // 자리는 그대로 비워 둠(남은 막대가 밀리지 않게)
   const d = document.createElement('div'); d.className = 'rod'; f.appendChild(d);
@@ -13609,6 +13696,159 @@ function h3Hint(p, h, stage) {
   const tgt = document.querySelector('#qface .h3target');
   if (tgt) tgt.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 700, iterations: 2 });
   speak(`${p.ans}${josaEun(p.ans)} 백 판 ${p.h}개, 십 막대 ${p.t}개, 낱개 ${p.o}개예요.`);
+}
+
+/* =========================================================
+   19 자릿값 다리(ver 208) — 269~273. 46번이던 자리값 블록 읽기(127) 앞에 놓는 다섯 단계(사용자 결정 2026-12-21)
+   269 십 막대 묶기        낱개를 틀(열 칸)에 넣는다(누르기 또는 끌기) → 「묶기」 단추 → 그 자리에서 십 막대 → 「모두 ?」 보기 석 장
+                           회차 첫 문제(explore)는 묶기 → 「풀어 보기」 → 다시 묶기를 한 번 거친다(막대 하나 = 낱개 열 개를 양쪽으로)
+   270 십몇 · 272 이십몇 · 273 50까지   읽기(pvread)와 만들기(pvbuild)를 번갈아 — 화면은 127·128 것 그대로, 문제에 rng가 붙는다
+   271 19에서 20 만들기    막대 한 개 + 낱개 9·8·7개에서 모자란 만큼 넣고 묶어 20, 사이사이 20 만들기·20 읽기
+   문제는 01_levels(bundleGen·pvMixGen·tenUpGen)가 낸다. 연결: 11_early(earlyFace·routeEarlyHint) · 06_study(qStr·paintFace·paintChoices·speakProblem·judgeAnswer).
+   끌기·누르기는 266 백 판 만들기(18_hundred h3Down·h3Move·h3Up)를 함께 쓴다 — 그래서 틀과 낱개 칸의 id가 h3Frame·h3Pool이고, h3Put이 이 모듈의 bdPut으로 넘긴다.
+   화면 상태는 17_numbase의 nbSt: phase put(넣기) → tied(탐색 문제의 첫 묶음 — 풀어 보기를 기다림) → flat(변신 말하는 중) → read(읽기).
+   약속: 넣기·묶기·풀기에는 오답이 없다(첫 시도 정답은 읽기에서) · 판정은 소리와 움직임만 · 자리 색 십=파랑, 일=빨강 · 수량은 화면의 조각에서 센다(따로 적어 두지 않음).
+   말 길이(사용자와 정함): 문장은 회차 첫 문제의 첫 묶음 한 번, 그 뒤 묶는 순간은 「십 막대 한 개!」, 푸는 순간은 「낱개 열 개!」 — 받아올림·받아내림 큐브와 같은 말.
+   rng가 붙은 문제(이 모듈의 bundle · 270~273의 pvread)의 다른 점: 보기에 「조각을 하나씩 센 수」(막대 1 + 낱개 3 → 4)가 들어가고,
+     읽기 이름표에 개수 숫자가 없고(「십 막대 2개」의 2가 답의 앞자리라서), 막대를 짚으면 「십, 이십」으로 센다. 127·128은 그대로다.
+   ========================================================= */
+const BD_TYPES = new Set(['bundle']);
+
+function bdQStr(p) { return `십 막대 묶기 ${p.ans}`; }
+function bdAsk() { return nbSt && nbSt.phase === 'read' ? '모두 얼마예요?' : '낱개 열 개를 모아서 묶어요.'; }
+function bdDoneSay(p) { return `십 막대 ${p.t}개, 낱개 ${p.o}개는 ${p.ans}${josaYeyo(p.ans)}.`; }
+
+function bdFace(p) {
+  const dot = '<i class="cdot red"></i>';
+  return `<div class="early nbq h3q bdq"><div class="early-q nbq-t" id="bdT">낱개 열 개를 모아서 묶어요</div>
+    <div class="bdrow"><div class="bdtens" id="bdTens">${'<div class="rod"></div>'.repeat(p.t0)}</div>
+      <div class="bdframe" id="h3Frame">${dot.repeat(p.pre)}</div>
+      <div class="bdpool" id="h3Pool" onpointerdown="h3Down(event)" onpointermove="h3Move(event)" onpointerup="h3Up(event)" onpointercancel="h3Cancel()">${dot.repeat(p.n - p.pre)}</div>
+      <div class="bdside"><b class="bdsum hidden" id="bdSum">10</b><button type="button" class="btn bdbtn" id="bdBtn" onclick="bdTie()">묶기</button></div></div></div>`;
+}
+function bdInit(p) {
+  h3Drag = null;
+  nbSt = { bd: true, phase: 'put', put: p.pre, loose: false, at: 0 };   // loose = 탐색 문제에서 한 번 풀어 봄 · at = 마지막으로 묶거나 푼 때(연달아 눌림 막기)
+}
+
+/* 넣기(18_hundred h3Put이 넘김) — 열 칸이 차면 더 들어가지 않는다 */
+function bdPut(el) {
+  if (locked || !nbSt || !nbSt.bd || nbSt.phase !== 'put' || !el) return;
+  const f = $('h3Frame'), b = $('bdBtn'); if (!f) return;
+  if (nbSt.put >= 10) { wiggle(b); tick(); return; }   // 다 찼다 — 묶기 단추를 흔들어 알림
+  el.classList.add('gone');                             // 자리는 그대로 비워 둠(남은 낱개가 밀리지 않게)
+  const d = document.createElement('i'); d.className = 'cdot red'; f.appendChild(d);
+  d.animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 200 });
+  f.classList.remove('need');
+  const k = ++nbSt.put; speakFast(KO_NUM[k]);
+  if (k === 10) bdFull();
+}
+function bdFull() {
+  const p = session.items[session.idx], b = $('bdBtn'), s = $('bdSum');
+  if (b) b.classList.add('ready');
+  if (s && p && p.explore) s.classList.remove('hidden');   // 탐색 문제만: 묶기 전·후에 같은 자리에 「10」
+}
+/* 「묶기」·「풀어 보기」 단추 — 틀의 모양만 바꾼다(조각은 그대로라 수량이 늘거나 줄지 않음) */
+function bdTie() {
+  if (locked || !nbSt || !nbSt.bd || !session) return;
+  const p = session.items[session.idx], f = $('h3Frame'), b = $('bdBtn');
+  if (!p || p.type !== 'bundle' || !f || !b) return;
+  if (nbSt.phase !== 'put' && nbSt.phase !== 'tied') return;
+  if (nbSt.put < 10) {   // 아직 열 개가 아님 — 다음 빈칸을 보여 주고 말로 알림(오답으로 세지 않음)
+    f.style.setProperty('--k', nbSt.put); f.classList.add('need'); wiggle(f);
+    speak('아직 열 개가 아니에요. 더 놓아 봐요.'); return;
+  }
+  if (Date.now() - nbSt.at < 600) return;   // 빠르게 두 번 눌러도 한 번만
+  nbSt.at = Date.now();
+  if (nbSt.phase === 'tied') {              // 풀어 보기
+    f.classList.remove('tied'); nbSt.phase = 'put'; nbSt.loose = true; b.textContent = '묶기'; b.classList.add('ready');
+    speak('낱개 열 개!'); return;
+  }
+  f.classList.add('tied'); b.classList.remove('ready');
+  f.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 450 });
+  const h = $('hint'); if (h) { h.classList.add('hidden'); h.innerHTML = ''; }
+  if (p.explore && !nbSt.loose) {           // 탐색 문제의 첫 묶음: 문장으로 알리고 풀어 보기를 기다림
+    nbSt.phase = 'tied'; b.textContent = '풀어 보기'; b.classList.add('ready');
+    speak('낱개 열 개를 묶었어요. 십 막대 한 개예요.'); return;
+  }
+  const tok = session.idx, st = nbSt;
+  locked = true; nbSt.phase = 'flat';
+  let done = false;
+  const go = () => { if (done) return; done = true; if (!session || session.idx !== tok || nbSt !== st) return; bdToRead(p); };
+  speak('십 막대 한 개!', go);
+  setTimeout(go, lastSpeakMs + 900);
+}
+/* 묶기 → 읽기: 물음 줄을 「모두 ?」로 바꾸고 보기를 낸다(남은 낱개는 제자리). 힌트 단계·걸린 시간은 읽기부터 새로 잰다 */
+function bdToRead(p) {
+  nbSt.phase = 'read'; hintStage = 0; itemStart = Date.now(); locked = false;
+  const b = $('bdBtn'), s = $('bdSum'), t = $('bdT'), pool = $('h3Pool'), h = $('hint');
+  if (b) b.style.visibility = 'hidden';
+  if (s) s.classList.add('hidden');
+  if (pool) pool.classList.add('read');
+  if (t) t.innerHTML = '모두 <span class="qblank" id="qslot">?</span>';
+  if (h) { h.classList.add('hidden'); h.innerHTML = ''; }
+  bdTapInit(bdRods(), h3Rods());
+  paintChoices(); buddySay('모두 얼마예요?');
+  setTimeout(() => { if (session && session.items[session.idx] === p && nbSt && nbSt.phase === 'read' && !locked) askProblem(); }, 300);
+}
+const bdRods = () => [...document.querySelectorAll('#bdTens .rod'), $('h3Frame')].filter(Boolean);   // 있던 막대 + 방금 묶은 막대
+
+/* 값으로 짚어 세기 — 막대는 「십, 이십 …」, 낱개는 「하나, 둘 …」. 칸마다 따로 세고, 한 번 센 것은 다시 눌러도 그대로(267 h3TapInit과 같은 문법).
+   적는 수: 막대 10·20 …, 낱개 1·2 … — 묶기 화면은 data-n(틀 안의 조각을 지우지 않게), 읽기 화면(pvread)은 글자(hintPvRead와 같은 자리) */
+function bdMark(d, txt) {
+  if (!d) return;
+  if (d.closest('.bdq')) d.dataset.n = txt; else d.textContent = txt;
+  d.classList.add('tapped'); d.animate([{ transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 200 });
+}
+function bdTapInit(rods, dots) {
+  [[rods, 10], [dots, 1]].forEach(([els, unit]) => els.forEach(d => d.onpointerdown = () => {
+    if (locked) return;
+    if (d.classList.contains('tapped')) { tick(); return; }
+    const k = els.filter(x => x.classList.contains('tapped')).length + 1;
+    bdMark(d, k * unit);
+    speakFast(unit === 1 ? (KO_NUM[k] || String(k)) : String(k * unit));
+  }));
+}
+
+/* 보기 석 장 — 답 + 조각을 하나씩 센 수(막대를 1로 봄: 수업에서 본 오류) + 하나 더(배운 범위 안의 자리 바꿈, 없으면 막대·낱개를 하나 틀리게 센 수).
+   둘째 오답을 답과 같은 크기의 수로 두는 까닭: 작은 수만 둘이면 「두 자리 수 고르기」로 풀린다. used = 이미 고른 오답(다시 안 냄) */
+function bdOpts(p, used) {
+  const a = p.ans, [lo, hi] = p.rng, bad = new Set(used || []), sw = p.o * 10 + p.t, c = [p.t + p.o];
+  if (p.o > 0 && sw !== a && sw >= lo && sw <= hi) c.push(sw);
+  c.push(...shuffle([a + 10, a - 10, a + 1, a - 1].filter(v => v >= lo && v <= hi)), a + 1, a - 1, a + 2);
+  const out = [a];
+  for (const v of c) { if (out.length >= 3) break; if (v > 0 && !out.includes(v) && !bad.has(v)) out.push(v); }
+  return out;
+}
+const bdCards = p => shuffle(bdOpts(p, wrongVals)).map(c => `<button class="btn-choice" data-v="${c}" onclick="answer(this,${p.ans})">${c}</button>`).join('');
+function bdChoices(p) { return nbSt && nbSt.phase === 'read' ? bdCards(p) : ''; }   // 넣고 묶는 동안은 조각이 조작 대상
+/* 오답 진단 말(06 judgeAnswer가 부름 — rng가 붙은 문제) — 짧게: 바로 뒤에 1차 힌트가 한 문장 더 말한다 */
+function bdDiag(p, v) {
+  return v === p.t + p.o ? '막대 하나는 십이에요.' : '';   // 자리 바꿈(21 → 12)은 읽기 화면의 1차 힌트(11_early hintPvRead)가 말한다 — 묶기 문제의 보기에는 자리 바꾼 수가 없다
+}
+
+/* ---- 힌트(공통 문법: 1차 = 단서만, 2차 = 해 보이거나 세어 주며 답까지) ---- */
+function bdHint(p, h, stage) {
+  if (!nbSt || nbSt.phase === 'flat') return;
+  if (nbSt.phase === 'tied') {
+    h.innerHTML = '<div class="tip"><b>풀어 보기</b>를 눌러요. 막대가 <b>낱개 열 개</b>로 돌아가요.</div>';
+    speak('풀어 보기를 눌러요. 막대가 낱개 열 개로 돌아가요.'); return;
+  }
+  if (nbSt.phase === 'put') {
+    if (nbSt.put >= 10) { h.innerHTML = '<div class="tip">열 개가 모였어요. <b>묶기</b>를 눌러요.</div>'; wiggle($('bdBtn')); speak('열 개가 모였어요. 묶기를 눌러요.'); return; }
+    h.innerHTML = '<div class="tip"><b>낱개를 눌러</b> 틀에 넣어요. <b>열 개</b>가 모이면 <b>묶기</b>를 눌러요.</div>';
+    if (stage <= 1) { speak('낱개를 눌러 틀에 넣어요. 열 개가 모이면 묶기를 눌러요.'); return; }
+    bdPut(h3Rods()[0]);   // 2차: 하나를 넣어 보여 줌
+    return;
+  }
+  h.innerHTML = '<div class="tip"><b>파란 막대는 십</b>, <b>빨간 동그라미는 일</b>이에요. 막대부터 세어 봐요</div>';
+  if (stage <= 1) { speak('파란 막대는 십, 빨간 동그라미는 일이에요. 막대부터 세어 봐요.'); return; }
+  const rods = bdRods(), dots = h3Rods(), items = [];
+  [...rods, ...dots].forEach(d => { d.classList.remove('tapped'); delete d.dataset.n; });
+  rods.forEach((d, i) => items.push({ text: String((i + 1) * 10), action: () => bdMark(d, (i + 1) * 10) }));
+  dots.forEach((d, i) => items.push({ text: String(p.t * 10 + i + 1), action: () => bdMark(d, p.t * 10 + i + 1) }));
+  items.push({ text: bdDoneSay(p) });
+  speakSequence(items);
 }
 
 /* 내장 이미지 (v3에서 이관) */
